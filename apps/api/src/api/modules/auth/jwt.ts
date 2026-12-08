@@ -1,0 +1,63 @@
+import { jwtVerify, SignJWT } from "jose";
+import { config } from "../../../core/config.js";
+
+export interface UserClaims {
+	sub: string;
+	org: string;
+}
+
+export const signUserToken = (c: UserClaims) =>
+	new SignJWT({ org: c.org })
+		.setProtectedHeader({ alg: "HS256" })
+		.setSubject(c.sub)
+		.setIssuedAt()
+		.setExpirationTime(config.jwtTtl)
+		.sign(config.jwtSecret);
+
+export async function verifyUserToken(token: string): Promise<UserClaims> {
+	const { payload } = await jwtVerify(token, config.jwtSecret, {
+		algorithms: ["HS256"],
+	});
+	// End-user tokens carry an audience; they must never pass as dashboard tokens.
+	if (payload.aud !== undefined) throw new Error("not a dashboard token");
+	if (typeof payload.sub !== "string" || typeof payload.org !== "string")
+		throw new Error("bad claims");
+	return { sub: payload.sub, org: payload.org };
+}
+
+/** Audience of end-user (inbox) tokens. */
+const INBOX_AUDIENCE = "inbox";
+
+export interface EndUserClaims {
+	/** The customer's own user id. */
+	sub: string;
+	org: string;
+	project: string;
+}
+
+export const signEndUserToken = (c: EndUserClaims, ttlSeconds: number) =>
+	new SignJWT({ org: c.org, project: c.project })
+		.setProtectedHeader({ alg: "HS256" })
+		.setAudience(INBOX_AUDIENCE)
+		.setSubject(c.sub)
+		.setIssuedAt()
+		.setExpirationTime(`${ttlSeconds}s`)
+		.sign(config.jwtSecret);
+
+export async function verifyEndUserToken(
+	token: string,
+): Promise<EndUserClaims> {
+	const { payload } = await jwtVerify(token, config.jwtSecret, {
+		algorithms: ["HS256"],
+		audience: INBOX_AUDIENCE,
+	});
+	const { sub, org, project } = payload;
+	if (
+		typeof sub !== "string" ||
+		typeof org !== "string" ||
+		typeof project !== "string"
+	) {
+		throw new Error("bad claims");
+	}
+	return { sub, org, project };
+}

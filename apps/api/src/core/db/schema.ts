@@ -1,0 +1,124 @@
+import { sql } from "drizzle-orm";
+import {
+	index,
+	jsonb,
+	pgTable,
+	primaryKey,
+	text,
+	timestamp,
+	uuid,
+} from "drizzle-orm/pg-core";
+
+const createdAt = () =>
+	timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const id = () => uuid("id").primaryKey().default(sql`uuidv7()`);
+const orgRef = () =>
+	uuid("organization_id")
+		.notNull()
+		.references(() => organizations.id, { onDelete: "cascade" });
+const projectRef = () =>
+	uuid("project_id")
+		.notNull()
+		.references(() => projects.id, { onDelete: "cascade" });
+
+export const organizations = pgTable("organizations", {
+	id: id(),
+	name: text("name").notNull(),
+	createdAt: createdAt(),
+});
+
+export const users = pgTable("users", {
+	id: id(),
+	organizationId: orgRef(),
+	email: text("email").notNull().unique(),
+	passwordHash: text("password_hash").notNull(),
+	createdAt: createdAt(),
+});
+
+export const projects = pgTable(
+	"projects",
+	{
+		id: id(),
+		organizationId: orgRef(),
+		name: text("name").notNull(),
+		createdAt: createdAt(),
+	},
+	(t) => [index().on(t.organizationId)],
+);
+
+// organization_id is denormalized on keys and notifications for cheap tenant scoping.
+export const apiKeys = pgTable(
+	"api_keys",
+	{
+		id: id(),
+		organizationId: orgRef(),
+		projectId: projectRef(),
+		name: text("name").notNull(),
+		prefix: text("prefix").notNull(), // shown in UI, e.g. "nk_ab12cd34"
+		keyHash: text("key_hash").notNull().unique(), // sha256 of full key
+		lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+		revokedAt: timestamp("revoked_at", { withTimezone: true }),
+		createdAt: createdAt(),
+	},
+	(t) => [index().on(t.projectId)],
+);
+
+export const notifications = pgTable(
+	"notifications",
+	{
+		id: id(),
+		organizationId: orgRef(),
+		projectId: projectRef(),
+		userId: text("user_id").notNull(), // the customer's own user id
+		category: text("category"),
+		payload: jsonb("payload").notNull(),
+		metadata: jsonb("metadata").notNull().default({}),
+		createdAt: createdAt(),
+		seenAt: timestamp("seen_at", { withTimezone: true }),
+		readAt: timestamp("read_at", { withTimezone: true }),
+		archivedAt: timestamp("archived_at", { withTimezone: true }),
+	},
+	(t) => [
+		index("notifications_inbox_idx").on(t.projectId, t.userId, t.id.desc()),
+		index("notifications_project_idx").on(t.projectId, t.id.desc()),
+		index("notifications_metadata_idx").using(
+			"gin",
+			sql`${t.metadata} jsonb_path_ops`,
+		),
+	],
+);
+
+/** Stored responses for POST /v1/notifications with an Idempotency-Key header. */
+export const idempotencyKeys = pgTable(
+	"idempotency_keys",
+	{
+		projectId: projectRef(),
+		key: text("key").notNull(),
+		requestHash: text("request_hash").notNull(), // sha256 of the canonical request body
+		response: jsonb("response"),
+		createdAt: createdAt(),
+	},
+	(t) => [primaryKey({ columns: [t.projectId, t.key] })],
+);
+
+/**
+ * Open SSE connections, one row per stream, written by every API instance.
+ * Rows whose last_seen_at is older than PRESENCE_STALE_SECONDS belong to an
+ * instance that died; readers ignore them and the worker deletes them.
+ */
+export const presence = pgTable(
+	"presence",
+	{
+		connectionId: uuid("connection_id").primaryKey(),
+		instanceId: text("instance_id").notNull(),
+		projectId: projectRef(),
+		userId: text("user_id").notNull(),
+		connectedAt: timestamp("connected_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [index().on(t.projectId, t.lastSeenAt), index().on(t.instanceId)],
+);

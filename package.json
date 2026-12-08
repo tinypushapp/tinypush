@@ -1,0 +1,25 @@
+{
+	"name": "notif",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"apps/*",
+		"packages/*"
+	],
+	"scripts": {
+		"dev:api": "npm run dev -w @notif/api",
+		"dev:web": "npm run dev -w @notif/web",
+		"dev:landing": "npm run dev -w @notif/landing",
+		"test": "npm test -w @notif/api",
+		"sdk": "npm run openapi -w @notif/api && npm run generate -w @notif/sdk",
+		"build": "npm run build --workspaces --if-present",
+		"format": "biome check --write",
+		"lint": "biome check",
+		"dev:client": "npm run dev -w @notif/client-web"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.10",
+		"cookie": "^1.1.1",
+		"typescript": "^5.9.3"
+	}
+}

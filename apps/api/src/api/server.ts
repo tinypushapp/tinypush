@@ -1,0 +1,30 @@
+import { config } from "../core/config.js";
+import { rootDb, sqlClient } from "../core/db/index.js";
+import { listenForEvents } from "../realtime/listener.js";
+import { PresenceTracker } from "../realtime/presence.js";
+import { createApp } from "./app.js";
+import { createInboxHub } from "./realtime.js";
+
+const presence = new PresenceTracker(rootDb);
+presence.start();
+const hub = createInboxHub(presence);
+const app = createApp({ hub });
+const unlisten = await listenForEvents(sqlClient, (event) =>
+	hub.dispatch(event),
+);
+
+const server = app.listen(config.port, () =>
+	console.log(`api listening on :${config.port}`),
+);
+
+async function shutdown(signal: string) {
+	console.log(`${signal}: closing ${hub.size} stream(s)`);
+	hub.closeAll(); // browsers reconnect (to another instance, if any)
+	server.close();
+	await unlisten();
+	await presence.stop();
+	await sqlClient.end({ timeout: 5 });
+	process.exit(0);
+}
+process.once("SIGINT", () => void shutdown("SIGINT"));
+process.once("SIGTERM", () => void shutdown("SIGTERM"));

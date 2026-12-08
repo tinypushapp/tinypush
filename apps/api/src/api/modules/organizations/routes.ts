@@ -1,0 +1,27 @@
+import { route } from "../../http/route.js";
+import { getOrganization, updateOrganization } from "./handlers.js";
+import { organization, updateOrganizationBody } from "./schemas.js";
+
+const tags = ["Organization"];
+
+export const organizationRoutes = [
+	route({
+		method: "get",
+		path: "/v1/organization",
+		summary: "Get your organization",
+		tags,
+		auth: "user",
+		response: organization,
+		handler: getOrganization,
+	}),
+	route({
+		method: "patch",
+		path: "/v1/organization",
+		summary: "Rename your organization",
+		tags,
+		auth: "user",
+		body: updateOrganizationBody,
+		response: organization,
+		handler: updateOrganization,
+	}),
+];
