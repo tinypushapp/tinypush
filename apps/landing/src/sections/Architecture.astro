@@ -1,0 +1,293 @@
+---
+const steps = [
+	{
+		num: "1",
+		title: "POST /v1/notifications",
+		detail: "Saves rows & enqueues job in one transaction.",
+	},
+	{
+		num: "2",
+		title: "Worker + pg_notify",
+		detail: "graphile-worker fans out ids over Postgres LISTEN/NOTIFY.",
+	},
+	{
+		num: "3",
+		title: "SSE to open tabs",
+		detail: "API pushes live notification & counts events to browsers.",
+	},
+];
+
+const pillars = [
+	{
+		title: "Single-transaction durability",
+		body: "If the HTTP request returns 201, the row and delivery job are both safely committed in Postgres.",
+	},
+	{
+		title: "Automatic reconnect catch-up",
+		body: "Browsers send Last-Event-ID on reconnect so no notification is dropped when a tab sleeps or drops offline.",
+	},
+	{
+		title: "No Redis required",
+		body: "Start with one API process, one worker, and Postgres 18. Scale horizontally later without rewriting your app.",
+	},
+];
+---
+
+<section id="architecture" class="tp-section">
+	<div class="tp-container tp-arch-wrap">
+		<div data-reveal="pending" class="tp-arch-header">
+			<h2 class="tp-heading tp-fade" style="--d: 60ms">How tinypush works.</h2>
+			<p class="tp-arch-sub tp-fade" style="--d: 160ms">
+				Every notification follows one predictable path—from your backend to every open browser tab.
+			</p>
+		</div>
+
+		<div data-reveal="pending" class="tp-arch-stage tp-fade" style="--d: 120ms">
+			<div class="tp-arch-card">
+				<div class="tp-arch-steps">
+					{steps.map((step, idx) => (
+						<div class="tp-arch-step">
+							<div class="tp-step-head">
+								<span class:list={["tp-step-num", idx === 0 && "is-accent"]}>{step.num}</span>
+								<span class="tp-step-title">{step.title}</span>
+							</div>
+							<p class="tp-step-detail">{step.detail}</p>
+						</div>
+					))}
+				</div>
+
+				<div class="tp-arch-diagram" aria-label="Notification delivery flow">
+					<div class="tp-node">
+						<span class="tp-node-label">Your Backend</span>
+						<code>POST /v1/notifications</code>
+					</div>
+					<span class="tp-flow-arrow" aria-hidden="true">→</span>
+					<div class="tp-node is-accent">
+						<span class="tp-node-label">Postgres 18 + Worker</span>
+						<code>row + job → pg_notify</code>
+					</div>
+					<span class="tp-flow-arrow" aria-hidden="true">→</span>
+					<div class="tp-node">
+						<span class="tp-node-label">SSE Gateway</span>
+						<code>Open browser tabs</code>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div data-reveal="pending" class="tp-pillars">
+			{pillars.map((pillar, idx) => (
+				<div class="tp-pillar tp-fade" style={`--d: ${160 + idx * 80}ms`}>
+					<h3>{pillar.title}</h3>
+					<p>{pillar.body}</p>
+				</div>
+			))}
+		</div>
+	</div>
+</section>
+
+<style>
+	.tp-arch-wrap {
+		padding: 48px 24px 64px;
+	}
+
+	@media (min-width: 1024px) {
+		.tp-arch-wrap {
+			padding: 112px 24px;
+		}
+	}
+
+	.tp-arch-header {
+		display: grid;
+		gap: 16px;
+		margin-bottom: 36px;
+	}
+
+	@media (min-width: 1024px) {
+		.tp-arch-header {
+			grid-template-columns: minmax(0, 1fr) 400px;
+			align-items: end;
+			gap: 48px;
+		}
+	}
+
+	.tp-arch-sub {
+		margin: 0;
+		font-size: 16px;
+		line-height: 1.6;
+		color: var(--text-muted);
+	}
+
+	.tp-arch-stage {
+		padding: 20px;
+		background: var(--sage);
+		border-radius: 16px;
+	}
+
+	@media (min-width: 640px) {
+		.tp-arch-stage {
+			padding: 40px;
+		}
+	}
+
+	.tp-arch-card {
+		background: #fff;
+		border-radius: 14px;
+		border: 1px solid rgb(255 255 255 / 0.6);
+		overflow: hidden;
+	}
+
+	.tp-arch-steps {
+		display: grid;
+		gap: 16px;
+		padding: 20px 24px;
+		border-bottom: 1px solid var(--border);
+	}
+
+	@media (min-width: 768px) {
+		.tp-arch-steps {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 24px;
+		}
+	}
+
+	.tp-step-head {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.tp-step-num {
+		width: 20px;
+		height: 20px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 999px;
+		font-size: 11px;
+		font-weight: 600;
+		background: rgb(0 0 0 / 0.07);
+		color: var(--text-secondary);
+	}
+
+	.tp-step-num.is-accent {
+		background: var(--accent);
+		color: #fff;
+	}
+
+	.tp-step-title {
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		font-weight: 500;
+	}
+
+	.tp-step-detail {
+		margin: 6px 0 0 28px;
+		font-size: 13px;
+		line-height: 1.5;
+		color: var(--text-muted);
+	}
+
+	.tp-arch-diagram {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		justify-content: center;
+		gap: 14px;
+		padding: 28px 24px;
+		background: var(--surface-elevated);
+	}
+
+	@media (min-width: 768px) {
+		.tp-arch-diagram {
+			flex-direction: row;
+			align-items: center;
+		}
+	}
+
+	.tp-node {
+		flex: 1;
+		padding: 16px 18px;
+		background: #fff;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.tp-node.is-accent {
+		border-color: rgb(255 103 0 / 0.45);
+		background: var(--accent-tint);
+	}
+
+	.tp-node-label {
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--text-muted);
+	}
+
+	.tp-node code {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--text);
+	}
+
+	.tp-flow-arrow {
+		text-align: center;
+		font-family: var(--font-mono);
+		font-size: 18px;
+		color: var(--text-faint);
+	}
+
+	@media (max-width: 767px) {
+		.tp-flow-arrow {
+			transform: rotate(90deg);
+		}
+	}
+
+	.tp-pillars {
+		margin-top: 40px;
+		display: grid;
+		gap: 24px;
+	}
+
+	@media (min-width: 768px) {
+		.tp-pillars {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 0;
+		}
+	}
+
+	.tp-pillar {
+		padding: 16px 0;
+		border-top: 1px solid var(--border);
+	}
+
+	@media (min-width: 768px) {
+		.tp-pillar {
+			border-top: 0;
+			border-left: 1px solid var(--border);
+			padding: 0 24px;
+		}
+		.tp-pillar:first-child {
+			border-left: 0;
+			padding-left: 0;
+		}
+	}
+
+	.tp-pillar h3 {
+		margin: 0 0 8px;
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 20px;
+		letter-spacing: -0.03em;
+	}
+
+	.tp-pillar p {
+		margin: 0;
+		font-size: 14.5px;
+		line-height: 1.6;
+		color: var(--text-secondary);
+	}
+</style>

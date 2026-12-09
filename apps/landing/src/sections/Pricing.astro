@@ -1,0 +1,179 @@
+---
+import GlowButton from "../components/GlowButton.astro";
+
+interface Props {
+	dashboardUrl: string;
+	githubUrl: string;
+}
+
+const { dashboardUrl, githubUrl } = Astro.props;
+
+const tiers = [
+	{
+		name: "Self-Hosted (Open Source)",
+		detail: "Your own infrastructure · MIT",
+		price: "Free",
+		highlight: true,
+	},
+	{
+		name: "Cloud Starter",
+		detail: "Managed infra · up to 10k notifications / mo",
+		price: "$0",
+		suffix: "per month",
+		highlight: true,
+	},
+	{
+		name: "Cloud Pro",
+		detail: "Managed Postgres, SSE gateway & worker",
+		price: "$19",
+		suffix: "per month",
+		highlight: false,
+	},
+	{
+		name: "High Volume",
+		detail: "Overages after included monthly quota",
+		price: "$0.0005",
+		suffix: "per notification",
+		highlight: false,
+	},
+];
+---
+
+<section id="pricing" class="tp-section">
+	<div class="tp-container tp-pricing-grid">
+		<div data-reveal="pending" class="tp-pricing-left">
+			<div class="tp-pricing-copy">
+				<span class="tp-eyebrow tp-fade">Pricing</span>
+				<h2 class="tp-heading tp-fade" style="--d: 80ms">
+					Self-host free, or run on tinypush Cloud.
+				</h2>
+				<p class="tp-pricing-sub tp-fade" style="--d: 160ms">
+					Start with the open-source stack on your own server, or let us run the API, worker, and SSE gateway for you.
+				</p>
+			</div>
+
+			<div class="tp-fade tp-pricing-actions" style="--d: 220ms">
+				<GlowButton href={`${dashboardUrl}/signup`}>Start free on Cloud</GlowButton>
+				<a href={githubUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow">
+					<span>Self-host on GitHub</span>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M9 6l6 6-6 6" />
+					</svg>
+				</a>
+			</div>
+		</div>
+
+		<div data-reveal="pending" class="tp-pricing-list tp-fade" style="--d: 120ms">
+			{tiers.map((tier, idx) => (
+				<div class:list={["tp-pricing-row", idx > 0 && "has-border"]}>
+					<div>
+						<div class="tp-tier-name">{tier.name}</div>
+						<div class="tp-tier-detail">{tier.detail}</div>
+					</div>
+					<div class="tp-tier-price">
+						<span class:list={["tp-price-val", tier.highlight && "is-success"]}>
+							{tier.price}
+						</span>
+						{tier.suffix && <span class="tp-price-suffix">{tier.suffix}</span>}
+					</div>
+				</div>
+			))}
+		</div>
+	</div>
+</section>
+
+<style>
+	.tp-pricing-grid {
+		display: grid;
+		gap: 48px;
+		padding: 48px 24px 64px;
+	}
+
+	@media (min-width: 1024px) {
+		.tp-pricing-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: center;
+			padding: 112px 24px;
+		}
+	}
+
+	.tp-pricing-left {
+		display: flex;
+		flex-direction: column;
+		gap: 36px;
+	}
+
+	.tp-pricing-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.tp-pricing-sub {
+		margin: 0;
+		max-width: 420px;
+		font-size: 16px;
+		line-height: 1.6;
+		color: var(--text-muted);
+	}
+
+	.tp-pricing-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 24px;
+	}
+
+	.tp-pricing-list {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.tp-pricing-row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 20px 0;
+	}
+
+	.tp-pricing-row.has-border {
+		border-top: 1px solid var(--border);
+	}
+
+	.tp-tier-name {
+		font-size: 19px;
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		color: var(--text);
+	}
+
+	.tp-tier-detail {
+		margin-top: 4px;
+		font-size: 13.5px;
+		color: var(--text-muted);
+	}
+
+	.tp-tier-price {
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
+		white-space: nowrap;
+	}
+
+	.tp-price-val {
+		font-size: 20px;
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		color: var(--text);
+	}
+
+	.tp-price-val.is-success {
+		color: var(--success);
+	}
+
+	.tp-price-suffix {
+		font-size: 14px;
+		color: var(--text-muted);
+	}
+</style>

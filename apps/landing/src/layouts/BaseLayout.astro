@@ -1,0 +1,56 @@
+---
+import "../styles/tokens.css";
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = "tinypush — Real-time in-app notifications for your app.",
+	description = "A self-hosted and cloud in-app notification service. Durable storage, live SSE delivery, and automatic catch-up on reconnect.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="icon" href="/brand/icon.png" type="image/png" />
+		<link rel="apple-touch-icon" href="/brand/icon.png" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body>
+		<slot />
+		<script>
+			const reveals = document.querySelectorAll("[data-reveal]");
+			if ("IntersectionObserver" in window) {
+				const observer = new IntersectionObserver(
+					(entries) => {
+						for (const entry of entries) {
+							if (entry.isIntersecting) {
+								entry.target.setAttribute("data-reveal", "shown");
+								observer.unobserve(entry.target);
+							}
+						}
+					},
+					{ threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+				);
+				for (const el of reveals) observer.observe(el);
+			} else {
+				for (const el of reveals) el.setAttribute("data-reveal", "shown");
+			}
+		</script>
+	</body>
+</html>

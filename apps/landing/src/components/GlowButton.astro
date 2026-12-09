@@ -1,0 +1,103 @@
+---
+interface Props {
+	href: string;
+	external?: boolean;
+	class?: string;
+}
+
+const { href, external = false, class: className = "" } = Astro.props;
+---
+
+<span class:list={["tp-glow-wrap", className]}>
+	<a
+		href={href}
+		target={external ? "_blank" : undefined}
+		rel={external ? "noopener noreferrer" : undefined}
+		class="tp-glow-inner"
+	>
+		<slot />
+	</a>
+</span>
+
+<style>
+	@property --tp-angle {
+		syntax: "<angle>";
+		initial-value: 0deg;
+		inherits: false;
+	}
+
+	@keyframes tp-spin {
+		to {
+			--tp-angle: 360deg;
+		}
+	}
+
+	.tp-glow-wrap {
+		position: relative;
+		display: inline-flex;
+		padding: 1px;
+		background: conic-gradient(
+			from var(--tp-angle),
+			transparent 30%,
+			var(--accent) 50%,
+			transparent 70%
+		);
+		animation: tp-spin 3s linear infinite;
+		transition: background 0.3s ease;
+	}
+
+	.tp-glow-wrap::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: conic-gradient(
+			from var(--tp-angle),
+			transparent 30%,
+			rgb(255 103 0 / 0.35) 50%,
+			transparent 70%
+		);
+		filter: blur(6px);
+		animation: tp-spin 3s linear infinite;
+		z-index: -1;
+		transition:
+			background 0.3s ease,
+			filter 0.3s ease;
+	}
+
+	.tp-glow-wrap:hover {
+		background: var(--accent);
+		animation: none;
+	}
+
+	.tp-glow-wrap:hover::after {
+		background: rgb(255 103 0 / 0.42);
+		filter: blur(8px);
+		animation: none;
+	}
+
+	.tp-glow-inner {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		padding: 15px 30px;
+		font-family: var(--font-sans);
+		font-size: 15px;
+		font-weight: 500;
+		color: #fafafa;
+		background: var(--dark);
+		transition: background-color 0.25s ease;
+	}
+
+	.tp-glow-wrap:hover .tp-glow-inner {
+		background: var(--accent);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tp-glow-wrap,
+		.tp-glow-wrap::after {
+			animation: none;
+		}
+	}
+</style>

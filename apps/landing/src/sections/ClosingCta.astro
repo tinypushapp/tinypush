@@ -1,0 +1,90 @@
+---
+import GlowButton from "../components/GlowButton.astro";
+
+interface Props {
+	dashboardUrl: string;
+	docsUrl: string;
+}
+
+const { dashboardUrl, docsUrl } = Astro.props;
+---
+
+<section class="tp-section tp-closing-section">
+	<div class="tp-closing-dots" aria-hidden="true"></div>
+	<div data-reveal="pending" class="tp-container tp-closing-inner">
+		<h2 class="tp-closing-title tp-fade" style="--d: 60ms">
+			Ship in-app notifications<br />in minutes.
+		</h2>
+		<p class="tp-closing-sub tp-fade" style="--d: 160ms">
+			Self-host free on your own stack, or start immediately on tinypush Cloud.
+		</p>
+		<div class="tp-closing-actions tp-fade" style="--d: 240ms">
+			<GlowButton href={`${dashboardUrl}/signup`}>Create free account</GlowButton>
+			<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow">
+				<span>Read the docs</span>
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M9 6l6 6-6 6" />
+				</svg>
+			</a>
+		</div>
+	</div>
+</section>
+
+<style>
+	.tp-closing-section {
+		position: relative;
+		overflow: hidden;
+	}
+
+	.tp-closing-dots {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background-image: radial-gradient(rgb(0 0 0 / 0.14) 1px, transparent 1px);
+		background-size: 16px 16px;
+		mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, transparent 25%, #000 95%);
+		-webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, transparent 25%, #000 95%);
+	}
+
+	.tp-closing-inner {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		padding: 88px 24px;
+	}
+
+	@media (min-width: 1024px) {
+		.tp-closing-inner {
+			padding: 120px 24px;
+		}
+	}
+
+	.tp-closing-title {
+		margin: 0;
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: clamp(44px, 6.8vw, 88px);
+		line-height: 0.94;
+		letter-spacing: -0.055em;
+		color: var(--text);
+		text-wrap: balance;
+	}
+
+	.tp-closing-sub {
+		margin: 22px 0 0;
+		font-size: 17px;
+		line-height: 1.5;
+		color: var(--text-muted);
+	}
+
+	.tp-closing-actions {
+		margin-top: 28px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 24px;
+	}
+</style>

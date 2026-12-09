@@ -9,16 +9,16 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { ApiError } from "./api.ts";
-import { Layout } from "./components.tsx";
+import { DashboardLayout } from "./app/layouts/DashboardLayout.tsx";
+import { AuthPage } from "./features/auth/index.ts";
+import { SystemPage } from "./features/system/index.ts";
 import { ApiKeys } from "./pages/ApiKeys.tsx";
-import { Auth } from "./pages/Auth.tsx";
 import { Notifications } from "./pages/Notifications.tsx";
 import { Overview } from "./pages/Overview.tsx";
 import { ProjectLayout } from "./pages/ProjectLayout.tsx";
 import { ProjectSettings } from "./pages/ProjectSettings.tsx";
 import { Projects } from "./pages/Projects.tsx";
 import { Settings } from "./pages/Settings.tsx";
-import { System } from "./pages/System.tsx";
 import { Users } from "./pages/Users.tsx";
 import { session } from "./session.ts";
 import "./styles.css";
@@ -39,15 +39,15 @@ const queryClient = new QueryClient({
 });
 
 const router = createBrowserRouter([
-	{ path: "/login", element: <Auth mode="login" /> },
-	{ path: "/signup", element: <Auth mode="signup" /> },
+	{ path: "/login", element: <AuthPage mode="login" /> },
+	{ path: "/signup", element: <AuthPage mode="signup" /> },
 	{
-		element: <Layout />,
+		element: <DashboardLayout />,
 		children: [
 			{ index: true, element: <Navigate to="/projects" replace /> },
 			{ path: "projects", element: <Projects /> },
 			{ path: "settings", element: <Settings /> },
-			{ path: "system", element: <System /> },
+			{ path: "system", element: <SystemPage /> },
 			{
 				path: "projects/:projectId",
 				element: <ProjectLayout />,

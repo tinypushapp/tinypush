@@ -1,0 +1,145 @@
+---
+const faqs = [
+	{
+		q: "How is tinypush different from Knock or Novu?",
+		a: "tinypush focuses purely on fast, reliable in-app notifications with minimal infrastructure. You get Postgres persistence, SSE live delivery, unread/unseen counts, and an OpenAPI-generated SDK without complex workflow builders or heavy multi-service stacks.",
+	},
+	{
+		q: "Why only Postgres? When would I need Redis?",
+		a: "Postgres stores the notification rows, runs graphile-worker jobs, and fans out live events via LISTEN/NOTIFY. A single API + worker pair handles thousands of open tabs with zero extra dependencies; Redis is only needed if you later scale out across many API nodes.",
+	},
+	{
+		q: "What happens if a user's browser tab is offline?",
+		a: "Every notification is saved to Postgres first. When the tab reconnects, EventSource automatically sends Last-Event-ID (or ?since=) and tinypush replays every missed notification in order.",
+	},
+	{
+		q: "Does tinypush force UI components or payload templates?",
+		a: "No. Payloads are completely opaque JSON—send whatever structure your app needs and render it with your own React, Vue, or native components.",
+	},
+];
+---
+
+<section id="faq" class="tp-section">
+	<div class="tp-container">
+		<div data-reveal="pending" class="tp-faq-header">
+			<h2 class="tp-heading tp-fade" style="--d: 60ms">Common questions.</h2>
+		</div>
+
+		<div data-reveal="pending" class="tp-faq-list tp-fade" style="--d: 140ms">
+			{faqs.map((item, idx) => (
+				<div class:list={["tp-faq-item", idx > 0 && "has-border"]}>
+					<button
+						type="button"
+						class="tp-faq-btn"
+						aria-expanded="false"
+						aria-controls={`tp-faq-panel-${idx}`}
+					>
+						<span>{item.q}</span>
+						<span class="tp-faq-plus" aria-hidden="true">+</span>
+					</button>
+					<div id={`tp-faq-panel-${idx}`} class="tp-faq-panel">
+						<div class="tp-faq-panel-inner">
+							<p>{item.a}</p>
+						</div>
+					</div>
+				</div>
+			))}
+		</div>
+	</div>
+</section>
+
+<script>
+	for (const btn of document.querySelectorAll(".tp-faq-btn")) {
+		btn.addEventListener("click", () => {
+			const expanded = btn.getAttribute("aria-expanded") === "true";
+			const panelId = btn.getAttribute("aria-controls");
+			const panel = panelId ? document.getElementById(panelId) : null;
+			btn.setAttribute("aria-expanded", String(!expanded));
+			panel?.classList.toggle("is-open", !expanded);
+		});
+	}
+</script>
+
+<style>
+	.tp-faq-header {
+		padding: 48px 24px 36px;
+	}
+
+	@media (min-width: 1024px) {
+		.tp-faq-header {
+			padding: 112px 24px 48px;
+		}
+	}
+
+	.tp-faq-list {
+		border-top: 1px solid var(--border);
+	}
+
+	.tp-faq-item.has-border {
+		border-top: 1px solid var(--border);
+	}
+
+	.tp-faq-btn {
+		width: 100%;
+		padding: 24px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		background: transparent;
+		border: 0;
+		text-align: left;
+		cursor: pointer;
+		font-size: 18px;
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		color: var(--text);
+		transition: background-color 150ms ease;
+	}
+
+	@media (min-width: 640px) {
+		.tp-faq-btn {
+			font-size: 20px;
+			padding: 26px 24px;
+		}
+	}
+
+	.tp-faq-btn:hover {
+		background: rgb(0 0 0 / 0.015);
+	}
+
+	.tp-faq-plus {
+		font-size: 24px;
+		font-weight: 300;
+		line-height: 1;
+		color: var(--text-muted);
+		transition: transform 200ms ease;
+	}
+
+	.tp-faq-btn[aria-expanded="true"] .tp-faq-plus {
+		transform: rotate(45deg);
+	}
+
+	.tp-faq-panel {
+		display: grid;
+		grid-template-rows: 0fr;
+		transition: grid-template-rows 240ms var(--ease);
+	}
+
+	.tp-faq-panel.is-open {
+		grid-template-rows: 1fr;
+	}
+
+	.tp-faq-panel-inner {
+		overflow: hidden;
+	}
+
+	.tp-faq-panel-inner p {
+		margin: 0;
+		padding: 0 24px 26px;
+		max-width: 64ch;
+		font-size: 15.5px;
+		line-height: 1.7;
+		color: var(--text-secondary);
+	}
+</style>

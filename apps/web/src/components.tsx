@@ -3,9 +3,8 @@ import { getOrganization, me } from "@tinypush/sdk";
 import { type ReactNode, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useNavigate } from "react-router";
 import { errorMessage, unwrap } from "./api.ts";
+import { StatusDot, useSystemHealth } from "./features/system/index.ts";
 import { session } from "./session.ts";
-import { StatusDot } from "./ui/SystemCard.tsx";
-import { useSystemHealth } from "./useSystemHealth.ts";
 
 export function Layout() {
 	const navigate = useNavigate();
@@ -26,8 +25,13 @@ export function Layout() {
 	return (
 		<div className="app">
 			<header className="topbar">
-				<Link to="/projects" className="brand">
-					tinypush
+				<Link to="/projects" className="brand" aria-label="tinypush">
+					<img
+						src="/brand/wordmark-light.svg"
+						alt="tinypush"
+						height="20"
+						className="brand-wordmark"
+					/>
 				</Link>
 				<span className="muted">{org.data?.name}</span>
 				<nav>

@@ -1,74 +1,32 @@
 ---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Architecture from "../sections/Architecture.astro";
+import Capabilities from "../sections/Capabilities.astro";
+import ClosingCta from "../sections/ClosingCta.astro";
+import Faq from "../sections/Faq.astro";
+import Hero from "../sections/Hero.astro";
+import InteractiveDemo from "../sections/InteractiveDemo.astro";
+import Pricing from "../sections/Pricing.astro";
+
 const dashboardUrl =
 	import.meta.env.PUBLIC_DASHBOARD_URL ?? "http://localhost:5173";
-const features = [
-	{
-		title: "One service and Postgres",
-		body: "No Mongo, no Redis to start, no fleet of workers. Run it next to your app.",
-	},
-	{
-		title: "Live in-app inbox",
-		body: "Server-Sent Events push to every open tab, with catch-up after reconnects.",
-	},
-	{
-		title: "Web push",
-		body: "Reach users with the tab closed, using standard VAPID. No FCM setup.",
-	},
-	{
-		title: "Headless",
-		body: "Bring your own UI. A typed client and an OpenAPI spec for every endpoint.",
-	},
-];
+const apiUrl = import.meta.env.PUBLIC_API_URL ?? "http://localhost:3000";
+const docsUrl = `${apiUrl}/docs`;
+const githubUrl = "https://github.com/atul-studios/tinypush";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>tinypush: in-app notifications, self-hosted</title>
-		<meta name="description" content="A self-hosted in-app notification service. One service and Postgres." />
-	</head>
-	<body>
-		<header>
-			<strong>tinypush</strong>
-			<a href={`${dashboardUrl}/login`}>Log in</a>
-		</header>
-		<main>
-			<section class="hero">
-				<h1>In-app notifications.<br />One service and Postgres.</h1>
-				<p>Store, read state, unread counts and live delivery, without per-message pricing or a fleet of services.</p>
-				<a class="cta" href={`${dashboardUrl}/login`}>Get started</a>
-			</section>
-			<section class="features">
-				{features.map((f) => (
-					<div>
-						<h3>{f.title}</h3>
-						<p>{f.body}</p>
-					</div>
-				))}
-			</section>
-			<section>
-				<h2>Send one with a single request</h2>
-				<pre><code>{`curl -X POST https://api.example.com/v1/notifications \\
-  -H "X-API-Key: tp_..." \\
-  -H "Content-Type: application/json" \\
-  -d '{"userIds":["u_42"],"payload":{"title":"New comment"}}'`}</code></pre>
-			</section>
-		</main>
-	</body>
-</html>
-
-<style is:global>
-	body { margin: 0; font-family: system-ui, sans-serif; color: #1a1a1a; }
-	header { display: flex; justify-content: space-between; padding: 1rem 2rem; }
-	main { max-width: 960px; margin: 0 auto; padding: 0 2rem 4rem; }
-	a { color: #2563eb; }
-	.hero { padding: 5rem 0 3rem; }
-	.hero h1 { font-size: 3rem; line-height: 1.1; margin: 0 0 1rem; }
-	.hero p { font-size: 1.2rem; color: #525252; max-width: 36rem; }
-	.cta { display: inline-block; margin-top: 1rem; padding: 0.75rem 1.25rem; background: #1a1a1a; color: #fff; border-radius: 6px; text-decoration: none; }
-	.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
-	.features h3 { margin-bottom: 0.25rem; }
-	.features p { color: #525252; margin: 0; }
-	pre { background: #111; color: #eee; padding: 1rem; border-radius: 8px; overflow-x: auto; }
-</style>
+<BaseLayout>
+	<Header dashboardUrl={dashboardUrl} docsUrl={docsUrl} githubUrl={githubUrl} />
+	<main>
+		<Hero dashboardUrl={dashboardUrl} docsUrl={docsUrl} />
+		<Capabilities docsUrl={docsUrl} />
+		<InteractiveDemo docsUrl={docsUrl} />
+		<Architecture />
+		<Pricing dashboardUrl={dashboardUrl} githubUrl={githubUrl} />
+		<Faq />
+		<ClosingCta dashboardUrl={dashboardUrl} docsUrl={docsUrl} />
+	</main>
+	<Footer dashboardUrl={dashboardUrl} docsUrl={docsUrl} githubUrl={githubUrl} />
+</BaseLayout>

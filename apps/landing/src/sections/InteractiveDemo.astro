@@ -1,0 +1,537 @@
+---
+interface Props {
+	docsUrl: string;
+}
+
+const { docsUrl } = Astro.props;
+
+const tabs = [
+	{
+		id: "send",
+		label: "Send API",
+		badge: "POST /v1/notifications",
+		description:
+			"Send to one user or a batch in one call. Attach an Idempotency-Key so retries never create duplicate notifications.",
+		code: `curl -X POST https://api.tinypush.dev/v1/notifications \\
+  -H "X-API-Key: tp_live_9f2a..." \\
+  -H "Idempotency-Key: order-1042" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "userIds": ["user_42"],
+    "category": "orders",
+    "payload": { "title": "Order #1042 shipped", "body": "Arriving tomorrow" }
+  }'`,
+	},
+	{
+		id: "stream",
+		label: "Live Stream (SSE)",
+		badge: "GET /v1/inbox/stream",
+		description:
+			"Connect directly from the browser with EventSource. Missed events while offline are replayed automatically via Last-Event-ID.",
+		code: `const stream = new EventSource(
+  "/v1/inbox/stream?token=" + encodeURIComponent(endUserToken)
+);
+
+stream.addEventListener("notification", (event) => {
+  const item = JSON.parse(event.data);
+  showToast(item.payload.title);
+});
+
+stream.addEventListener("counts", (event) => {
+  const { unread, unseen } = JSON.parse(event.data);
+  updateBellBadge(unread);
+});`,
+	},
+	{
+		id: "inbox",
+		label: "End-User Inbox",
+		badge: "End-user JWT",
+		description:
+			"Scoped per (project, user). Paginate with cursors, mark individual items read/archived, or mark-all by category.",
+		code: `// Fetch paginated inbox
+const res = await fetch("/v1/inbox/notifications?limit=20", {
+  headers: { Authorization: \`Bearer \${endUserToken}\` },
+});
+
+// Mark a notification read (syncs across open tabs)
+await fetch(\`/v1/inbox/notifications/\${id}\`, {
+  method: "PATCH",
+  headers: { Authorization: \`Bearer \${endUserToken}\` },
+  body: JSON.stringify({ read: true }),
+});`,
+	},
+	{
+		id: "dashboard",
+		label: "Dashboard",
+		badge: "Live Bell Simulator",
+		description:
+			"Manage projects, rotate API keys, inspect delivery stats, see connected users online, and trigger test notifications.",
+		code: "",
+	},
+];
+---
+
+<section id="demo" class="tp-section">
+	<div class="tp-container tp-demo-wrap">
+		<div data-reveal="pending" class="tp-demo-header">
+			<span class="tp-eyebrow tp-fade">Developer Experience</span>
+			<h2 class="tp-heading tp-fade" style="--d: 80ms">From API call to open tab.</h2>
+		</div>
+
+		<div class="tp-demo-grid">
+			<ul class="tp-demo-tabs" role="tablist" aria-label="Product capabilities">
+				{tabs.map((tab, index) => (
+					<li class="tp-demo-tab-item">
+						<button
+							type="button"
+							role="tab"
+							class:list={["tp-demo-tab-btn", index === 0 && "is-active"]}
+							aria-selected={index === 0 ? "true" : "false"}
+							data-demo-tab={tab.id}
+						>
+							<span class="tp-demo-tab-title">{tab.label}</span>
+							<span class="tp-demo-tab-tag">{tab.badge}</span>
+						</button>
+						<div class:list={["tp-demo-tab-panel", index === 0 && "is-open"]}>
+							<p>{tab.description}</p>
+							<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow">
+								<span>Read endpoint docs</span>
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M9 6l6 6-6 6" />
+								</svg>
+							</a>
+						</div>
+					</li>
+				))}
+			</ul>
+
+			<div class="tp-demo-stage" aria-live="polite">
+				<div class="tp-stage-dots" aria-hidden="true"></div>
+				<div class="tp-stage-card">
+					<div class="tp-stage-bar">
+						<div class="tp-stage-lights"><span></span><span></span><span></span></div>
+						<span id="tp-stage-filename" class="tp-stage-filename">POST /v1/notifications</span>
+						<button type="button" id="tp-sim-send" class="tp-sim-btn">
+							Send test push
+						</button>
+					</div>
+
+					<div id="tp-stage-code-view" class="tp-stage-body">
+						<pre><code id="tp-stage-code">{tabs[0].code}</code></pre>
+					</div>
+
+					<div id="tp-stage-bell-view" class="tp-stage-bell is-hidden">
+						<div class="tp-bell-header">
+							<span class="tp-bell-title">Demo Client Inbox</span>
+							<span class="tp-bell-pill">
+								<span class="tp-bell-icon" aria-hidden="true">🔔</span>
+								<span id="tp-unread-count">2</span> unread
+							</span>
+						</div>
+						<ul id="tp-inbox-list" class="tp-inbox-list">
+							<li class="tp-inbox-item is-unread">
+								<div>
+									<strong>Deployment succeeded</strong>
+									<p>api-prod deployed to ap-southeast-1</p>
+								</div>
+								<span class="tp-inbox-time">2m ago</span>
+							</li>
+							<li class="tp-inbox-item is-unread">
+								<div>
+									<strong>New API key created</strong>
+									<p>Key "Production Backend" added by you</p>
+								</div>
+								<span class="tp-inbox-time">18m ago</span>
+							</li>
+						</ul>
+					</div>
+
+					<div class="tp-stage-footer">
+						<span id="tp-stage-status" class="tp-stage-status">
+							Ready · Click "Send test push" to see live SSE delivery
+						</span>
+						<button type="button" id="tp-mark-read" class="tp-mark-read">
+							Mark all read
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script define:vars={{ tabs }}>
+	const tabButtons = document.querySelectorAll("[data-demo-tab]");
+	const tabPanels = document.querySelectorAll(".tp-demo-tab-panel");
+	const filenameEl = document.getElementById("tp-stage-filename");
+	const codeEl = document.getElementById("tp-stage-code");
+	const codeView = document.getElementById("tp-stage-code-view");
+	const bellView = document.getElementById("tp-stage-bell-view");
+	const simSendBtn = document.getElementById("tp-sim-send");
+	const markReadBtn = document.getElementById("tp-mark-read");
+	const unreadCountEl = document.getElementById("tp-unread-count");
+	const inboxListEl = document.getElementById("tp-inbox-list");
+	const statusEl = document.getElementById("tp-stage-status");
+
+	let unreadCount = 2;
+
+	const setActiveTab = (id) => {
+		const selected = tabs.find((t) => t.id === id);
+		if (!selected) return;
+
+		tabButtons.forEach((btn, idx) => {
+			const isTarget = btn.getAttribute("data-demo-tab") === id;
+			btn.classList.toggle("is-active", isTarget);
+			btn.setAttribute("aria-selected", String(isTarget));
+			tabPanels[idx]?.classList.toggle("is-open", isTarget);
+		});
+
+		if (filenameEl) filenameEl.textContent = selected.badge;
+		if (id === "dashboard") {
+			codeView?.classList.add("is-hidden");
+			bellView?.classList.remove("is-hidden");
+		} else {
+			bellView?.classList.add("is-hidden");
+			codeView?.classList.remove("is-hidden");
+			if (codeEl) codeEl.textContent = selected.code;
+		}
+	};
+
+	for (const btn of tabButtons) {
+		btn.addEventListener("click", () => {
+			const id = btn.getAttribute("data-demo-tab");
+			if (id) setActiveTab(id);
+		});
+	}
+
+	simSendBtn?.addEventListener("click", () => {
+		setActiveTab("dashboard");
+		unreadCount += 1;
+		if (unreadCountEl) unreadCountEl.textContent = String(unreadCount);
+		if (inboxListEl) {
+			const li = document.createElement("li");
+			li.className = "tp-inbox-item is-unread";
+			li.innerHTML =
+				'<div><strong>Invoice #2049 paid</strong><p>$49.00 received via Stripe webhook</p></div><span class="tp-inbox-time">just now</span>';
+			inboxListEl.prepend(li);
+		}
+		if (statusEl) {
+			statusEl.textContent = "SSE event: notification pushed in 14ms";
+		}
+	});
+
+	markReadBtn?.addEventListener("click", () => {
+		unreadCount = 0;
+		if (unreadCountEl) unreadCountEl.textContent = "0";
+		for (const item of document.querySelectorAll(".tp-inbox-item.is-unread")) {
+			item.classList.remove("is-unread");
+		}
+		if (statusEl) {
+			statusEl.textContent = "Synced read state across open tabs";
+		}
+	});
+</script>
+
+<style>
+	.tp-demo-wrap {
+		padding: 48px 24px 64px;
+	}
+
+	@media (min-width: 1024px) {
+		.tp-demo-wrap {
+			padding: 112px 24px;
+		}
+	}
+
+	.tp-demo-header {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		margin-bottom: 36px;
+	}
+
+	.tp-demo-grid {
+		display: grid;
+		gap: 32px;
+	}
+
+	@media (min-width: 1024px) {
+		.tp-demo-grid {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+			align-items: stretch;
+			gap: 40px;
+		}
+	}
+
+	.tp-demo-tabs {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--border);
+	}
+
+	.tp-demo-tab-item {
+		border-bottom: 1px solid var(--border);
+	}
+
+	.tp-demo-tab-btn {
+		width: 100%;
+		padding: 18px 0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		background: transparent;
+		border: 0;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.tp-demo-tab-title {
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: clamp(22px, 2.2vw, 30px);
+		letter-spacing: -0.04em;
+		color: var(--text-muted);
+		transition: color 180ms ease;
+	}
+
+	.tp-demo-tab-btn:hover .tp-demo-tab-title,
+	.tp-demo-tab-btn.is-active .tp-demo-tab-title {
+		color: var(--text);
+	}
+
+	.tp-demo-tab-tag {
+		padding: 3px 8px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--sage);
+		border: 1px solid rgb(100 118 106 / 0.35);
+		border-radius: 4px;
+		white-space: nowrap;
+	}
+
+	.tp-demo-tab-panel {
+		display: none;
+		padding-bottom: 22px;
+	}
+
+	.tp-demo-tab-panel.is-open {
+		display: block;
+	}
+
+	.tp-demo-tab-panel p {
+		margin: 0 0 14px;
+		max-width: 440px;
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--text-secondary);
+	}
+
+	.tp-demo-stage {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 20px;
+		background: var(--sage);
+		border-radius: 16px;
+		overflow: hidden;
+	}
+
+	@media (min-width: 640px) {
+		.tp-demo-stage {
+			padding: 36px;
+		}
+	}
+
+	.tp-stage-dots {
+		position: absolute;
+		inset: 0;
+		background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1px);
+		background-size: 14px 14px;
+		pointer-events: none;
+	}
+
+	.tp-stage-card {
+		position: relative;
+		width: 100%;
+		min-height: 360px;
+		display: flex;
+		flex-direction: column;
+		background: var(--surface-elevated);
+		border-radius: 12px;
+		border: 1px solid rgb(255 255 255 / 0.6);
+		box-shadow: 0 20px 50px rgb(0 0 0 / 0.18);
+		overflow: hidden;
+	}
+
+	.tp-stage-bar {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 12px 16px;
+		background: #fff;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.tp-stage-lights {
+		display: flex;
+		gap: 6px;
+	}
+
+	.tp-stage-lights span {
+		width: 8px;
+		height: 8px;
+		border-radius: 999px;
+		background: rgb(0 0 0 / 0.14);
+	}
+
+	.tp-stage-filename {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.tp-sim-btn {
+		margin-left: auto;
+		padding: 6px 12px;
+		font-size: 12px;
+		font-weight: 500;
+		color: #fff;
+		background: var(--dark);
+		border: 0;
+		border-radius: 999px;
+		cursor: pointer;
+		white-space: nowrap;
+		transition: background-color 150ms ease;
+	}
+
+	.tp-sim-btn:hover {
+		background: var(--accent);
+	}
+
+	.tp-stage-body {
+		flex: 1;
+		padding: 18px;
+		overflow-x: auto;
+	}
+
+	.tp-stage-body pre {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		line-height: 1.65;
+		color: var(--text);
+	}
+
+	.tp-stage-bell {
+		flex: 1;
+		padding: 18px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.is-hidden {
+		display: none !important;
+	}
+
+	.tp-bell-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.tp-bell-title {
+		font-weight: 600;
+		font-size: 14px;
+	}
+
+	.tp-bell-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 10px;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		background: var(--accent-tint);
+		color: var(--accent-muted);
+		border: 1px solid rgb(255 103 0 / 0.3);
+		border-radius: 999px;
+	}
+
+	.tp-inbox-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		max-height: 220px;
+		overflow-y: auto;
+	}
+
+	.tp-inbox-item {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 12px 14px;
+		background: #fff;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+	}
+
+	.tp-inbox-item.is-unread {
+		border-left: 3px solid var(--accent);
+	}
+
+	.tp-inbox-item strong {
+		display: block;
+		font-size: 13.5px;
+		font-weight: 500;
+	}
+
+	.tp-inbox-item p {
+		margin: 3px 0 0;
+		font-size: 12.5px;
+		color: var(--text-muted);
+	}
+
+	.tp-inbox-time {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--text-faint);
+		white-space: nowrap;
+	}
+
+	.tp-stage-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 10px 16px;
+		background: #fff;
+		border-top: 1px solid var(--border);
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--text-muted);
+	}
+
+	.tp-mark-read {
+		padding: 4px 10px;
+		background: transparent;
+		border: 1px solid var(--border-strong);
+		border-radius: 6px;
+		font-size: 11px;
+		cursor: pointer;
+	}
+
+	.tp-mark-read:hover {
+		background: var(--surface);
+	}
+</style>

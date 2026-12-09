@@ -1,0 +1,420 @@
+---
+interface Props {
+	docsUrl: string;
+}
+
+const { docsUrl } = Astro.props;
+---
+
+<section id="capabilities" class="tp-section">
+	<div class="tp-container">
+		<div data-reveal="pending" class="tp-cap-header">
+			<h2 class="tp-heading tp-fade" style="--d: 60ms">What tinypush does.</h2>
+			<p class="tp-cap-sub tp-fade" style="--d: 160ms">
+				Built around one rule: the database row is the source of truth, and live delivery is a fast hint.
+			</p>
+		</div>
+
+		<div data-reveal="pending" class="tp-cap-grid">
+			<!-- Card 1: Store first, push second -->
+			<article class="tp-cap-card tp-fade" style="--d: 80ms">
+				<div class="tp-cap-copy">
+					<h3>Store first, push second</h3>
+					<p>Every send persists the notification and queues delivery atomically in a single transaction.</p>
+				</div>
+				<div class="tp-mockup-wrap" aria-hidden="true">
+					<div class="tp-window">
+						<div class="tp-window-bar">
+							<span></span><span></span><span></span>
+							<span class="tp-window-url">db · tx #8942</span>
+							<span class="tp-status-pill">Committed</span>
+						</div>
+						<div class="tp-tx-body">
+							<div class="tp-tx-row">
+								<span class="tp-tx-op">BEGIN</span>
+								<span class="tp-tx-meta">single tx</span>
+							</div>
+							<div class="tp-tx-row is-highlight">
+								<span class="tp-tx-op">INSERT notifications</span>
+								<span class="tp-tx-meta">id: 0195a8…</span>
+							</div>
+							<div class="tp-tx-row is-highlight">
+								<span class="tp-tx-op">INSERT graphile_worker.jobs</span>
+								<span class="tp-tx-meta">deliver</span>
+							</div>
+							<div class="tp-tx-row">
+								<span class="tp-tx-op">COMMIT</span>
+								<span class="tp-tx-meta">2.4 ms</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</article>
+
+			<!-- Card 2: Live SSE + catch-up -->
+			<article class="tp-cap-card tp-fade" style="--d: 160ms">
+				<div class="tp-cap-copy">
+					<h3>Live SSE + catch-up</h3>
+					<p>Streams events over Server-Sent Events and replays missed notifications using Last-Event-ID.</p>
+				</div>
+				<div class="tp-mockup-wrap" aria-hidden="true">
+					<div class="tp-window">
+						<div class="tp-window-bar">
+							<span></span><span></span><span></span>
+							<span class="tp-window-url">GET /v1/inbox/stream</span>
+							<span class="tp-live-badge"><span class="tp-live-dot"></span>Live</span>
+						</div>
+						<div class="tp-sse-body">
+							<div class="tp-sse-line">
+								<span class="tp-sse-tag">Last-Event-ID:</span> 0195a7e2…
+							</div>
+							<div class="tp-sse-event">
+								<span class="tp-sse-type">event: notification</span>
+								<code>{`{"id":"0195a8…","payload":{"title":"Invoice paid"}}`}</code>
+							</div>
+							<div class="tp-sse-event">
+								<span class="tp-sse-type">event: counts</span>
+								<code>{`{"unread":3,"unseen":1}`}</code>
+							</div>
+						</div>
+					</div>
+				</div>
+			</article>
+
+			<!-- Card 3: Multi-tab sync & presence -->
+			<article class="tp-cap-card tp-fade" style="--d: 240ms">
+				<div class="tp-cap-copy">
+					<h3>Multi-tab sync &amp; presence</h3>
+					<p>Mark a notification read in one tab and badges update everywhere, with live online presence.</p>
+				</div>
+				<div class="tp-mockup-wrap" aria-hidden="true">
+					<div class="tp-window">
+						<div class="tp-window-bar">
+							<span></span><span></span><span></span>
+							<span class="tp-window-url">presence · 2 open tabs</span>
+						</div>
+						<div class="tp-sync-body">
+							<div class="tp-tab-card">
+								<div>
+									<div class="tp-tab-name">Tab A · /dashboard</div>
+									<div class="tp-tab-sub">Marked "Deploy finished" read</div>
+								</div>
+								<span class="tp-badge is-zero">0 unread</span>
+							</div>
+							<div class="tp-tab-card is-synced">
+								<div>
+									<div class="tp-tab-name">Tab B · /billing</div>
+									<div class="tp-tab-sub">Synced via pg_notify → SSE</div>
+								</div>
+								<span class="tp-badge is-zero">0 unread</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</article>
+
+			<!-- Card 4: Headless & opaque -->
+			<article class="tp-cap-card tp-fade" style="--d: 320ms">
+				<div class="tp-cap-copy">
+					<h3>Headless &amp; opaque JSON</h3>
+					<p>Send any JSON payload your product needs. Zero template lock-in—render with your own UI.</p>
+				</div>
+				<div class="tp-mockup-wrap" aria-hidden="true">
+					<div class="tp-window">
+						<div class="tp-window-bar">
+							<span></span><span></span><span></span>
+							<span class="tp-window-url">POST /v1/notifications</span>
+						</div>
+						<div class="tp-payload-body">
+							<pre class="tp-mini-code">{`{
+  "userIds": ["user_42"],
+  "category": "billing",
+  "payload": {
+    "title": "Plan upgraded",
+    "href": "/settings/billing"
+  }
+}`}</pre>
+						</div>
+					</div>
+				</div>
+			</article>
+		</div>
+
+		<div data-reveal="pending" class="tp-cap-footer">
+			<span class="tp-fade">Idempotency keys, cursor pagination, and OpenAPI docs included.</span>
+			<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow tp-fade" style="--d: 80ms">
+				<span>Explore the API</span>
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M9 6l6 6-6 6" />
+				</svg>
+			</a>
+		</div>
+	</div>
+</section>
+
+<style>
+	.tp-cap-header {
+		display: grid;
+		gap: 16px;
+		padding: 48px 24px 36px;
+	}
+
+	@media (min-width: 1024px) {
+		.tp-cap-header {
+			grid-template-columns: minmax(0, 1fr) 380px;
+			align-items: end;
+			gap: 48px;
+			padding: 112px 24px 56px;
+		}
+	}
+
+	.tp-cap-sub {
+		margin: 0;
+		font-size: 16px;
+		line-height: 1.6;
+		color: var(--text-muted);
+	}
+
+	.tp-cap-grid {
+		display: grid;
+		gap: 24px;
+		padding-inline: 24px;
+	}
+
+	@media (min-width: 768px) {
+		.tp-cap-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.tp-cap-card {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		padding: 28px 24px 0;
+		background: var(--surface);
+		border-radius: 14px;
+		overflow: hidden;
+	}
+
+	@media (min-width: 640px) {
+		.tp-cap-card {
+			padding: 32px 32px 0;
+		}
+	}
+
+	.tp-cap-copy h3 {
+		margin: 0 0 8px;
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 26px;
+		line-height: 1.2;
+		letter-spacing: -0.03em;
+	}
+
+	.tp-cap-copy p {
+		margin: 0;
+		max-width: 420px;
+		font-size: 15px;
+		line-height: 1.55;
+		color: var(--text-muted);
+	}
+
+	.tp-mockup-wrap {
+		flex: 1;
+		display: flex;
+		align-items: flex-end;
+		mask-image: linear-gradient(to bottom, #000 84%, transparent);
+		-webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent);
+	}
+
+	.tp-window {
+		width: 100%;
+		background: #fff;
+		border: 1px solid rgb(0 0 0 / 0.08);
+		border-bottom: none;
+		border-radius: 14px 14px 0 0;
+		overflow: hidden;
+	}
+
+	.tp-window-bar {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 12px 16px;
+		border-bottom: 1px solid rgb(0 0 0 / 0.07);
+	}
+
+	.tp-window-bar > span:nth-child(-n + 3) {
+		width: 8px;
+		height: 8px;
+		border-radius: 999px;
+		background: rgb(0 0 0 / 0.12);
+	}
+
+	.tp-window-url {
+		margin-left: 6px;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.tp-status-pill,
+	.tp-live-badge {
+		margin-left: auto;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 2px 9px;
+		font-size: 11px;
+		font-weight: 500;
+		color: var(--text-secondary);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+	}
+
+	.tp-live-dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 999px;
+		background: var(--accent);
+	}
+
+	.tp-tx-body,
+	.tp-sse-body,
+	.tp-sync-body,
+	.tp-payload-body {
+		padding: 14px 16px 26px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.tp-tx-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 8px 10px;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		border-radius: 8px;
+		border: 1px solid rgb(0 0 0 / 0.06);
+	}
+
+	.tp-tx-row.is-highlight {
+		border-color: rgb(255 103 0 / 0.4);
+		background: var(--accent-tint);
+	}
+
+	.tp-tx-meta {
+		color: var(--text-muted);
+	}
+
+	.tp-sse-line {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+		padding-bottom: 4px;
+	}
+
+	.tp-sse-tag {
+		color: var(--accent-muted);
+		font-weight: 500;
+	}
+
+	.tp-sse-event {
+		padding: 10px 12px;
+		background: var(--surface-elevated);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.tp-sse-type {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 500;
+		color: var(--accent-muted);
+	}
+
+	.tp-sse-event code {
+		font-family: var(--font-mono);
+		font-size: 11.5px;
+		color: var(--text-secondary);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.tp-tab-card {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 12px 14px;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+	}
+
+	.tp-tab-card.is-synced {
+		border-color: rgb(255 103 0 / 0.4);
+		background: var(--accent-tint);
+	}
+
+	.tp-tab-name {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--text);
+	}
+
+	.tp-tab-sub {
+		margin-top: 2px;
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.tp-badge {
+		padding: 3px 8px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		border-radius: 999px;
+		background: rgb(47 125 77 / 0.12);
+		color: var(--success);
+		white-space: nowrap;
+	}
+
+	.tp-mini-code {
+		margin: 0;
+		padding: 12px 14px;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		line-height: 1.55;
+		color: var(--text);
+		background: var(--surface-elevated);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		overflow-x: auto;
+	}
+
+	.tp-cap-footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 20px;
+		padding: 32px 24px 56px;
+		font-size: 16px;
+		color: var(--text-muted);
+	}
+
+	@media (min-width: 1024px) {
+		.tp-cap-footer {
+			padding-bottom: 112px;
+		}
+	}
+</style>

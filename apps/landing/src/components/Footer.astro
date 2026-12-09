@@ -1,0 +1,153 @@
+---
+interface Props {
+	dashboardUrl: string;
+	docsUrl: string;
+	githubUrl: string;
+}
+
+const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
+---
+
+<footer class="tp-footer">
+	<div class="tp-footer-inner">
+		<div class="tp-footer-brand">
+			<img
+				src="/brand/wordmark-dark.svg"
+				alt="tinypush"
+				height="20"
+				class="tp-footer-wordmark"
+			/>
+			<p class="tp-footer-tagline">Real-time in-app notifications for modern apps.</p>
+		</div>
+
+		<div class="tp-footer-cols">
+			<div class="tp-footer-col">
+				<div class="tp-footer-heading">Product</div>
+				<ul>
+					<li><a href="#capabilities">Capabilities</a></li>
+					<li><a href="#demo">Live Demo</a></li>
+					<li><a href="#architecture">Architecture</a></li>
+					<li><a href="#pricing">Pricing</a></li>
+					<li><a href={`${dashboardUrl}/signup`}>Cloud Dashboard</a></li>
+				</ul>
+			</div>
+
+			<div class="tp-footer-col">
+				<div class="tp-footer-heading">Developers</div>
+				<ul>
+					<li><a href={docsUrl} target="_blank" rel="noopener noreferrer">OpenAPI Docs</a></li>
+					<li><a href="/blog">Blog</a></li>
+					<li><a href="#faq">FAQ</a></li>
+					<li><a href={githubUrl} target="_blank" rel="noopener noreferrer">Self-Host Guide</a></li>
+					<li><a href={githubUrl} target="_blank" rel="noopener noreferrer">TypeScript SDK</a></li>
+				</ul>
+			</div>
+
+			<div class="tp-footer-col">
+				<div class="tp-footer-heading">Connect</div>
+				<ul>
+					<li><a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+					<li><a href={`${dashboardUrl}/login`}>Dashboard Login</a></li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="tp-footer-bottom">
+			<div class="tp-footer-meta">
+				<span>© 2026 tinypush</span>
+				<span>·</span>
+				<span>MIT Open Source &amp; Managed Cloud</span>
+			</div>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.tp-footer {
+		width: 100%;
+		background: var(--footer-bg);
+		border-top: 1px solid rgb(255 255 255 / 0.08);
+		color: #fff;
+	}
+
+	.tp-footer-inner {
+		max-width: var(--container);
+		margin-inline: auto;
+		padding: 56px 24px 64px;
+	}
+
+	.tp-footer-brand {
+		margin-bottom: 48px;
+	}
+
+	.tp-footer-wordmark {
+		height: 20px;
+		width: auto;
+		display: block;
+	}
+
+	.tp-footer-tagline {
+		margin: 12px 0 0;
+		font-size: 13px;
+		color: rgb(255 255 255 / 0.42);
+	}
+
+	.tp-footer-cols {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 32px 40px;
+		margin-bottom: 56px;
+	}
+
+	@media (min-width: 640px) {
+		.tp-footer-cols {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	.tp-footer-col {
+		padding-left: 16px;
+		border-left: 1px solid rgb(255 255 255 / 0.08);
+	}
+
+	.tp-footer-heading {
+		margin-bottom: 14px;
+		font-size: 11px;
+		font-weight: 500;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.35);
+	}
+
+	.tp-footer-col ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.tp-footer-col a {
+		font-size: 13px;
+		color: rgb(255 255 255 / 0.48);
+		transition: color 150ms ease;
+	}
+
+	.tp-footer-col a:hover {
+		color: rgb(255 255 255 / 0.85);
+	}
+
+	.tp-footer-bottom {
+		padding-top: 24px;
+		border-top: 1px solid rgb(255 255 255 / 0.08);
+	}
+
+	.tp-footer-meta {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 12px;
+		color: rgb(255 255 255 / 0.35);
+	}
+</style>
