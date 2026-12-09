@@ -20,6 +20,7 @@ export function DashboardLayout() {
 	const navigate = useNavigate();
 	const { projectId } = useParams();
 	const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+	const [isCollapsed, setIsCollapsed] = useState(false);
 
 	const user = useQuery({
 		queryKey: ["me"],
@@ -40,17 +41,24 @@ export function DashboardLayout() {
 
 	if (!session.get()) return <Navigate to="/login" replace />;
 
+	const projectList = projects.data?.data ?? [];
 	const activeProject = projectId
-		? projects.data?.data.find((p) => p.id === projectId)
+		? projectList.find((p) => p.id === projectId)
 		: undefined;
 	const systemStatus = health.error
 		? "down"
 		: (health.data?.status ?? "unknown");
 
+	const setupDoneCount =
+		(org.isSuccess ? 1 : 0) +
+		(projectList.length > 0 ? 1 : 0) +
+		(health.data?.worker.status === "ok" ? 1 : 0);
+
+	const userInitial = (user.data?.email?.[0] ?? "U").toUpperCase();
 	const closeNav = () => setIsMobileNavOpen(false);
 
 	return (
-		<div className="tp-dash-shell">
+		<div className={`tp-dash-shell ${isCollapsed ? "is-collapsed" : ""}`}>
 			{isMobileNavOpen && (
 				<button
 					type="button"
@@ -61,23 +69,95 @@ export function DashboardLayout() {
 			)}
 
 			<aside
-				className={`tp-sidebar ${isMobileNavOpen ? "is-open" : ""}`}
+				className={`tp-sidebar ${isMobileNavOpen ? "is-open" : ""} ${isCollapsed ? "is-collapsed" : ""}`}
 				aria-label="Sidebar navigation"
 			>
 				<div className="tp-sidebar-top">
-					<Link to="/projects" className="tp-sidebar-brand" onClick={closeNav}>
-						<img src="/brand/wordmark-light.svg" alt="tinypush" height="20" />
-					</Link>
-					{org.data?.name && (
-						<span className="tp-org-pill" title={org.data.name}>
-							{org.data.name}
-						</span>
+					{isCollapsed ? (
+						<button
+							type="button"
+							className="tp-collapsed-brand-btn"
+							aria-label="Expand sidebar"
+							title="Expand sidebar"
+							onClick={() => setIsCollapsed(false)}
+						>
+							<img
+								src="/brand/icon.png"
+								alt="tinypush"
+								className="tp-collapsed-logo"
+							/>
+							<svg
+								className="tp-collapsed-expand"
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.8"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								aria-hidden="true"
+							>
+								<rect x="3" y="3" width="18" height="18" rx="2" />
+								<line x1="9" y1="3" x2="9" y2="21" />
+								<polyline points="14 9 17 12 14 15" />
+							</svg>
+						</button>
+					) : (
+						<>
+							<Link to="/home" className="tp-sidebar-brand" onClick={closeNav}>
+								<img
+									src="/brand/wordmark-light.svg"
+									alt="tinypush"
+									height="20"
+								/>
+							</Link>
+							<button
+								type="button"
+								className="tp-collapse-btn"
+								aria-label="Collapse sidebar"
+								title="Collapse sidebar"
+								onClick={() => setIsCollapsed(true)}
+							>
+								<svg
+									width="15"
+									height="15"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="1.8"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									aria-hidden="true"
+								>
+									<rect x="3" y="3" width="18" height="18" rx="2" />
+									<line x1="9" y1="3" x2="9" y2="21" />
+								</svg>
+							</button>
+						</>
 					)}
 				</div>
 
 				<div className="tp-sidebar-scroll">
 					<div className="tp-nav-group">
-						<span className="tp-nav-label">Workspace</span>
+						{!isCollapsed && <span className="tp-nav-label">Workspace</span>}
+						<NavLink to="/home" className="tp-side-link" onClick={closeNav}>
+							<svg
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.8"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+								<polyline points="9 22 9 12 15 12 15 22" />
+							</svg>
+							<span>Home</span>
+						</NavLink>
 						<NavLink
 							to="/projects"
 							end={!projectId}
@@ -102,10 +182,6 @@ export function DashboardLayout() {
 							</svg>
 							<span>Projects</span>
 						</NavLink>
-						<NavLink to="/system" className="tp-side-link" onClick={closeNav}>
-							<StatusDot status={systemStatus} />
-							<span>System</span>
-						</NavLink>
 						<NavLink to="/settings" className="tp-side-link" onClick={closeNav}>
 							<svg
 								width="16"
@@ -127,14 +203,31 @@ export function DashboardLayout() {
 
 					{projectId && (
 						<div className="tp-nav-group">
-							<span className="tp-nav-label">
-								{activeProject?.name ?? "Project"}
-							</span>
+							{!isCollapsed && (
+								<span className="tp-nav-label">
+									{activeProject?.name ?? "Project"}
+								</span>
+							)}
 							<NavLink
 								to={`/projects/${projectId}/overview`}
 								className="tp-side-link"
 								onClick={closeNav}
 							>
+								<svg
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="1.8"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									aria-hidden="true"
+								>
+									<line x1="18" y1="20" x2="18" y2="10" />
+									<line x1="12" y1="20" x2="12" y2="4" />
+									<line x1="6" y1="20" x2="6" y2="14" />
+								</svg>
 								<span>Overview</span>
 							</NavLink>
 							<NavLink
@@ -142,6 +235,20 @@ export function DashboardLayout() {
 								className="tp-side-link"
 								onClick={closeNav}
 							>
+								<svg
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="1.8"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									aria-hidden="true"
+								>
+									<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+									<path d="M13.73 21a2 2 0 0 1-3.46 0" />
+								</svg>
 								<span>Notifications</span>
 							</NavLink>
 							<NavLink
@@ -149,6 +256,22 @@ export function DashboardLayout() {
 								className="tp-side-link"
 								onClick={closeNav}
 							>
+								<svg
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="1.8"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									aria-hidden="true"
+								>
+									<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+									<circle cx="9" cy="7" r="4" />
+									<path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+									<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+								</svg>
 								<span>Users</span>
 							</NavLink>
 							<NavLink
@@ -156,6 +279,19 @@ export function DashboardLayout() {
 								className="tp-side-link"
 								onClick={closeNav}
 							>
+								<svg
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="1.8"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									aria-hidden="true"
+								>
+									<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+								</svg>
 								<span>API Keys</span>
 							</NavLink>
 							<NavLink
@@ -163,13 +299,27 @@ export function DashboardLayout() {
 								className="tp-side-link"
 								onClick={closeNav}
 							>
+								<svg
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="1.8"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									aria-hidden="true"
+								>
+									<path d="M12 20h9" />
+									<path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+								</svg>
 								<span>Project Settings</span>
 							</NavLink>
 						</div>
 					)}
 
 					<div className="tp-nav-group">
-						<span className="tp-nav-label">Developers</span>
+						{!isCollapsed && <span className="tp-nav-label">Developers</span>}
 						<a
 							href={docsUrl}
 							target="_blank"
@@ -198,21 +348,63 @@ export function DashboardLayout() {
 				</div>
 
 				<div className="tp-sidebar-footer">
-					<div className="tp-user-meta">
-						<span className="tp-user-email" title={user.data?.email ?? ""}>
-							{user.data?.email ?? "Loading..."}
+					{!isCollapsed && (
+						<Link to="/system" className="tp-setup-widget" onClick={closeNav}>
+							<div className="tp-setup-top">
+								<span>Setup progress</span>
+								<span className="tp-setup-count">{setupDoneCount}/3</span>
+							</div>
+							<div className="tp-setup-bar">
+								<span
+									style={{
+										width: `${Math.round((setupDoneCount / 3) * 100)}%`,
+									}}
+								/>
+							</div>
+						</Link>
+					)}
+
+					<div className="tp-user-row">
+						<span className="tp-user-avatar" aria-hidden="true">
+							{userInitial}
 						</span>
+						{!isCollapsed && (
+							<div className="tp-user-info">
+								<span className="tp-user-org">
+									{org.data?.name ?? "Workspace"}
+								</span>
+								<span className="tp-user-email" title={user.data?.email ?? ""}>
+									{user.data?.email ?? "Loading..."}
+								</span>
+							</div>
+						)}
+						<button
+							type="button"
+							className="tp-logout-icon"
+							aria-label="Log out"
+							title="Log out"
+							onClick={() => {
+								session.clear();
+								navigate("/login");
+							}}
+						>
+							<svg
+								width="15"
+								height="15"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.8"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+								<polyline points="16 17 21 12 16 7" />
+								<line x1="21" y1="12" x2="9" y2="12" />
+							</svg>
+						</button>
 					</div>
-					<button
-						type="button"
-						className="tp-logout-btn"
-						onClick={() => {
-							session.clear();
-							navigate("/login");
-						}}
-					>
-						Log out
-					</button>
 				</div>
 			</aside>
 

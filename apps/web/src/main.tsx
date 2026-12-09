@@ -11,6 +11,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { ApiError } from "./api.ts";
 import { DashboardLayout } from "./app/layouts/DashboardLayout.tsx";
 import { AuthPage } from "./features/auth/index.ts";
+import { HomePage } from "./features/home/index.ts";
 import { SystemPage } from "./features/system/index.ts";
 import { ApiKeys } from "./pages/ApiKeys.tsx";
 import { Notifications } from "./pages/Notifications.tsx";
@@ -44,7 +45,8 @@ const router = createBrowserRouter([
 	{
 		element: <DashboardLayout />,
 		children: [
-			{ index: true, element: <Navigate to="/projects" replace /> },
+			{ index: true, element: <Navigate to="/home" replace /> },
+			{ path: "home", element: <HomePage /> },
 			{ path: "projects", element: <Projects /> },
 			{ path: "settings", element: <Settings /> },
 			{ path: "system", element: <SystemPage /> },
