@@ -1,5 +1,5 @@
-import { deleteProject, updateProject } from "@tinypush/sdk";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { deleteProject, updateProject } from "@tinypush/sdk";
 import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
 import { unwrap } from "../api.ts";

@@ -8,7 +8,7 @@ export interface NotifOptions {
 	baseUrl: string;
 	/** Dashboard JWT, for user endpoints. Read on every request. */
 	token?: () => string | null | undefined;
-	/** Project API key (nk_...), for server-to-server endpoints. */
+	/** Project API key (tp_...), for server-to-server endpoints. */
 	apiKey?: () => string | null | undefined;
 }
 

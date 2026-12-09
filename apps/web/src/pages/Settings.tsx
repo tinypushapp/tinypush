@@ -1,5 +1,5 @@
-import { getOrganization, me, updateOrganization } from "@tinypush/sdk";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getOrganization, me, updateOrganization } from "@tinypush/sdk";
 import type { FormEvent } from "react";
 import { unwrap } from "../api.ts";
 import {

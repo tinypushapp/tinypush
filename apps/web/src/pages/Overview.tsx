@@ -1,5 +1,5 @@
-import { getProjectStats } from "@tinypush/sdk";
 import { useQuery } from "@tanstack/react-query";
+import { getProjectStats } from "@tinypush/sdk";
 import { Link } from "react-router";
 import { unwrap } from "../api.ts";
 import { Empty, ErrorText } from "../components.tsx";

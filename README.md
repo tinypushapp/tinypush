@@ -34,19 +34,19 @@ The schema is defined in `src/db/schema.ts`.
 
 The full spec is served at `/openapi.json`, with interactive docs at `/docs`.
 
-| Area            | Endpoints                                                                                                            | Auth                                 | Status               |
-| --------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | -------------------- |
-| Account         | `POST /v1/auth/signup`, `POST /v1/auth/login`, `GET /v1/me`                                                          | none / dashboard JWT                 | ✓                   |
-| Organization    | `GET`, `PATCH /v1/organization`                                                                                      | dashboard JWT                        | ✓                   |
-| Projects        | `/v1/projects[/:projectId]` (CRUD)                                                                                   | dashboard JWT                        | ✓                   |
-| API keys        | `/v1/projects/:projectId/api-keys[/:keyId]`                                                                          | dashboard JWT                        | ✓                   |
-| Presence        | `GET /v1/projects/:projectId/presence` (who is connected to the live stream right now)                               | dashboard JWT                        | ✓                   |
-| Dashboard reads | `GET /v1/projects/:projectId/notifications[/:id]`                                                                    | dashboard JWT                        | ✓                   |
-| Send and manage | `POST`, `GET /v1/notifications`, `GET`, `DELETE /v1/notifications/:id`                                               | project API key                      | ✓                   |
-| End-user tokens | `POST /v1/end-user-tokens` (your backend issues a short-lived token for one user)                                    | project API key                      | ✓                   |
-| End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all` | end-user token                       | ✓                   |
-| Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification` and `counts` events, Last-Event-ID catch-up)              | end-user token (header or `?token=`) | ✓                   |
-| Web push        | push subscriptions                                                                                                   | end-user token                       |                      |
+| Area            | Endpoints                                                                                                            | Auth                                 | Status |
+| --------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------ |
+| Account         | `POST /v1/auth/signup`, `POST /v1/auth/login`, `GET /v1/me`                                                          | none / dashboard JWT                 | ✓      |
+| Organization    | `GET`, `PATCH /v1/organization`                                                                                      | dashboard JWT                        | ✓      |
+| Projects        | `/v1/projects[/:projectId]` (CRUD)                                                                                   | dashboard JWT                        | ✓      |
+| API keys        | `/v1/projects/:projectId/api-keys[/:keyId]`                                                                          | dashboard JWT                        | ✓      |
+| Presence        | `GET /v1/projects/:projectId/presence` (who is connected to the live stream right now)                               | dashboard JWT                        | ✓      |
+| Dashboard reads | `GET /v1/projects/:projectId/notifications[/:id]`                                                                    | dashboard JWT                        | ✓      |
+| Send and manage | `POST`, `GET /v1/notifications`, `GET`, `DELETE /v1/notifications/:id`                                               | project API key                      | ✓      |
+| End-user tokens | `POST /v1/end-user-tokens` (your backend issues a short-lived token for one user)                                    | project API key                      | ✓      |
+| End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all` | end-user token                       | ✓      |
+| Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification` and `counts` events, Last-Event-ID catch-up)              | end-user token (header or `?token=`) | ✓      |
+| Web push        | push subscriptions                                                                                                   | end-user token                       |        |
 
 End-user tokens use a separate JWT audience, so the API rejects them on dashboard routes and rejects dashboard tokens on inbox routes.
 
@@ -233,7 +233,7 @@ Open the dashboard and sign up. This creates your organization and a "Default" p
 
    ```bash
    curl -X POST http://localhost:3000/v1/notifications \
-     -H "X-API-Key: nk_..." \
+     -H "X-API-Key: tp_..." \
      -H "Content-Type: application/json" \
      -d '{"userIds":["user_1"],"payload":{"title":"Hello"}}'
    ```
@@ -244,14 +244,14 @@ Open the dashboard and sign up. This creates your organization and a "Default" p
 
 ## Commands
 
-| Command                             | What it does                                                                                                   |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `npm test`                          | Migrates `tinypush_test`, then runs the API tests in parallel. Each test runs in its own rolled-back transaction. |
-| `npm run lint` / `npm run format`   | Checks / fixes the code with Biome                                                                             |
-| `npm run sdk`                       | Regenerates `openapi.json` and `packages/sdk` after you change routes                                          |
-| `npm run build`                     | Builds every workspace                                                                                         |
-| `npm run db:generate -w @tinypush/api` | Generates a migration after you edit `apps/api/src/core/db/schema.ts`                                          |
-| `npm run db:studio -w @tinypush/api`   | Opens Drizzle Studio on the dev database                                                                       |
+| Command                                | What it does                                                                                                      |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `npm test`                             | Migrates `tinypush_test`, then runs the API tests in parallel. Each test runs in its own rolled-back transaction. |
+| `npm run lint` / `npm run format`      | Checks / fixes the code with Biome                                                                                |
+| `npm run sdk`                          | Regenerates `openapi.json` and `packages/sdk` after you change routes                                             |
+| `npm run build`                        | Builds every workspace                                                                                            |
+| `npm run db:generate -w @tinypush/api` | Generates a migration after you edit `apps/api/src/core/db/schema.ts`                                             |
+| `npm run db:studio -w @tinypush/api`   | Opens Drizzle Studio on the dev database                                                                          |
 
 ## Troubleshooting
 

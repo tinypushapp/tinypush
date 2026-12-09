@@ -1,5 +1,5 @@
-import { sendProjectNotification } from "@tinypush/sdk";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { sendProjectNotification } from "@tinypush/sdk";
 import { type FormEvent, useState } from "react";
 import { unwrap } from "../api.ts";
 import { ErrorText, formValues } from "../components.tsx";

@@ -21,10 +21,10 @@ export const requireUser: RequestHandler = async (req, _res, next) => {
 	next();
 };
 
-/** Server-to-server, scoped to one project: X-API-Key: nk_... or Authorization: Bearer nk_... */
+/** Server-to-server, scoped to one project: X-API-Key: tp_... or Authorization: Bearer tp_... */
 export const requireApiKey: RequestHandler = async (req, _res, next) => {
 	const key = req.get("x-api-key") ?? bearer(req.headers.authorization);
-	if (!key?.startsWith("nk_")) throw new HttpError(401, "missing_api_key");
+	if (!key?.startsWith("tp_")) throw new HttpError(401, "missing_api_key");
 	const { apiKeys } = schema;
 	const [row] = await db
 		.update(apiKeys)

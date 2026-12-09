@@ -63,7 +63,7 @@ describe("api keys", () => {
 	test("creates a key and lists it without the secret", async ({ app }) => {
 		const { as, token, projectId } = await signup(app);
 		const { key } = await createKey(app, token, projectId);
-		expect(key).toMatch(/^nk_/);
+		expect(key).toMatch(/^tp_/);
 		const list = await as.get(`/v1/projects/${projectId}/api-keys`);
 		expect(list.body.data).toHaveLength(1);
 		expect(list.body.data[0]).toMatchObject({ projectId });

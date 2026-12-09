@@ -1,3 +1,4 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	inboxCounts,
 	type ListInboxResponse,
@@ -5,7 +6,6 @@ import {
 	markAllInbox,
 	updateInboxItem,
 } from "@tinypush/sdk";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { unwrap, withFreshToken } from "./api.ts";
 import { useInboxStream } from "./useInboxStream.ts";

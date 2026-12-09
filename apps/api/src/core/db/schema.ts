@@ -54,7 +54,7 @@ export const apiKeys = pgTable(
 		organizationId: orgRef(),
 		projectId: projectRef(),
 		name: text("name").notNull(),
-		prefix: text("prefix").notNull(), // shown in UI, e.g. "nk_ab12cd34"
+		prefix: text("prefix").notNull(), // shown in UI, e.g. "tp_ab12cd34"
 		keyHash: text("key_hash").notNull().unique(), // sha256 of full key
 		lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
 		revokedAt: timestamp("revoked_at", { withTimezone: true }),

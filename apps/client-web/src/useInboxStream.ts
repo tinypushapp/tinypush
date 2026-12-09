@@ -1,5 +1,5 @@
-import type { InboxCountsResponse, ListInboxResponse } from "@tinypush/sdk";
 import { useQueryClient } from "@tanstack/react-query";
+import type { InboxCountsResponse, ListInboxResponse } from "@tinypush/sdk";
 import { useEffect, useRef, useState } from "react";
 import { connect } from "./api.ts";
 import { loadSession } from "./session.ts";

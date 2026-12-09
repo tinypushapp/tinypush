@@ -33,6 +33,6 @@ export const sha256 = (v: string) =>
 	createHash("sha256").update(v).digest("hex");
 
 export function generateApiKey() {
-	const key = `nk_${randomBytes(24).toString("base64url")}`;
+	const key = `tp_${randomBytes(24).toString("base64url")}`;
 	return { key, prefix: key.slice(0, 11), hash: sha256(key) };
 }

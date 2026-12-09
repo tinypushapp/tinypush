@@ -1,5 +1,5 @@
-import { getOrganization, me } from "@tinypush/sdk";
 import { useQuery } from "@tanstack/react-query";
+import { getOrganization, me } from "@tinypush/sdk";
 import { type ReactNode, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useNavigate } from "react-router";
 import { errorMessage, unwrap } from "./api.ts";

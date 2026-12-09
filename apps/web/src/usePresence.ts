@@ -1,5 +1,5 @@
-import { getProjectPresence } from "@tinypush/sdk";
 import { useQuery } from "@tanstack/react-query";
+import { getProjectPresence } from "@tinypush/sdk";
 import { unwrap } from "./api.ts";
 
 /** Who's connected to the project's live inbox stream. Refreshes every 10s. */

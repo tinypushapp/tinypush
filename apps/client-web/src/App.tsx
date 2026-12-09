@@ -1,5 +1,5 @@
-import { sendNotification } from "@tinypush/sdk";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { sendNotification } from "@tinypush/sdk";
 import { type FormEvent, useState } from "react";
 import { connect, unwrap } from "./api.ts";
 import { Bell } from "./Bell.tsx";
@@ -51,7 +51,7 @@ function Connect({ onConnect }: { onConnect: (s: Session) => void }) {
 					Project API key
 					<input
 						name="apiKey"
-						placeholder="nk_..."
+						placeholder="tp_..."
 						required
 						autoComplete="off"
 					/>
