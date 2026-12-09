@@ -1,4 +1,6 @@
+import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
+import { schema } from "../src/core/db/index.js";
 import { test } from "./helpers/db.js";
 import { authed, createKey, signup } from "./helpers/fixtures.js";
 
@@ -68,6 +70,30 @@ describe("api keys", () => {
 		expect(list.body.data).toHaveLength(1);
 		expect(list.body.data[0]).toMatchObject({ projectId });
 		expect(list.body.data[0].key).toBeUndefined();
+	});
+
+	test("records last use, at most once a minute", async ({ app, tx }) => {
+		const { as, token, projectId } = await signup(app);
+		const { key } = await createKey(app, token, projectId);
+		const lastUsed = async () =>
+			(await as.get(`/v1/projects/${projectId}/api-keys`)).body.data[0]
+				.lastUsedAt as string | null;
+		expect(await lastUsed()).toBeNull();
+
+		const api = authed(app, key, "x-api-key");
+		expect((await api.get("/v1/notifications")).status).toBe(200);
+		const first = await lastUsed();
+		expect(first).not.toBeNull();
+
+		// Pretend it was 2 minutes ago in the DB: this process still skips the
+		// write, because it wrote less than a minute ago.
+		const old = new Date(Date.now() - 120_000);
+		await tx
+			.update(schema.apiKeys)
+			.set({ lastUsedAt: old })
+			.where(eq(schema.apiKeys.projectId, projectId));
+		expect((await api.get("/v1/notifications")).status).toBe(200);
+		expect(new Date((await lastUsed()) ?? 0).getTime()).toBe(old.getTime());
 	});
 
 	test("revoked key is rejected", async ({ app }) => {

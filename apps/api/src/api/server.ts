@@ -1,10 +1,13 @@
 import { config } from "../core/config.js";
 import { rootDb, sqlClient } from "../core/db/index.js";
+import { InstanceHeartbeat } from "../core/instances.js";
 import { listenForEvents } from "../realtime/listener.js";
 import { PresenceTracker } from "../realtime/presence.js";
 import { createApp } from "./app.js";
 import { createInboxHub } from "./realtime.js";
 
+const instance = new InstanceHeartbeat(rootDb, "api");
+instance.start();
 const presence = new PresenceTracker(rootDb);
 presence.start();
 const hub = createInboxHub(presence);
@@ -23,6 +26,7 @@ async function shutdown(signal: string) {
 	server.close();
 	await unlisten();
 	await presence.stop();
+	await instance.stop();
 	await sqlClient.end({ timeout: 5 });
 	process.exit(0);
 }

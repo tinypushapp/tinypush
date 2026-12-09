@@ -1138,3 +1138,96 @@ export type StreamInboxResponses = {
 };
 
 export type StreamInboxResponse = StreamInboxResponses[keyof StreamInboxResponses];
+
+export type GetSystemHealthData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/system/health';
+};
+
+export type GetSystemHealthErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type GetSystemHealthError = GetSystemHealthErrors[keyof GetSystemHealthErrors];
+
+export type GetSystemHealthResponses = {
+    /**
+     * Success
+     */
+    200: {
+        /**
+         * The worst status of the parts below
+         */
+        status: 'ok' | 'warn' | 'down';
+        checkedAt: string;
+        api: {
+            /**
+             * ok: healthy · warn: working but needs a look · down: broken
+             */
+            status: 'ok' | 'warn' | 'down';
+            /**
+             * API servers that sent a heartbeat recently
+             */
+            instances: number;
+        };
+        database: {
+            /**
+             * ok: healthy · warn: working but needs a look · down: broken
+             */
+            status: 'ok' | 'warn' | 'down';
+            /**
+             * Round trip of `select 1`
+             */
+            latencyMs: number | null;
+            error: string | null;
+        };
+        worker: {
+            /**
+             * down when no worker sent a heartbeat recently
+             */
+            status: 'ok' | 'warn' | 'down';
+            /**
+             * Workers alive right now
+             */
+            instances: number;
+            /**
+             * Latest heartbeat from any worker, alive or not
+             */
+            lastSeenAt: string | null;
+        };
+        queue: {
+            /**
+             * warn when the oldest ready job has waited over a minute
+             */
+            status: 'ok' | 'warn' | 'down';
+            /**
+             * Ready to run, waiting for a worker
+             */
+            queued: number;
+            /**
+             * Locked by a worker
+             */
+            running: number;
+            /**
+             * Failed at least once, will be retried
+             */
+            retrying: number;
+            /**
+             * Out of attempts, will not run again
+             */
+            failed: number;
+            oldestQueuedAt: string | null;
+            /**
+             * How long the oldest ready job has waited
+             */
+            oldestQueuedSeconds: number | null;
+        };
+    };
+};
+
+export type GetSystemHealthResponse = GetSystemHealthResponses[keyof GetSystemHealthResponses];

@@ -46,6 +46,7 @@ The full spec is served at `/openapi.json`, with interactive docs at `/docs`.
 | End-user tokens | `POST /v1/end-user-tokens` (your backend issues a short-lived token for one user)                                    | project API key                      | ✓      |
 | End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all` | end-user token                       | ✓      |
 | Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification` and `counts` events, Last-Event-ID catch-up)              | end-user token (header or `?token=`) | ✓      |
+| System health   | `GET /v1/system/health` (API, database, worker heartbeat and job queue; shared by every organization)                | dashboard JWT                        | ✓      |
 | Web push        | push subscriptions                                                                                                   | end-user token                       |        |
 
 End-user tokens use a separate JWT audience, so the API rejects them on dashboard routes and rejects dashboard tokens on inbox routes.
@@ -72,7 +73,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - [x] Auth for EventSource: the short-lived end-user token in `?token=`
 - [x] Presence: who is connected right now, across API instances (`presence` table, shown in the dashboard)
 - [x] Worker restarts itself: fatal errors exit the process and a supervisor restarts it with backoff
-- [ ] Health: a System card in the dashboard (API, database, queued jobs, oldest job age, last worker activity)
+- [x] Health: a System card in the dashboard (API, database, worker heartbeat, queued/running/retrying/failed jobs, oldest job age), a status dot in the top bar, and a banner when no worker is running
 - [ ] Other tabs' open lists refresh after a read or archive (today only their badge updates)
 - [ ] `job_key` per send so a retried request without an idempotency key doesn't queue a second job
 - [ ] HTTP/2 (or one shared stream per browser) to get past the ~6-connection limit with many tabs
@@ -95,6 +96,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - [ ] Rate limits for each organization and each API key
 - [ ] Retention policy and partitioning
 - [ ] Load-test SSE, and consider a Rust gateway
+- [ ] Send throughput: about 330 send requests/s on one Postgres, because each send commits a graphile-worker `NOTIFY` and those commits run one at a time, each waiting for its disk flush. Batching recipients is nearly free (about 33k notifications/s at 100 per request). Options when this matters: `synchronous_commit = off` for sends, or waking the worker without a NOTIFY per send.
 
 ### Phase 6: Product
 
@@ -116,19 +118,18 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - End-user inbox: tokens, list, counts, read, seen, archive and mark-all
 - Live delivery over SSE through the worker, with catch-up on reconnect and sync across tabs
 - Presence: who is online, across API instances
-- A worker that restarts itself after a crash, plus cleanup crons for idempotency keys and presence
+- A worker that restarts itself after a crash, plus cleanup crons for idempotency keys, presence and instances
+- System health: a dashboard page and a top-bar status dot showing the API, database, worker and job queue
 - Dashboard: stats by date and category, notifications, users with online status, send from the UI
 - Demo client app with a live bell and toasts; OpenAPI docs at `/docs`; generated SDK
-- 68 tests, run in parallel, each in its own rolled-back transaction
+- 75 tests, run in parallel, each in its own rolled-back transaction
 
-**Design decision:** every notification takes one path: send → job queue → worker → `pg_notify` → API → SSE. Later channels (web push, email) plug into the worker step. The catch is that live updates need the worker running, so the health card is the next priority.
+**Design decision:** every notification takes one path: send → job queue → worker → `pg_notify` → API → SSE. Later channels (web push, email) plug into the worker step. The catch is that live updates need the worker running, so the dashboard shows a banner and a red System dot when no worker is alive.
 
 **Next up, in order:**
 
-1. Health: the System card (Phase 2)
-2. Refresh other tabs' open lists after a read or archive (Phase 2)
-3. `git init` and a first commit (the project isn't under version control yet)
-4. Web push (Phase 4)
+1. Refresh other tabs' open lists after a read or archive (Phase 2)
+2. Web push (Phase 4)
 
 **Pending, not scheduled:** `job_key` per send, HTTP/2 for many open tabs, a header-based stream client (keeps the token out of URLs), bulk updates by metadata, `@tinypush/client`, rate limits, retention, Redis fan-out, Docker.
 
@@ -167,6 +168,7 @@ worker/     background process: main.ts (entry), supervise.ts (restarts it on cr
 4. Inbox changes (read, seen, archive, mark-all) publish `inbox.changed`, so other tabs update their badge.
 5. On reconnect, the browser sends `Last-Event-ID` and the stream replays anything newer.
 6. Presence: each API instance records its open streams in the `presence` table and refreshes them every 30s. The dashboard reads it through `/presence`. Rows from an instance that died stop refreshing, are ignored after 90s, and are deleted by the worker every 5 minutes.
+7. Health: every API server and worker keeps a row in the `instances` table, refreshed every 15s and removed on a clean shutdown. `/v1/system/health` counts the rows refreshed in the last 45s, times a `select 1`, and reads graphile-worker's `jobs` view. The queue turns to `warn` when a ready job has waited over a minute.
 
 This is an npm workspaces monorepo. Biome runs from the root.
 

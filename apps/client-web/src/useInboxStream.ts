@@ -41,7 +41,8 @@ export function useInboxStream(onNotification: (item: Item) => void) {
 				);
 			});
 			source.addEventListener("notification", (e) => {
-				const item = JSON.parse(e.data) as Item;
+        const item = JSON.parse(e.data) as Item;
+        console.log("received ", item);
 				if (seen.has(item.id)) return; // catch-up can overlap with live events
 				seen.add(item.id);
 				qc.invalidateQueries({ queryKey: ["inbox", "list"] });

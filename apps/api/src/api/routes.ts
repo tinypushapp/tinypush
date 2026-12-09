@@ -5,6 +5,7 @@ import { notificationRoutes } from "./modules/notifications/routes.js";
 import { organizationRoutes } from "./modules/organizations/routes.js";
 import { projectRoutes } from "./modules/projects/routes.js";
 import { statsRoutes } from "./modules/stats/routes.js";
+import { systemRoutes } from "./modules/system/routes.js";
 
 /** Every public route. Used both to mount Express and to build the OpenAPI spec. */
 export const routes = [
@@ -15,4 +16,5 @@ export const routes = [
 	...notificationRoutes,
 	...statsRoutes,
 	...inboxRoutes,
+	...systemRoutes,
 ];

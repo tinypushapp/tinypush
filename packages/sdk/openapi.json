@@ -2852,6 +2852,211 @@
           }
         }
       }
+    },
+    "/v1/system/health": {
+      "get": {
+        "operationId": "getSystemHealth",
+        "summary": "Health of the API, database, worker and job queue (shared by every organization)",
+        "tags": [
+          "System"
+        ],
+        "security": [
+          {
+            "userJwt": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "warn",
+                        "down"
+                      ],
+                      "description": "The worst status of the parts below"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "api": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "warn",
+                            "down"
+                          ],
+                          "description": "ok: healthy · warn: working but needs a look · down: broken"
+                        },
+                        "instances": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "API servers that sent a heartbeat recently"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "instances"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "database": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "warn",
+                            "down"
+                          ],
+                          "description": "ok: healthy · warn: working but needs a look · down: broken"
+                        },
+                        "latencyMs": {
+                          "nullable": true,
+                          "description": "Round trip of `select 1`",
+                          "type": "number"
+                        },
+                        "error": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "latencyMs",
+                        "error"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "worker": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "warn",
+                            "down"
+                          ],
+                          "description": "down when no worker sent a heartbeat recently"
+                        },
+                        "instances": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Workers alive right now"
+                        },
+                        "lastSeenAt": {
+                          "nullable": true,
+                          "description": "Latest heartbeat from any worker, alive or not",
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "instances",
+                        "lastSeenAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "queue": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "warn",
+                            "down"
+                          ],
+                          "description": "warn when the oldest ready job has waited over a minute"
+                        },
+                        "queued": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Ready to run, waiting for a worker"
+                        },
+                        "running": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Locked by a worker"
+                        },
+                        "retrying": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Failed at least once, will be retried"
+                        },
+                        "failed": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Out of attempts, will not run again"
+                        },
+                        "oldestQueuedAt": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "oldestQueuedSeconds": {
+                          "nullable": true,
+                          "description": "How long the oldest ready job has waited",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "queued",
+                        "running",
+                        "retrying",
+                        "failed",
+                        "oldestQueuedAt",
+                        "oldestQueuedSeconds"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "checkedAt",
+                    "api",
+                    "database",
+                    "worker",
+                    "queue"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

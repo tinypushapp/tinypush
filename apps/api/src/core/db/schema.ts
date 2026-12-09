@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
 	index,
+	integer,
 	jsonb,
 	pgTable,
 	primaryKey,
@@ -121,4 +122,26 @@ export const presence = pgTable(
 			.defaultNow(),
 	},
 	(t) => [index().on(t.projectId, t.lastSeenAt), index().on(t.instanceId)],
+);
+
+/**
+ * Running processes (API servers and workers), one row each, refreshed every
+ * INSTANCE_HEARTBEAT_SECONDS. Feeds the dashboard's System card: a worker
+ * whose row stopped refreshing is down. Stale rows are deleted by the worker.
+ */
+export const instances = pgTable(
+	"instances",
+	{
+		id: uuid("id").primaryKey(),
+		kind: text("kind", { enum: ["api", "worker"] }).notNull(),
+		hostname: text("hostname").notNull(),
+		pid: integer("pid").notNull(),
+		startedAt: timestamp("started_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [index().on(t.kind, t.lastSeenAt)],
 );

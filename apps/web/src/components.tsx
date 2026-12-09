@@ -4,6 +4,8 @@ import { type ReactNode, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useNavigate } from "react-router";
 import { errorMessage, unwrap } from "./api.ts";
 import { session } from "./session.ts";
+import { StatusDot } from "./ui/SystemCard.tsx";
+import { useSystemHealth } from "./useSystemHealth.ts";
 
 export function Layout() {
 	const navigate = useNavigate();
@@ -17,6 +19,7 @@ export function Layout() {
 		queryFn: () => unwrap(getOrganization()),
 		enabled: user.isSuccess,
 	});
+	const health = useSystemHealth();
 
 	if (!session.get()) return <Navigate to="/login" replace />;
 
@@ -34,6 +37,14 @@ export function Layout() {
 					<NavLink className="nav-link" to="/settings">
 						Settings
 					</NavLink>
+					<NavLink className="nav-link" to="/system">
+						<StatusDot
+							status={
+								health.error ? "down" : (health.data?.status ?? "unknown")
+							}
+						/>
+						System
+					</NavLink>
 				</nav>
 				<span className="spacer" />
 				<span className="muted small">{user.data?.email}</span>
@@ -49,6 +60,16 @@ export function Layout() {
 				</button>
 			</header>
 			<main className="content">
+				{health.data?.worker.status === "down" &&
+					health.data.database.status !== "down" && (
+						<div className="notice">
+							<p>
+								<strong>The worker isn't running.</strong> Notifications are
+								saved but not delivered live until it starts.{" "}
+								<Link to="/system">See System</Link>
+							</p>
+						</div>
+					)}
 				<Outlet />
 			</main>
 		</div>

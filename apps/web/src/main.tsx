@@ -18,6 +18,7 @@ import { ProjectLayout } from "./pages/ProjectLayout.tsx";
 import { ProjectSettings } from "./pages/ProjectSettings.tsx";
 import { Projects } from "./pages/Projects.tsx";
 import { Settings } from "./pages/Settings.tsx";
+import { System } from "./pages/System.tsx";
 import { Users } from "./pages/Users.tsx";
 import { session } from "./session.ts";
 import "./styles.css";
@@ -46,6 +47,7 @@ const router = createBrowserRouter([
 			{ index: true, element: <Navigate to="/projects" replace /> },
 			{ path: "projects", element: <Projects /> },
 			{ path: "settings", element: <Settings /> },
+			{ path: "system", element: <System /> },
 			{
 				path: "projects/:projectId",
 				element: <ProjectLayout />,

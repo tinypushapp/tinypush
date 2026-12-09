@@ -13,7 +13,7 @@ const { notifications: n } = schema;
  */
 export const deliverNotifications: Task = async (rawPayload, helpers) => {
 	const { projectId, notificationIds } =
-    jobs.deliver_notifications.parse(rawPayload);
+		jobs.deliver_notifications.parse(rawPayload);
 	const rows = await db
 		.select({ id: n.id, userId: n.userId })
 		.from(n)

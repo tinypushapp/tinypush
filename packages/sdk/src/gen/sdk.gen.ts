@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateEndUserTokenData, CreateEndUserTokenErrors, CreateEndUserTokenResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, DeleteNotificationData, DeleteNotificationErrors, DeleteNotificationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, GetNotificationData, GetNotificationErrors, GetNotificationResponses, GetOrganizationData, GetOrganizationErrors, GetOrganizationResponses, GetProjectData, GetProjectErrors, GetProjectNotificationData, GetProjectNotificationErrors, GetProjectNotificationResponses, GetProjectPresenceData, GetProjectPresenceErrors, GetProjectPresenceResponses, GetProjectResponses, GetProjectStatsData, GetProjectStatsErrors, GetProjectStatsResponses, InboxCountsData, InboxCountsErrors, InboxCountsResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListInboxData, ListInboxErrors, ListInboxResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListProjectNotificationsData, ListProjectNotificationsErrors, ListProjectNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectUsersData, ListProjectUsersErrors, ListProjectUsersResponses, LoginData, LoginErrors, LoginResponses, MarkAllInboxData, MarkAllInboxErrors, MarkAllInboxResponses, MeData, MeErrors, MeResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, SendNotificationData, SendNotificationErrors, SendNotificationResponses, SendProjectNotificationData, SendProjectNotificationErrors, SendProjectNotificationResponses, SignupData, SignupErrors, SignupResponses, StreamInboxData, StreamInboxErrors, StreamInboxResponse, StreamInboxResponses, UpdateInboxItemData, UpdateInboxItemErrors, UpdateInboxItemResponses, UpdateOrganizationData, UpdateOrganizationErrors, UpdateOrganizationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses } from './types.gen';
+import type { CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateEndUserTokenData, CreateEndUserTokenErrors, CreateEndUserTokenResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, DeleteNotificationData, DeleteNotificationErrors, DeleteNotificationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, GetNotificationData, GetNotificationErrors, GetNotificationResponses, GetOrganizationData, GetOrganizationErrors, GetOrganizationResponses, GetProjectData, GetProjectErrors, GetProjectNotificationData, GetProjectNotificationErrors, GetProjectNotificationResponses, GetProjectPresenceData, GetProjectPresenceErrors, GetProjectPresenceResponses, GetProjectResponses, GetProjectStatsData, GetProjectStatsErrors, GetProjectStatsResponses, GetSystemHealthData, GetSystemHealthErrors, GetSystemHealthResponses, InboxCountsData, InboxCountsErrors, InboxCountsResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListInboxData, ListInboxErrors, ListInboxResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListProjectNotificationsData, ListProjectNotificationsErrors, ListProjectNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectUsersData, ListProjectUsersErrors, ListProjectUsersResponses, LoginData, LoginErrors, LoginResponses, MarkAllInboxData, MarkAllInboxErrors, MarkAllInboxResponses, MeData, MeErrors, MeResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, SendNotificationData, SendNotificationErrors, SendNotificationResponses, SendProjectNotificationData, SendProjectNotificationErrors, SendProjectNotificationResponses, SignupData, SignupErrors, SignupResponses, StreamInboxData, StreamInboxErrors, StreamInboxResponse, StreamInboxResponses, UpdateInboxItemData, UpdateInboxItemErrors, UpdateInboxItemResponses, UpdateOrganizationData, UpdateOrganizationErrors, UpdateOrganizationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -406,5 +406,18 @@ export const streamInbox = <ThrowOnError extends boolean = false>(options?: Opti
             type: 'http'
         }],
     url: '/v1/inbox/stream',
+    ...options
+});
+
+/**
+ * Health of the API, database, worker and job queue (shared by every organization)
+ */
+export const getSystemHealth = <ThrowOnError extends boolean = false>(options?: Options<GetSystemHealthData, ThrowOnError>): RequestResult<GetSystemHealthResponses, GetSystemHealthErrors, ThrowOnError> => (options?.client ?? client).get<GetSystemHealthResponses, GetSystemHealthErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/system/health',
     ...options
 });
