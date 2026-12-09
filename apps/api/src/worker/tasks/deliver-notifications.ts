@@ -2,14 +2,16 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Task } from "graphile-worker";
 import { db, schema } from "../../core/db/index.js";
 import { publish } from "../../core/events.js";
-import { jobs } from "../../core/jobs.js";
+import { enqueue, jobs } from "../../core/jobs.js";
 
-const { notifications: n } = schema;
+const { notifications: n, pushSubscriptions: ps } = schema;
 
 /**
  * Delivers freshly sent notifications: one realtime event per recipient, which
  * every API process receives over LISTEN and pushes to that user's open SSE
- * streams. (Web push comes later.) Throwing makes graphile-worker retry.
+ * streams, plus a send_web_push job when any recipient has a browser
+ * subscribed to push. Throwing makes
+ * graphile-worker retry.
  */
 export const deliverNotifications: Task = async (rawPayload, helpers) => {
 	const { projectId, notificationIds } =
@@ -27,6 +29,19 @@ export const deliverNotifications: Task = async (rawPayload, helpers) => {
 	}
 
 	const byUser = Map.groupBy(rows, (r) => r.userId);
+	const [anySubscribed] =
+		rows.length === 0
+			? []
+			: await db
+					.select({ id: ps.id })
+					.from(ps)
+					.where(
+						and(
+							eq(ps.projectId, projectId),
+							inArray(ps.userId, [...byUser.keys()]),
+						),
+					)
+					.limit(1);
 	// One transaction: all events go out together, on commit.
 	await db.transaction(async (tx) => {
 		for (const [userId, items] of byUser) {
@@ -35,6 +50,13 @@ export const deliverNotifications: Task = async (rawPayload, helpers) => {
 				projectId,
 				userId,
 				notificationIds: items.map((i) => i.id),
+			});
+		}
+		// Its own job, so a failed push never re-sends the realtime events above.
+		if (anySubscribed) {
+			await enqueue(tx as unknown as typeof db, "send_web_push", {
+				projectId,
+				notificationIds: rows.map((r) => r.id),
 			});
 		}
 	});

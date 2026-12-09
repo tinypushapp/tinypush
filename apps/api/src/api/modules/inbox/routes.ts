@@ -1,9 +1,12 @@
 import { route } from "../../http/route.js";
 import {
 	createEndUserToken,
+	deletePushSubscription,
+	getPushConfig,
 	inboxCounts,
 	listInbox,
 	markAllInbox,
+	savePushSubscription,
 	updateInboxItem,
 } from "./handlers.js";
 import {
@@ -13,6 +16,9 @@ import {
 	inboxParams,
 	inboxQuery,
 	markAllBody,
+	pushConfig,
+	pushSubscriptionBody,
+	pushUnsubscribeBody,
 	streamQuery,
 	tokenBody,
 	tokenResponse,
@@ -86,5 +92,32 @@ export const inboxRoutes = [
 		stream: true,
 		query: streamQuery,
 		handler: streamInbox,
+	}),
+	route({
+		method: "get",
+		path: "/v1/inbox/push/config",
+		summary: "VAPID public key for subscribing this browser to web push",
+		tags,
+		auth: "endUser",
+		response: pushConfig,
+		handler: getPushConfig,
+	}),
+	route({
+		method: "post",
+		path: "/v1/inbox/push/subscriptions",
+		summary: "Save this browser's push subscription for the current user",
+		tags,
+		auth: "endUser",
+		body: pushSubscriptionBody,
+		handler: savePushSubscription,
+	}),
+	route({
+		method: "post",
+		path: "/v1/inbox/push/unsubscribe",
+		summary: "Remove this browser's push subscription",
+		tags,
+		auth: "endUser",
+		body: pushUnsubscribeBody,
+		handler: deletePushSubscription,
 	}),
 ];

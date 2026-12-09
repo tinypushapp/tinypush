@@ -1,11 +1,14 @@
+import { and, eq } from "drizzle-orm";
 import type { z } from "zod";
-import { db } from "../../../core/db/index.js";
+import { db, schema } from "../../../core/db/index.js";
 import { publish } from "../../../core/events.js";
+import { projectVapid } from "../../../core/vapid.js";
 import {
 	type ApiKeyAuth,
 	type EndUserAuth,
 	first,
 } from "../../http/auth-context.js";
+import { HttpError } from "../../http/errors.js";
 import { toPage } from "../../http/pagination.js";
 import { signEndUserToken } from "../auth/jwt.js";
 import * as inbox from "./queries.js";
@@ -13,9 +16,13 @@ import type {
 	inboxParams,
 	inboxQuery,
 	markAllBody,
+	pushSubscriptionBody,
+	pushUnsubscribeBody,
 	tokenBody,
 	updateBody,
 } from "./schemas.js";
+
+const { pushSubscriptions } = schema;
 
 /** Tells this user's other tabs and devices to re-sync. Delivered on commit. */
 const announceChange = (auth: EndUserAuth) =>
@@ -84,4 +91,51 @@ export async function markAllInbox({
 	const updated = await inbox.markAll(auth, body.action, body.category);
 	if (updated > 0) await announceChange(auth);
 	return { updated };
+}
+
+// ---------- web push
+
+export async function getPushConfig({ auth }: { auth: EndUserAuth }) {
+	const vapid = await projectVapid(auth.projectId);
+	if (!vapid) throw new HttpError(404, "not_found"); // project deleted
+	return { publicKey: vapid.publicKey };
+}
+
+/** Saves this browser's subscription; a browser that changed user moves to the new one. */
+export async function savePushSubscription({
+	auth,
+	body,
+}: {
+	auth: EndUserAuth;
+	body: z.output<typeof pushSubscriptionBody>;
+}) {
+	const row = {
+		projectId: auth.projectId,
+		userId: auth.userId,
+		endpoint: body.endpoint,
+		p256dh: body.keys.p256dh,
+		auth: body.keys.auth,
+	};
+	await db
+		.insert(pushSubscriptions)
+		.values(row)
+		.onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: row });
+}
+
+export async function deletePushSubscription({
+	auth,
+	body,
+}: {
+	auth: EndUserAuth;
+	body: z.output<typeof pushUnsubscribeBody>;
+}) {
+	await db
+		.delete(pushSubscriptions)
+		.where(
+			and(
+				eq(pushSubscriptions.projectId, auth.projectId),
+				eq(pushSubscriptions.userId, auth.userId),
+				eq(pushSubscriptions.endpoint, body.endpoint),
+			),
+		);
 }

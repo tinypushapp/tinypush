@@ -42,6 +42,11 @@ export const projects = pgTable(
 		id: id(),
 		organizationId: orgRef(),
 		name: text("name").notNull(),
+		// Web push keys. Null for projects created before per-project keys; they
+		// are generated on first use (see core/vapid.ts). The private key is
+		// encrypted (core/secrets.ts) and must never leave the server.
+		vapidPublicKey: text("vapid_public_key"),
+		vapidPrivateKey: text("vapid_private_key"),
 		createdAt: createdAt(),
 	},
 	(t) => [index().on(t.organizationId)],
@@ -87,6 +92,24 @@ export const notifications = pgTable(
 			sql`${t.metadata} jsonb_path_ops`,
 		),
 	],
+);
+
+/**
+ * Browser push subscriptions, one per browser profile. The endpoint is unique
+ * across all users: a browser that switches user moves its row to the new one.
+ */
+export const pushSubscriptions = pgTable(
+	"push_subscriptions",
+	{
+		id: id(),
+		projectId: projectRef(),
+		userId: text("user_id").notNull(),
+		endpoint: text("endpoint").notNull().unique(),
+		p256dh: text("p256dh").notNull(),
+		auth: text("auth").notNull(),
+		createdAt: createdAt(),
+	},
+	(t) => [index().on(t.projectId, t.userId)],
 );
 
 /** Stored responses for POST /v1/notifications with an Idempotency-Key header. */

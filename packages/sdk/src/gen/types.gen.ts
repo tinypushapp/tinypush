@@ -1139,6 +1139,97 @@ export type StreamInboxResponses = {
 
 export type StreamInboxResponse = StreamInboxResponses[keyof StreamInboxResponses];
 
+export type GetPushConfigData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/inbox/push/config';
+};
+
+export type GetPushConfigErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type GetPushConfigError = GetPushConfigErrors[keyof GetPushConfigErrors];
+
+export type GetPushConfigResponses = {
+    /**
+     * Success
+     */
+    200: {
+        /**
+         * The project's VAPID public key, for PushManager.subscribe({ applicationServerKey })
+         */
+        publicKey: string;
+    };
+};
+
+export type GetPushConfigResponse = GetPushConfigResponses[keyof GetPushConfigResponses];
+
+export type SavePushSubscriptionData = {
+    /**
+     * PushSubscription.toJSON() from the browser
+     */
+    body: {
+        endpoint: string;
+        keys: {
+            p256dh: string;
+            auth: string;
+        };
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/inbox/push/subscriptions';
+};
+
+export type SavePushSubscriptionErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type SavePushSubscriptionError = SavePushSubscriptionErrors[keyof SavePushSubscriptionErrors];
+
+export type SavePushSubscriptionResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type SavePushSubscriptionResponse = SavePushSubscriptionResponses[keyof SavePushSubscriptionResponses];
+
+export type DeletePushSubscriptionData = {
+    body: {
+        endpoint: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/inbox/push/unsubscribe';
+};
+
+export type DeletePushSubscriptionErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type DeletePushSubscriptionError = DeletePushSubscriptionErrors[keyof DeletePushSubscriptionErrors];
+
+export type DeletePushSubscriptionResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeletePushSubscriptionResponse = DeletePushSubscriptionResponses[keyof DeletePushSubscriptionResponses];
+
 export type GetSystemHealthData = {
     body?: never;
     path?: never;

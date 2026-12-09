@@ -7,6 +7,7 @@
 		"packages/*"
 	],
 	"scripts": {
+		"dev": "concurrently --names api,worker,web,client --prefix-colors blue,magenta,green,yellow --prefix \"[{name}]\" --pad-prefix \"npm run -s dev:api\" \"npm run -s dev:worker\" \"npm run -s dev:web\" \"npm run -s dev:client\"",
 		"dev:api": "npm run dev -w @tinypush/api",
 		"dev:web": "npm run dev -w @tinypush/web",
 		"dev:landing": "npm run dev -w @tinypush/landing",
@@ -20,6 +21,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
+		"concurrently": "^10.1.0",
 		"cookie": "^1.1.1",
 		"typescript": "^5.9.3"
 	}

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateEndUserTokenData, CreateEndUserTokenErrors, CreateEndUserTokenResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, DeleteNotificationData, DeleteNotificationErrors, DeleteNotificationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, GetNotificationData, GetNotificationErrors, GetNotificationResponses, GetOrganizationData, GetOrganizationErrors, GetOrganizationResponses, GetProjectData, GetProjectErrors, GetProjectNotificationData, GetProjectNotificationErrors, GetProjectNotificationResponses, GetProjectPresenceData, GetProjectPresenceErrors, GetProjectPresenceResponses, GetProjectResponses, GetProjectStatsData, GetProjectStatsErrors, GetProjectStatsResponses, GetSystemHealthData, GetSystemHealthErrors, GetSystemHealthResponses, InboxCountsData, InboxCountsErrors, InboxCountsResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListInboxData, ListInboxErrors, ListInboxResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListProjectNotificationsData, ListProjectNotificationsErrors, ListProjectNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectUsersData, ListProjectUsersErrors, ListProjectUsersResponses, LoginData, LoginErrors, LoginResponses, MarkAllInboxData, MarkAllInboxErrors, MarkAllInboxResponses, MeData, MeErrors, MeResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, SendNotificationData, SendNotificationErrors, SendNotificationResponses, SendProjectNotificationData, SendProjectNotificationErrors, SendProjectNotificationResponses, SignupData, SignupErrors, SignupResponses, StreamInboxData, StreamInboxErrors, StreamInboxResponse, StreamInboxResponses, UpdateInboxItemData, UpdateInboxItemErrors, UpdateInboxItemResponses, UpdateOrganizationData, UpdateOrganizationErrors, UpdateOrganizationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses } from './types.gen';
+import type { CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateEndUserTokenData, CreateEndUserTokenErrors, CreateEndUserTokenResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, DeleteNotificationData, DeleteNotificationErrors, DeleteNotificationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeletePushSubscriptionData, DeletePushSubscriptionErrors, DeletePushSubscriptionResponses, GetNotificationData, GetNotificationErrors, GetNotificationResponses, GetOrganizationData, GetOrganizationErrors, GetOrganizationResponses, GetProjectData, GetProjectErrors, GetProjectNotificationData, GetProjectNotificationErrors, GetProjectNotificationResponses, GetProjectPresenceData, GetProjectPresenceErrors, GetProjectPresenceResponses, GetProjectResponses, GetProjectStatsData, GetProjectStatsErrors, GetProjectStatsResponses, GetPushConfigData, GetPushConfigErrors, GetPushConfigResponses, GetSystemHealthData, GetSystemHealthErrors, GetSystemHealthResponses, InboxCountsData, InboxCountsErrors, InboxCountsResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListInboxData, ListInboxErrors, ListInboxResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListProjectNotificationsData, ListProjectNotificationsErrors, ListProjectNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectUsersData, ListProjectUsersErrors, ListProjectUsersResponses, LoginData, LoginErrors, LoginResponses, MarkAllInboxData, MarkAllInboxErrors, MarkAllInboxResponses, MeData, MeErrors, MeResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, SavePushSubscriptionData, SavePushSubscriptionErrors, SavePushSubscriptionResponses, SendNotificationData, SendNotificationErrors, SendNotificationResponses, SendProjectNotificationData, SendProjectNotificationErrors, SendProjectNotificationResponses, SignupData, SignupErrors, SignupResponses, StreamInboxData, StreamInboxErrors, StreamInboxResponse, StreamInboxResponses, UpdateInboxItemData, UpdateInboxItemErrors, UpdateInboxItemResponses, UpdateOrganizationData, UpdateOrganizationErrors, UpdateOrganizationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -407,6 +407,53 @@ export const streamInbox = <ThrowOnError extends boolean = false>(options?: Opti
         }],
     url: '/v1/inbox/stream',
     ...options
+});
+
+/**
+ * VAPID public key for subscribing this browser to web push
+ */
+export const getPushConfig = <ThrowOnError extends boolean = false>(options?: Options<GetPushConfigData, ThrowOnError>): RequestResult<GetPushConfigResponses, GetPushConfigErrors, ThrowOnError> => (options?.client ?? client).get<GetPushConfigResponses, GetPushConfigErrors, ThrowOnError>({
+    security: [{
+            key: 'endUserJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/inbox/push/config',
+    ...options
+});
+
+/**
+ * Save this browser's push subscription for the current user
+ */
+export const savePushSubscription = <ThrowOnError extends boolean = false>(options: Options<SavePushSubscriptionData, ThrowOnError>): RequestResult<SavePushSubscriptionResponses, SavePushSubscriptionErrors, ThrowOnError> => (options.client ?? client).post<SavePushSubscriptionResponses, SavePushSubscriptionErrors, ThrowOnError>({
+    security: [{
+            key: 'endUserJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/inbox/push/subscriptions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove this browser's push subscription
+ */
+export const deletePushSubscription = <ThrowOnError extends boolean = false>(options: Options<DeletePushSubscriptionData, ThrowOnError>): RequestResult<DeletePushSubscriptionResponses, DeletePushSubscriptionErrors, ThrowOnError> => (options.client ?? client).post<DeletePushSubscriptionResponses, DeletePushSubscriptionErrors, ThrowOnError>({
+    security: [{
+            key: 'endUserJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/inbox/push/unsubscribe',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**

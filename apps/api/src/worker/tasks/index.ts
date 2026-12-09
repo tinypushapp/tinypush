@@ -4,9 +4,11 @@ import { deliverNotifications } from "./deliver-notifications.js";
 import { pruneIdempotencyKeys } from "./prune-idempotency-keys.js";
 import { pruneInstances } from "./prune-instances.js";
 import { prunePresence } from "./prune-presence.js";
+import { sendWebPush } from "./send-web-push.js";
 
 export const taskList = {
 	deliver_notifications: deliverNotifications,
+	send_web_push: sendWebPush,
 	prune_idempotency_keys: pruneIdempotencyKeys,
 	prune_presence: prunePresence,
 	prune_instances: pruneInstances,

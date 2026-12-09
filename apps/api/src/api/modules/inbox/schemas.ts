@@ -74,3 +74,23 @@ export const streamQuery = z.object({
 			"Replay notifications newer than this id (same as the Last-Event-ID header)",
 		),
 });
+
+export const pushConfig = z.object({
+	publicKey: z
+		.string()
+		.describe(
+			"The project's VAPID public key, for PushManager.subscribe({ applicationServerKey })",
+		),
+});
+
+export const pushSubscriptionBody = z
+	.object({
+		endpoint: z.url().max(2048),
+		keys: z.object({
+			p256dh: z.string().min(1).max(256),
+			auth: z.string().min(1).max(256),
+		}),
+	})
+	.describe("PushSubscription.toJSON() from the browser");
+
+export const pushUnsubscribeBody = z.object({ endpoint: z.url().max(2048) });

@@ -1,8 +1,22 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { sendNotification } from "@tinypush/sdk";
-import { type FormEvent, useState } from "react";
-import { connect, unwrap } from "./api.ts";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	deletePushSubscription,
+	getPushConfig,
+	savePushSubscription,
+	sendNotification,
+} from "@tinypush/sdk";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { connect, unwrap, withFreshToken } from "./api.ts";
 import { Bell } from "./Bell.tsx";
+import {
+	currentPushSubscription,
+	onPush,
+	type PushMessage,
+	pushSupported,
+	pushUnsupportedReason,
+	registerPush,
+	unregisterPush,
+} from "./push.ts";
 import { clearSession, loadSession, type Session } from "./session.ts";
 
 export function App() {
@@ -98,6 +112,7 @@ function Shell({
 					</p>
 				</section>
 				<TestPanel session={session} onDisconnect={onDisconnect} />
+				<WebPushPanel userId={session.userId} />
 			</main>
 		</>
 	);
@@ -173,6 +188,116 @@ function TestPanel({
 					<span className="error small">{send.error.message}</span>
 				)}
 			</form>
+		</section>
+	);
+}
+
+type PushBody = { endpoint: string; keys: { p256dh: string; auth: string } };
+/** PushSubscriptionJSON types every field optional; a live subscription has them all. */
+const asBody = (sub: PushSubscriptionJSON) => sub as PushBody;
+const savePush = (sub: PushSubscriptionJSON) =>
+	withFreshToken(() => unwrap(savePushSubscription({ body: asBody(sub) })));
+
+function WebPushPanel({ userId }: { userId: string }) {
+	const qc = useQueryClient();
+	const [lastPush, setLastPush] = useState<PushMessage | null>(null);
+	useEffect(() => onPush(setLastPush), []);
+
+	const config = useQuery({
+		queryKey: ["push-config"],
+		queryFn: () => withFreshToken(() => unwrap(getPushConfig())),
+	});
+	const publicKey = config.data?.publicKey;
+
+	const status = useQuery({
+		queryKey: ["push-status", userId],
+		enabled: config.isSuccess,
+		queryFn: async () => {
+			const sub = await currentPushSubscription();
+			console.log(sub);
+			// Re-save on load, so this browser's pushes follow the current user.
+			if (sub && publicKey) await savePush(sub);
+			return { subscribed: sub !== null };
+		},
+	});
+	const refresh = () => qc.invalidateQueries({ queryKey: ["push-status"] });
+
+	const enable = useMutation({
+		mutationFn: async () => {
+			if (!publicKey) throw new Error("push config not loaded yet");
+			const sub = await registerPush(publicKey);
+			if (!sub) throw new Error("notification permission was not granted");
+			await savePush(sub);
+		},
+		onSettled: refresh,
+	});
+	const disable = useMutation({
+		mutationFn: async () => {
+			const endpoint = await unregisterPush();
+			if (endpoint)
+				await withFreshToken(() =>
+					unwrap(deletePushSubscription({ body: { endpoint } })),
+				);
+		},
+		onSettled: refresh,
+	});
+	const error = config.error ?? status.error ?? enable.error ?? disable.error;
+
+	let state: ReactNode;
+	const unsupported = pushUnsupportedReason();
+	if (unsupported) {
+		state = unsupported;
+	} else if (Notification.permission === "denied") {
+		state =
+			"Notifications are blocked for this site. Allow them in the browser's site settings.";
+	} else if (status.data?.subscribed) {
+		state = (
+			<>
+				This browser gets push notifications for <code>{userId}</code>, even
+				when the tab is closed.
+			</>
+		);
+	} else {
+		state =
+			"Get system notifications on this device, even when the tab is closed.";
+	}
+
+	const busy = enable.isPending || disable.isPending || status.isFetching;
+	return (
+		<section className="panel">
+			<div className="panel-head">
+				<h2>Web push</h2>
+				{publicKey &&
+					pushSupported() &&
+					Notification.permission !== "denied" &&
+					status.isSuccess &&
+					(status.data.subscribed ? (
+						<button
+							type="button"
+							className="ghost"
+							disabled={busy}
+							onClick={() => disable.mutate()}
+						>
+							Turn off
+						</button>
+					) : (
+						<button
+							type="button"
+							disabled={busy}
+							onClick={() => enable.mutate()}
+						>
+							Turn on
+						</button>
+					))}
+			</div>
+			<p className="muted small">{state}</p>
+			{lastPush && (
+				<p className="small">
+					Last push: <strong>{lastPush.title}</strong>
+					{lastPush.body && <> &middot; {lastPush.body}</>}
+				</p>
+			)}
+			{error && <p className="error small">{error.message}</p>}
 		</section>
 	);
 }

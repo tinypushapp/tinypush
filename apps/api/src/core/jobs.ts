@@ -3,11 +3,15 @@ import { z } from "zod";
 import type { Db } from "./db/index.js";
 
 /** Every job the worker knows, with its payload schema. */
+const notificationBatch = z.object({
+	projectId: z.uuid(),
+	notificationIds: z.array(z.uuid()).min(1),
+});
+
 export const jobs = {
-	deliver_notifications: z.object({
-		projectId: z.uuid(),
-		notificationIds: z.array(z.uuid()).min(1),
-	}),
+	deliver_notifications: notificationBatch,
+	/** Enqueued by deliver_notifications when web push is on. */
+	send_web_push: notificationBatch,
 } as const;
 
 export type JobName = keyof typeof jobs;
