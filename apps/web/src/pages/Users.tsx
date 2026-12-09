@@ -1,4 +1,4 @@
-import { listProjectUsers } from "@notif/sdk";
+import { listProjectUsers } from "@tinypush/sdk";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";

@@ -1,4 +1,4 @@
-import { createApiKey, listApiKeys, revokeApiKey } from "@notif/sdk";
+import { createApiKey, listApiKeys, revokeApiKey } from "@tinypush/sdk";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { unwrap } from "../api.ts";

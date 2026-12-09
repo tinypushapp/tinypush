@@ -1,5 +1,5 @@
 {
-	"name": "notif",
+	"name": "tinypush",
 	"private": true,
 	"type": "module",
 	"workspaces": [
@@ -7,15 +7,15 @@
 		"packages/*"
 	],
 	"scripts": {
-		"dev:api": "npm run dev -w @notif/api",
-		"dev:web": "npm run dev -w @notif/web",
-		"dev:landing": "npm run dev -w @notif/landing",
-		"test": "npm test -w @notif/api",
-		"sdk": "npm run openapi -w @notif/api && npm run generate -w @notif/sdk",
+		"dev:api": "npm run dev -w @tinypush/api",
+		"dev:web": "npm run dev -w @tinypush/web",
+		"dev:landing": "npm run dev -w @tinypush/landing",
+		"test": "npm test -w @tinypush/api",
+		"sdk": "npm run openapi -w @tinypush/api && npm run generate -w @tinypush/sdk",
 		"build": "npm run build --workspaces --if-present",
 		"format": "biome check --write",
 		"lint": "biome check",
-		"dev:client": "npm run dev -w @notif/client-web"
+		"dev:client": "npm run dev -w @tinypush/client-web"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",

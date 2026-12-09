@@ -1,4 +1,4 @@
-const KEY = "notif.token";
+const KEY = "tinypush.token";
 
 export const session = {
 	get: () => localStorage.getItem(KEY),

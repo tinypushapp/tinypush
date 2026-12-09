@@ -1,5 +1,5 @@
 {
-	"name": "@notif/landing",
+	"name": "@tinypush/landing",
 	"private": true,
 	"type": "module",
 	"scripts": {

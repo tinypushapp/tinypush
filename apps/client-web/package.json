@@ -1,5 +1,5 @@
 {
-	"name": "@notif/client-web",
+	"name": "@tinypush/client-web",
 	"private": true,
 	"type": "module",
 	"scripts": {

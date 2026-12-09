@@ -1,4 +1,4 @@
-import { configure, createEndUserToken } from "@notif/sdk";
+import { configure, createEndUserToken } from "@tinypush/sdk";
 import { loadSession, type Session, saveSession } from "./session.ts";
 
 configure({

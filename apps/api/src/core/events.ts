@@ -7,7 +7,7 @@ import type { Db } from "./db/index.js";
  * ids only: NOTIFY is capped at 8000 bytes, and the database row stays the
  * source of truth. Every API process listens and pushes to its own SSE clients.
  */
-export const REALTIME_CHANNEL = "notif_realtime";
+export const REALTIME_CHANNEL = "tinypush_realtime";
 
 const recipient = { projectId: z.uuid(), userId: z.string() };
 

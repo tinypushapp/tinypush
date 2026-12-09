@@ -1,4 +1,4 @@
-import type { InboxCountsResponse, ListInboxResponse } from "@notif/sdk";
+import type { InboxCountsResponse, ListInboxResponse } from "@tinypush/sdk";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { connect } from "./api.ts";

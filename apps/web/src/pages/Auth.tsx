@@ -1,4 +1,4 @@
-import { login, signup } from "@notif/sdk";
+import { login, signup } from "@tinypush/sdk";
 import { useMutation } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
@@ -34,7 +34,7 @@ export function Auth({ mode }: { mode: "login" | "signup" }) {
 
 	return (
 		<main className="auth">
-			<h1 className="brand">notif</h1>
+			<h1 className="brand">tinypush</h1>
 			<div className="card">
 				<h2>{mode === "login" ? "Log in" : "Create your account"}</h2>
 				<form className="stack" onSubmit={onSubmit}>

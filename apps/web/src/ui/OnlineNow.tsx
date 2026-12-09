@@ -1,4 +1,4 @@
-import type { GetProjectPresenceResponse } from "@notif/sdk";
+import type { GetProjectPresenceResponse } from "@tinypush/sdk";
 import { Empty } from "../components.tsx";
 
 const since = (iso: string) => {

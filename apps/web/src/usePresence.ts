@@ -1,4 +1,4 @@
-import { getProjectPresence } from "@notif/sdk";
+import { getProjectPresence } from "@tinypush/sdk";
 import { useQuery } from "@tanstack/react-query";
 import { unwrap } from "./api.ts";
 

@@ -1,4 +1,4 @@
-import { configure } from "@notif/sdk";
+import { configure } from "@tinypush/sdk";
 import {
 	MutationCache,
 	QueryCache,

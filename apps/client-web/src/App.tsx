@@ -1,4 +1,4 @@
-import { sendNotification } from "@notif/sdk";
+import { sendNotification } from "@tinypush/sdk";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { connect, unwrap } from "./api.ts";
@@ -39,7 +39,7 @@ function Connect({ onConnect }: { onConnect: (s: Session) => void }) {
 
 	return (
 		<main className="connect">
-			<h1>notif client demo</h1>
+			<h1>tinypush client demo</h1>
 			<p className="muted">
 				Acts as one of your end users. Paste a project API key from the
 				dashboard and pick any user id. The key is only used to issue an inbox

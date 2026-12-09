@@ -1,4 +1,4 @@
-import { createProject, listProjects } from "@notif/sdk";
+import { createProject, listProjects } from "@tinypush/sdk";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";

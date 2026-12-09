@@ -1,4 +1,4 @@
-# notif
+# tinypush
 
 A self-hosted in-app notification service. **One service and Postgres.**
 
@@ -36,27 +36,27 @@ The full spec is served at `/openapi.json`, with interactive docs at `/docs`.
 
 | Area            | Endpoints                                                                                                            | Auth                                 | Status               |
 | --------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | -------------------- |
-| Account         | `POST /v1/auth/signup`, `POST /v1/auth/login`, `GET /v1/me`                                                          | none / dashboard JWT                 | ✅                   |
-| Organization    | `GET`, `PATCH /v1/organization`                                                                                      | dashboard JWT                        | ✅                   |
-| Projects        | `/v1/projects[/:projectId]` (CRUD)                                                                                   | dashboard JWT                        | ✅                   |
-| API keys        | `/v1/projects/:projectId/api-keys[/:keyId]`                                                                          | dashboard JWT                        | ✅                   |
-| Presence        | `GET /v1/projects/:projectId/presence` (who is connected to the live stream right now)                               | dashboard JWT                        | ✅                   |
-| Dashboard reads | `GET /v1/projects/:projectId/notifications[/:id]`                                                                    | dashboard JWT                        | ✅                   |
-| Send and manage | `POST`, `GET /v1/notifications`, `GET`, `DELETE /v1/notifications/:id`                                               | project API key                      | ✅ (no delivery yet) |
-| End-user tokens | `POST /v1/end-user-tokens` (your backend issues a short-lived token for one user)                                    | project API key                      | ✅                   |
-| End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all` | end-user token                       | ✅                   |
-| Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification` and `counts` events, Last-Event-ID catch-up)              | end-user token (header or `?token=`) | ✅                   |
+| Account         | `POST /v1/auth/signup`, `POST /v1/auth/login`, `GET /v1/me`                                                          | none / dashboard JWT                 | ✓                   |
+| Organization    | `GET`, `PATCH /v1/organization`                                                                                      | dashboard JWT                        | ✓                   |
+| Projects        | `/v1/projects[/:projectId]` (CRUD)                                                                                   | dashboard JWT                        | ✓                   |
+| API keys        | `/v1/projects/:projectId/api-keys[/:keyId]`                                                                          | dashboard JWT                        | ✓                   |
+| Presence        | `GET /v1/projects/:projectId/presence` (who is connected to the live stream right now)                               | dashboard JWT                        | ✓                   |
+| Dashboard reads | `GET /v1/projects/:projectId/notifications[/:id]`                                                                    | dashboard JWT                        | ✓                   |
+| Send and manage | `POST`, `GET /v1/notifications`, `GET`, `DELETE /v1/notifications/:id`                                               | project API key                      | ✓                   |
+| End-user tokens | `POST /v1/end-user-tokens` (your backend issues a short-lived token for one user)                                    | project API key                      | ✓                   |
+| End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all` | end-user token                       | ✓                   |
+| Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification` and `counts` events, Last-Event-ID catch-up)              | end-user token (header or `?token=`) | ✓                   |
 | Web push        | push subscriptions                                                                                                   | end-user token                       |                      |
 
 End-user tokens use a separate JWT audience, so the API rejects them on dashboard routes and rejects dashboard tokens on inbox routes.
 
 ## Roadmap
 
-### Phase 0: Foundations ✅
+### Phase 0: Foundations ✓
 
 Postgres with Drizzle migrations, organizations, projects and per-project API keys, sending with batches and idempotency keys, OpenAPI with a generated SDK, and parallel transactional tests. The repo is a monorepo with a dashboard scaffold and a landing page.
 
-### Phase 1: Inbox ✅
+### Phase 1: Inbox ✓
 
 - [x] End-user tokens: your backend exchanges its API key for a short-lived JWT, and every inbox query is scoped to `(project, user)`
 - [x] `POST /v1/notifications` saves the rows and enqueues a `deliver_notifications` job in one transaction (the worker publishes it for live delivery)
@@ -64,7 +64,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - [x] Read, seen and archived state for one notification, or for all of them (optionally one category)
 - [ ] Bulk updates matched on metadata
 
-### Phase 2: Live delivery (SSE) ✅
+### Phase 2: Live delivery (SSE) ✓
 
 - [x] `/v1/inbox/stream` with heartbeats and catch-up on reconnect (`Last-Event-ID` or `?since=`)
 - [x] Per-user connection registry and a worker job that delivers to it, over Postgres LISTEN/NOTIFY
@@ -80,7 +80,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 ### Phase 3: Client SDK
 
 - [x] Generated API SDK (`packages/sdk`) and a demo client app (`apps/client-web`) with a live bell, toasts and a connection dot
-- [ ] `@notif/client`: connection, catch-up, list, count and mark-read
+- [ ] `@tinypush/client`: connection, catch-up, list, count and mark-read
 - [ ] Optional React hooks
 
 ### Phase 4: Web push
@@ -130,13 +130,13 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 3. `git init` and a first commit (the project isn't under version control yet)
 4. Web push (Phase 4)
 
-**Pending, not scheduled:** `job_key` per send, HTTP/2 for many open tabs, a header-based stream client (keeps the token out of URLs), bulk updates by metadata, `@notif/client`, rate limits, retention, Redis fan-out, Docker.
+**Pending, not scheduled:** `job_key` per send, HTTP/2 for many open tabs, a header-based stream client (keeps the token out of URLs), bulk updates by metadata, `@tinypush/client`, rate limits, retention, Redis fan-out, Docker.
 
 ## Open questions
 
 - Should organizations be isolated with an `organization_id` column only, or with Postgres row-level security?
 - How long are notifications kept by default?
-- What is the final name? Candidates: TinyPush (clearer, but reads as mobile push), TinyPing. Domain, npm and GitHub availability not checked yet.
+- ~~Final name~~: decided on **tinypush**. Domain, npm and GitHub availability not checked yet.
 
 ## Repository layout
 
@@ -162,7 +162,7 @@ worker/     background process: main.ts (entry), supervise.ts (restarts it on cr
 ### How live delivery works
 
 1. `POST /v1/notifications` saves the rows and enqueues `deliver_notifications`, in one transaction.
-2. The worker runs the job and sends `pg_notify('notif_realtime', {projectId, userId, notificationIds})`, with one event per recipient and ids only.
+2. The worker runs the job and sends `pg_notify('tinypush_realtime', {projectId, userId, notificationIds})`, with one event per recipient and ids only.
 3. Every API process `LISTEN`s. Its hub loads the rows and pushes `notification` and `counts` events to that user's open streams, in every tab.
 4. Inbox changes (read, seen, archive, mark-all) publish `inbox.changed`, so other tabs update their badge.
 5. On reconnect, the browser sends `Last-Event-ID` and the stream replays anything newer.
@@ -185,10 +185,10 @@ npm install
 
 ### 2. Create the databases
 
-This creates a `notif` role (password `notif`) and two databases it owns, `notif_dev` and `notif_test`:
+This creates a `tinypush` role (password `tinypush`) and two databases it owns, `tinypush_dev` and `tinypush_test`:
 
 ```bash
-npm run db:setup -w @notif/api   # runs scripts/setup-db.sql as the postgres superuser (needs sudo)
+npm run db:setup -w @tinypush/api   # runs scripts/setup-db.sql as the postgres superuser (needs sudo)
 ```
 
 If you can't use sudo, run `apps/api/scripts/setup-db.sql` with any superuser, for example `psql -U postgres -h localhost -f apps/api/scripts/setup-db.sql`.
@@ -211,7 +211,7 @@ The values are validated when the API starts, and an invalid value stops it with
 ### 4. Run migrations
 
 ```bash
-npm run db:migrate -w @notif/api
+npm run db:migrate -w @tinypush/api
 ```
 
 This applies the app's migrations and installs graphile-worker's `graphile_worker` schema. The API needs that schema to enqueue jobs, even before a worker has ever run. (`npm test` migrates the test database by itself.)
@@ -220,7 +220,7 @@ This applies the app's migrations and installs graphile-worker's `graphile_worke
 
 ```bash
 npm run dev:api       # http://localhost:3000 (API docs at /docs)
-npm run worker -w @notif/api   # background jobs: delivery + cleanup crons; restarts itself if it crashes
+npm run worker -w @tinypush/api   # background jobs: delivery + cleanup crons; restarts itself if it crashes
 npm run dev:web       # http://localhost:5173 (dashboard; proxies /v1 to the API)
 npm run dev:landing   # http://localhost:4321
 npm run dev:client    # http://localhost:5174 (demo end-user app with a notification bell)
@@ -246,19 +246,19 @@ Open the dashboard and sign up. This creates your organization and a "Default" p
 
 | Command                             | What it does                                                                                                   |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `npm test`                          | Migrates `notif_test`, then runs the API tests in parallel. Each test runs in its own rolled-back transaction. |
+| `npm test`                          | Migrates `tinypush_test`, then runs the API tests in parallel. Each test runs in its own rolled-back transaction. |
 | `npm run lint` / `npm run format`   | Checks / fixes the code with Biome                                                                             |
 | `npm run sdk`                       | Regenerates `openapi.json` and `packages/sdk` after you change routes                                          |
 | `npm run build`                     | Builds every workspace                                                                                         |
-| `npm run db:generate -w @notif/api` | Generates a migration after you edit `apps/api/src/core/db/schema.ts`                                          |
-| `npm run db:studio -w @notif/api`   | Opens Drizzle Studio on the dev database                                                                       |
+| `npm run db:generate -w @tinypush/api` | Generates a migration after you edit `apps/api/src/core/db/schema.ts`                                          |
+| `npm run db:studio -w @tinypush/api`   | Opens Drizzle Studio on the dev database                                                                       |
 
 ## Troubleshooting
 
 - **`role "…" does not exist` / password errors:** step 2 hasn't run, or `DATABASE_URL` doesn't match the role it created.
-- **`schema "graphile_worker" does not exist` when sending:** run `npm run db:migrate -w @notif/api`.
+- **`schema "graphile_worker" does not exist` when sending:** run `npm run db:migrate -w @tinypush/api`.
 - **`function uuidv7() does not exist`:** your Postgres is older than 18.
 - **The API exits on start with a zod error:** `.env` is missing or a value is invalid (check `JWT_SECRET` length).
-- **The bell doesn't update live / no toast:** the worker isn't running. Start it with `npm run worker -w @notif/api`. Queued jobs are delivered when it comes back.
+- **The bell doesn't update live / no toast:** the worker isn't running. Start it with `npm run worker -w @tinypush/api`. Queued jobs are delivered when it comes back.
 - **The worker keeps restarting:** the supervisor logs `supervisor: worker exited …; restarting in Nms`, and the error just before that line is the cause. The delay doubles up to 30 s while it keeps crashing.
 - **TypeScript versions:** the API is checked with TypeScript 7 (`apps/api`). The root pins TypeScript 5 because the SDK generator and Astro still need the TS 5 compiler API.

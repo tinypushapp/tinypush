@@ -1,4 +1,4 @@
-import { listProjectNotifications } from "@notif/sdk";
+import { listProjectNotifications } from "@tinypush/sdk";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { unwrap } from "../api.ts";

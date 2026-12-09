@@ -1,4 +1,4 @@
-import { getProject } from "@notif/sdk";
+import { getProject } from "@tinypush/sdk";
 import { useQuery } from "@tanstack/react-query";
 import { Link, NavLink, Outlet, useParams } from "react-router";
 import { unwrap } from "../api.ts";

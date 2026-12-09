@@ -1,4 +1,4 @@
-import { getOrganization, me } from "@notif/sdk";
+import { getOrganization, me } from "@tinypush/sdk";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useNavigate } from "react-router";
@@ -24,7 +24,7 @@ export function Layout() {
 		<div className="app">
 			<header className="topbar">
 				<Link to="/projects" className="brand">
-					notif
+					tinypush
 				</Link>
 				<span className="muted">{org.data?.name}</span>
 				<nav>

@@ -1,4 +1,4 @@
-import { sendProjectNotification } from "@notif/sdk";
+import { sendProjectNotification } from "@tinypush/sdk";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { unwrap } from "../api.ts";

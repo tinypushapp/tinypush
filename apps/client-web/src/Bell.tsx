@@ -4,7 +4,7 @@ import {
 	listInbox,
 	markAllInbox,
 	updateInboxItem,
-} from "@notif/sdk";
+} from "@tinypush/sdk";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { unwrap, withFreshToken } from "./api.ts";

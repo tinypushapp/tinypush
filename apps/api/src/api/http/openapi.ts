@@ -94,7 +94,7 @@ export function buildOpenApi(routes: AnyRoute[]) {
 
 	return {
 		openapi: "3.0.3",
-		info: { title: "notif API", version: "1.0.0" },
+		info: { title: "tinypush API", version: "1.0.0" },
 		paths,
 		components: {
 			securitySchemes: {

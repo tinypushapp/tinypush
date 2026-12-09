@@ -8,7 +8,7 @@ export interface Session {
 	token: string;
 }
 
-const KEY = "notif.client-demo";
+const KEY = "tinypush.client-demo";
 
 export const loadSession = (): Session | null => {
 	const raw = sessionStorage.getItem(KEY);
