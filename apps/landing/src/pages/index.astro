@@ -8,7 +8,7 @@ import ClosingCta from "../sections/ClosingCta.astro";
 import Faq from "../sections/Faq.astro";
 import Hero from "../sections/Hero.astro";
 import InteractiveDemo from "../sections/InteractiveDemo.astro";
-import Pricing from "../sections/Pricing.astro";
+import Status from "../sections/Status.astro";
 
 const dashboardUrl =
 	import.meta.env.PUBLIC_DASHBOARD_URL ?? "http://localhost:5173";
@@ -22,11 +22,11 @@ const githubUrl = "https://github.com/atul-studios/tinypush";
 	<main>
 		<Hero dashboardUrl={dashboardUrl} docsUrl={docsUrl} />
 		<Capabilities docsUrl={docsUrl} />
-		<InteractiveDemo docsUrl={docsUrl} />
+		<InteractiveDemo apiUrl={apiUrl} docsUrl={docsUrl} />
 		<Architecture />
-		<Pricing dashboardUrl={dashboardUrl} githubUrl={githubUrl} />
+		<Status githubUrl={githubUrl} />
 		<Faq />
-		<ClosingCta dashboardUrl={dashboardUrl} docsUrl={docsUrl} />
+		<ClosingCta githubUrl={githubUrl} docsUrl={docsUrl} />
 	</main>
 	<Footer dashboardUrl={dashboardUrl} docsUrl={docsUrl} githubUrl={githubUrl} />
 </BaseLayout>

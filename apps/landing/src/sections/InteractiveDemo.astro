@@ -1,81 +1,68 @@
 ---
+import { highlight } from "../lib/highlight";
+
 interface Props {
+	apiUrl: string;
 	docsUrl: string;
 }
 
-const { docsUrl } = Astro.props;
+const { apiUrl, docsUrl } = Astro.props;
 
-const tabs = [
+const rawTabs = [
 	{
 		id: "send",
-		label: "Send API",
-		badge: "POST /v1/notifications",
+		label: "Send a notification",
+		badge: "Your backend",
 		description:
-			"Send to one user or a batch in one call. Attach an Idempotency-Key so retries never create duplicate notifications.",
-		code: `curl -X POST https://api.tinypush.dev/v1/notifications \\
-  -H "X-API-Key: tp_live_9f2a..." \\
-  -H "Idempotency-Key: order-1042" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "userIds": ["user_42"],
-    "category": "orders",
-    "payload": { "title": "Order #1042 shipped", "body": "Arriving tomorrow" }
-  }'`,
-	},
-	{
-		id: "stream",
-		label: "Live Stream (SSE)",
-		badge: "GET /v1/inbox/stream",
-		description:
-			"Connect directly from the browser with EventSource. Missed events while offline are replayed automatically via Last-Event-ID.",
-		code: `const stream = new EventSource(
-  "/v1/inbox/stream?token=" + encodeURIComponent(endUserToken)
-);
-
-stream.addEventListener("notification", (event) => {
-  const item = JSON.parse(event.data);
-  showToast(item.payload.title);
-});
-
-stream.addEventListener("counts", (event) => {
-  const { unread, unseen } = JSON.parse(event.data);
-  updateBellBadge(unread);
+			"One HTTP call with your API key. Send to one user or a thousand, and pass any JSON your UI needs.",
+		code: `await fetch("${apiUrl}/v1/notifications", {
+  method: "POST",
+  headers: {
+    "X-API-Key": process.env.TINYPUSH_API_KEY,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    userIds: ["user_42"],
+    payload: { title: "Order #1042 shipped" },
+  }),
 });`,
 	},
 	{
-		id: "inbox",
-		label: "End-User Inbox",
-		badge: "End-user JWT",
+		id: "stream",
+		label: "Show it live",
+		badge: "Your frontend",
 		description:
-			"Scoped per (project, user). Paginate with cursors, mark individual items read/archived, or mark-all by category.",
-		code: `// Fetch paginated inbox
-const res = await fetch("/v1/inbox/notifications?limit=20", {
-  headers: { Authorization: \`Bearer \${endUserToken}\` },
+			"Open a stream with a short-lived user token from your backend. New notifications and unread counts arrive in every open tab, and missed ones replay on reconnect.",
+		code: `const stream = new EventSource(
+  \`${apiUrl}/v1/inbox/stream?token=\${userToken}\`
+);
+
+stream.addEventListener("notification", (e) => {
+  showToast(JSON.parse(e.data).payload.title);
 });
 
-// Mark a notification read (syncs across open tabs)
-await fetch(\`/v1/inbox/notifications/\${id}\`, {
-  method: "PATCH",
-  headers: { Authorization: \`Bearer \${endUserToken}\` },
-  body: JSON.stringify({ read: true }),
+stream.addEventListener("counts", (e) => {
+  setBadge(JSON.parse(e.data).unread);
 });`,
 	},
 	{
 		id: "dashboard",
-		label: "Dashboard",
-		badge: "Live Bell Simulator",
+		label: "See the result",
+		badge: "Simulated preview",
 		description:
-			"Manage projects, rotate API keys, inspect delivery stats, see connected users online, and trigger test notifications.",
+			"A local mock of a bell built on those two snippets. Nothing here talks to a server.",
 		code: "",
 	},
 ];
+
+const tabs = rawTabs.map((tab) => ({ ...tab, html: highlight(tab.code) }));
 ---
 
 <section id="demo" class="tp-section">
 	<div class="tp-container tp-demo-wrap">
 		<div data-reveal="pending" class="tp-demo-header">
-			<span class="tp-eyebrow tp-fade">Developer Experience</span>
-			<h2 class="tp-heading tp-fade" style="--d: 80ms">From API call to open tab.</h2>
+			<span class="tp-eyebrow tp-fade">Integration</span>
+			<h2 class="tp-heading tp-fade" style="--d: 80ms">One call to send. One stream to show it.</h2>
 		</div>
 
 		<div class="tp-demo-grid">
@@ -95,7 +82,7 @@ await fetch(\`/v1/inbox/notifications/\${id}\`, {
 						<div class:list={["tp-demo-tab-panel", index === 0 && "is-open"]}>
 							<p>{tab.description}</p>
 							<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow">
-								<span>Read endpoint docs</span>
+								<span>See the full API</span>
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 									<path d="M9 6l6 6-6 6" />
 								</svg>
@@ -112,17 +99,17 @@ await fetch(\`/v1/inbox/notifications/\${id}\`, {
 						<div class="tp-stage-lights"><span></span><span></span><span></span></div>
 						<span id="tp-stage-filename" class="tp-stage-filename">POST /v1/notifications</span>
 						<button type="button" id="tp-sim-send" class="tp-sim-btn">
-							Send test push
+							Simulate a send
 						</button>
 					</div>
 
 					<div id="tp-stage-code-view" class="tp-stage-body">
-						<pre><code id="tp-stage-code">{tabs[0].code}</code></pre>
+						<pre><code id="tp-stage-code" set:html={tabs[0].html} /></pre>
 					</div>
 
 					<div id="tp-stage-bell-view" class="tp-stage-bell is-hidden">
 						<div class="tp-bell-header">
-							<span class="tp-bell-title">Demo Client Inbox</span>
+							<span class="tp-bell-title">Example inbox (simulated)</span>
 							<span class="tp-bell-pill">
 								<span class="tp-bell-icon" aria-hidden="true">🔔</span>
 								<span id="tp-unread-count">2</span> unread
@@ -148,7 +135,7 @@ await fetch(\`/v1/inbox/notifications/\${id}\`, {
 
 					<div class="tp-stage-footer">
 						<span id="tp-stage-status" class="tp-stage-status">
-							Ready · Click "Send test push" to see live SSE delivery
+							Simulated preview · no server involved
 						</span>
 						<button type="button" id="tp-mark-read" class="tp-mark-read">
 							Mark all read
@@ -193,7 +180,7 @@ await fetch(\`/v1/inbox/notifications/\${id}\`, {
 		} else {
 			bellView?.classList.add("is-hidden");
 			codeView?.classList.remove("is-hidden");
-			if (codeEl) codeEl.textContent = selected.code;
+			if (codeEl) codeEl.innerHTML = selected.html;
 		}
 	};
 
@@ -212,11 +199,11 @@ await fetch(\`/v1/inbox/notifications/\${id}\`, {
 			const li = document.createElement("li");
 			li.className = "tp-inbox-item is-unread";
 			li.innerHTML =
-				'<div><strong>Invoice #2049 paid</strong><p>$49.00 received via Stripe webhook</p></div><span class="tp-inbox-time">just now</span>';
+				'<div><strong>Order #1042 shipped</strong><p>Arriving tomorrow</p></div><span class="tp-inbox-time">just now</span>';
 			inboxListEl.prepend(li);
 		}
 		if (statusEl) {
-			statusEl.textContent = "SSE event: notification pushed in 14ms";
+			statusEl.textContent = "Simulated: notification event received, counts updated";
 		}
 	});
 
@@ -227,7 +214,7 @@ await fetch(\`/v1/inbox/notifications/\${id}\`, {
 			item.classList.remove("is-unread");
 		}
 		if (statusEl) {
-			statusEl.textContent = "Synced read state across open tabs";
+			statusEl.textContent = "Simulated: mark-all read, counts sent to every tab";
 		}
 	});
 </script>

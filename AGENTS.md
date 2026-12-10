@@ -1,7 +1,9 @@
 # TinyPush Engineering & Architecture Guide (`AGENTS.md`)
 
 ## 1. Monorepo Overview & Commands
+
 This is an npm workspaces monorepo:
+
 - `apps/api` (`@tinypush/api`) — Express 5 API + `graphile-worker` background worker + Drizzle/Postgres 18.
 - `apps/web` (`@tinypush/web`) — React 19 + Vite developer/admin dashboard.
 - `apps/landing` (`@tinypush/landing`) — Astro 7 static marketing/landing page.
@@ -9,6 +11,7 @@ This is an npm workspaces monorepo:
 - `packages/sdk` (`@tinypush/sdk`) — Auto-generated TypeScript client from OpenAPI (`npm run sdk`).
 
 ### Key Commands
+
 - `npm run dev:api` — Start API (`http://localhost:3000`, docs at `/docs`)
 - `npm run worker -w @tinypush/api` — Start background delivery & cleanup worker
 - `npm run dev:web` — Start dashboard (`http://localhost:5173`)
@@ -23,6 +26,7 @@ This is an npm workspaces monorepo:
 ## 2. Project Structure
 
 ### `apps/landing` (Astro)
+
 ```text
 apps/landing/
 ├── public/
@@ -37,6 +41,7 @@ apps/landing/
 ```
 
 ### `apps/web` (React + Vite — Feature-Based Architecture)
+
 ```text
 apps/web/src/
 ├── app/
@@ -69,11 +74,13 @@ apps/web/src/
 ## 3. React & TypeScript Engineering Standards
 
 ### Core Principles
+
 1. **Separation of concerns:** Keep UI (JSX), state/coordination (custom hooks), and API calls (`*.service.ts` / `@tinypush/sdk`) separate. Never scatter raw `fetch` calls inside large UI components.
 2. **Colocation:** Files that change together live together inside `features/<feature>/`.
 3. **Simplicity over abstraction:** Extract abstractions only after identifying real reuse.
 
 ### File Size & Component Responsibility
+
 - **Single responsibility:** One clear UI responsibility per component (e.g. `Page`, `Header`, `Table`, `Filters`, `FormDialog`, `DeleteDialog`).
 - **File length guidelines (signals, not hard limits):**
   - `1–200` lines: Comfortable
@@ -82,6 +89,7 @@ apps/web/src/
   - `500+` lines: Strong candidate for refactoring
 
 ### Naming Conventions
+
 - Components: `PascalCase` (`NotificationsTable.tsx`)
 - Hooks: `camelCase` with `use` prefix (`useNotifications.ts`)
 - Services: `camelCase` (`notifications.service.ts`)
@@ -92,6 +100,7 @@ apps/web/src/
 - Booleans: `is`/`has`/`can` prefix (`isLoading`)
 
 ### State Management
+
 - **Local UI state:** `useState`
 - **Server state:** TanStack Query (`@tanstack/react-query`)
 - **URL state:** Search/filters/pagination in URL search params
@@ -99,20 +108,24 @@ apps/web/src/
 - **Derived state:** Compute directly during render instead of syncing with `useEffect` + extra `useState`.
 
 ### TypeScript & Error Handling
+
 - Strict TypeScript; **avoid `any`** and unnecessary `as` assertions.
 - Use `interface` for object/prop contracts and `type` for unions/compositions.
 - Every data-driven screen must explicitly handle: **loading**, **error** (with retry), **empty**, and **success** states. Never silently swallow errors.
 - Always run `tsc --noEmit` (included in `npm run build` for `@tinypush/web`)—Vite alone does not type-check.
 
 ### Tooling & Quality Checks
+
 Before finishing any frontend change:
+
 1. Run `npm run lint` (Biome)
 2. Run `npm run build` (includes `tsc --noEmit` + Vite/Astro build)
 
 ### Anti-Patterns to Avoid
+
 - 1,000-line monolithic page components
 - Dumping everything into a giant global `components/` folder
 - Direct API calls inside JSX/presentational components
 - Storing derived state in `useState` + `useEffect`
 - Premature `React.memo` / `useMemo` / `useCallback` everywhere without a measured need
-- Comments explaining *what* obvious code does (comment *why* when non-obvious)
+- Comments explaining _what_ obvious code does (comment _why_ when non-obvious)

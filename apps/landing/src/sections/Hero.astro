@@ -11,8 +11,8 @@ const { dashboardUrl, docsUrl } = Astro.props;
 const stackBadges = [
 	{ label: "Node", short: "JS" },
 	{ label: "TypeScript", short: "TS" },
-	{ label: "React", short: "Rx" },
 	{ label: "REST API", short: "API" },
+	{ label: "Server-Sent Events", short: "SSE" },
 ];
 ---
 
@@ -21,20 +21,20 @@ const stackBadges = [
 	<div class="tp-container tp-hero-inner">
 		<div class="tp-fade tp-hero-badge" style="--d: 40ms">
 			<span class="tp-hero-dot"></span>
-			<span>Open Source &amp; Managed Cloud</span>
+			<span>Early preview · self-hosted</span>
 		</div>
 
 		<h1 class="tp-fade tp-hero-title" style="--d: 100ms">
 			In-app notifications.<br />
-			<span class="tp-accent">Built to ship in minutes.</span>
+			<span class="tp-accent">Live in every open tab.</span>
 		</h1>
 
 		<p class="tp-fade tp-hero-sub" style="--d: 180ms">
-			Store notifications durably, stream them live to every open tab over SSE, and catch up automatically on reconnect.
+			A lightweight, headless inbox for your app. Send from your backend, stream to the browser over Server-Sent Events, and catch up after a reconnect.
 		</p>
 
 		<div class="tp-fade tp-hero-actions" style="--d: 260ms">
-			<GlowButton href={`${dashboardUrl}/signup`}>Get started free</GlowButton>
+			<GlowButton href={`${dashboardUrl}/signup`}>Try the dashboard</GlowButton>
 			<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow">
 				<span>View API docs</span>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -55,7 +55,7 @@ const stackBadges = [
 					</span>
 				))}
 			</div>
-			<span class="tp-stack-label">Works with any stack &amp; frontend</span>
+			<span class="tp-stack-label">Plain HTTP + SSE, works from any backend and browser</span>
 		</div>
 	</div>
 </section>

@@ -8,7 +8,7 @@ const steps = [
 	{
 		num: "2",
 		title: "Worker + pg_notify",
-		detail: "graphile-worker fans out ids over Postgres LISTEN/NOTIFY.",
+		detail: "graphile-worker publishes ids over Postgres LISTEN/NOTIFY.",
 	},
 	{
 		num: "3",
@@ -24,11 +24,11 @@ const pillars = [
 	},
 	{
 		title: "Automatic reconnect catch-up",
-		body: "Browsers send Last-Event-ID on reconnect so no notification is dropped when a tab sleeps or drops offline.",
+		body: "Browsers send Last-Event-ID on reconnect and the API replays what they missed (up to the 100 most recent).",
 	},
 	{
 		title: "No Redis required",
-		body: "Start with one API process, one worker, and Postgres 18. Scale horizontally later without rewriting your app.",
+		body: "Run one API process, one worker, and Postgres 18. Redis fan-out for larger deployments is on the roadmap.",
 	},
 ];
 ---

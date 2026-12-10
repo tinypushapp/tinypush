@@ -2,24 +2,24 @@
 import GlowButton from "../components/GlowButton.astro";
 
 interface Props {
-	dashboardUrl: string;
+	githubUrl: string;
 	docsUrl: string;
 }
 
-const { dashboardUrl, docsUrl } = Astro.props;
+const { githubUrl, docsUrl } = Astro.props;
 ---
 
 <section class="tp-section tp-closing-section">
 	<div class="tp-closing-dots" aria-hidden="true"></div>
 	<div data-reveal="pending" class="tp-container tp-closing-inner">
 		<h2 class="tp-closing-title tp-fade" style="--d: 60ms">
-			Ship in-app notifications<br />in minutes.
+			In-app notifications,<br />without the heavy stack.
 		</h2>
 		<p class="tp-closing-sub tp-fade" style="--d: 160ms">
-			Self-host free on your own stack, or start immediately on tinypush Cloud.
+			tinypush is in early preview. Self-host it today; pricing and a hosted version are TBD.
 		</p>
 		<div class="tp-closing-actions tp-fade" style="--d: 240ms">
-			<GlowButton href={`${dashboardUrl}/signup`}>Create free account</GlowButton>
+			<GlowButton href={githubUrl}>View on GitHub</GlowButton>
 			<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow">
 				<span>Read the docs</span>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
