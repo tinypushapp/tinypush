@@ -1,0 +1,233 @@
+.tp-notif-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.tp-notif-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.tp-online-chips {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	margin-top: 4px;
+}
+
+.tp-online-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px;
+	background: #f5f5f4;
+	border: 1px solid rgb(0 0 0 / 0.08);
+	border-radius: 999px;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11px;
+	color: rgb(0 0 0 / 0.8);
+	cursor: pointer;
+}
+
+.tp-online-chip:hover {
+	border-color: #ff6700;
+	color: #bf5000;
+}
+
+.tp-testbed {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 20px;
+	background: #f5f5f4;
+	border: 1px solid rgb(0 0 0 / 0.08);
+	border-radius: 12px;
+}
+
+.tp-testbed-connect {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: end;
+}
+
+@media (max-width: 720px) {
+	.tp-testbed-connect {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.tp-testbed-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.tp-testbed-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.tp-testbed-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 12px 14px;
+	background: #ffffff;
+	border: 1px solid rgb(0 0 0 / 0.08);
+	border-radius: 10px;
+}
+
+.tp-testbed-item.is-unread {
+	border-color: rgb(255 103 0 / 0.35);
+}
+
+.tp-testbed-item-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.tp-testbed-item-copy p {
+	margin: 0;
+	font-size: 13px;
+	color: rgb(0 0 0 / 0.65);
+}
+
+.tp-testbed-item-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+	color: rgb(0 0 0 / 0.92);
+}
+
+.tp-unread-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 999px;
+	background: #ff6700;
+}
+
+.tp-testbed-item-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.tp-send-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 20px;
+	background: #ffffff;
+	border: 1px solid rgb(255 103 0 / 0.35);
+	border-radius: 12px;
+}
+
+.tp-send-presets {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.tp-send-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+}
+
+@media (max-width: 720px) {
+	.tp-send-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.tp-inspector {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+	background: #f5f5f4;
+	border-radius: 10px;
+}
+
+.tp-lifecycle {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 10px;
+}
+
+.tp-lifecycle-step {
+	padding: 10px 12px;
+	background: #ffffff;
+	border: 1px solid rgb(0 0 0 / 0.08);
+	border-radius: 8px;
+}
+
+.tp-lifecycle-step span {
+	display: block;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 10.5px;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: rgb(0 0 0 / 0.48);
+	margin-bottom: 4px;
+}
+
+.tp-json-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+@media (max-width: 720px) {
+	.tp-json-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.tp-json-box {
+	background: #ffffff;
+	border: 1px solid rgb(0 0 0 / 0.08);
+	border-radius: 8px;
+	padding: 12px;
+}
+
+.tp-json-box-label {
+	display: block;
+	margin-bottom: 6px;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: rgb(0 0 0 / 0.48);
+}
+
+.tp-json-box pre {
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 12px;
+	line-height: 1.5;
+	color: rgb(0 0 0 / 0.88);
+	overflow-x: auto;
+}
+
+.tp-load-more-wrap {
+	display: flex;
+	justify-content: center;
+}

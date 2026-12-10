@@ -1,0 +1,150 @@
+import { useState } from "react";
+import { CopyIcon } from "../../../components/shared/CopyCode.tsx";
+import { API_BASE_URL, DOCS_URL } from "../../../lib/config.ts";
+
+type GuideTab = "send" | "sdk" | "token" | "sse";
+
+interface IntegrationGuideProps {
+	activeKey?: string | null;
+}
+
+export function IntegrationGuide({ activeKey }: IntegrationGuideProps) {
+	const [tab, setTab] = useState<GuideTab>("send");
+	const [copied, setCopied] = useState(false);
+
+	const keyPlaceholder = activeKey || "tp_your_api_key";
+
+	const snippets: Record<GuideTab, { title: string; code: string }> = {
+		send: {
+			title: "1. Send a notification from your backend",
+			code: `curl -X POST ${API_BASE_URL}/v1/notifications \\
+  -H "X-API-Key: ${keyPlaceholder}" \\
+  -H "Idempotency-Key: order_123_shipped" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "userIds": ["user_1"],
+    "category": "order",
+    "payload": {
+      "title": "Order shipped",
+      "body": "Package #123 is on the way."
+    }
+  }'`,
+		},
+		sdk: {
+			title: "Or use @tinypush/sdk on your server",
+			code: `import { configure, sendNotification } from "@tinypush/sdk";
+
+configure({
+  baseUrl: "${API_BASE_URL}",
+  apiKey: () => process.env.TINYPUSH_API_KEY,
+});
+
+await sendNotification({
+  body: {
+    userIds: ["user_1"],
+    category: "comment",
+    payload: { title: "New reply", body: "Ada replied to your thread." },
+  },
+});`,
+		},
+		token: {
+			title: "2. Mint a short-lived end-user inbox token (backend)",
+			code: `curl -X POST ${API_BASE_URL}/v1/end-user-tokens \\
+  -H "X-API-Key: ${keyPlaceholder}" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "userId": "user_1" }'
+
+# Returns: { "token": "eyJ...", "expiresAt": "..." }`,
+		},
+		sse: {
+			title: "3. Stream live events & mark read (frontend)",
+			code: `const stream = new EventSource(
+  "${API_BASE_URL}/v1/inbox/stream?token=" + endUserToken
+);
+
+stream.addEventListener("notification", (event) => {
+  const notification = JSON.parse(event.data);
+  console.log("Live notification:", notification.payload);
+});
+
+// Mark a notification read:
+await fetch("${API_BASE_URL}/v1/inbox/notifications/" + id, {
+  method: "PATCH",
+  headers: {
+    Authorization: "Bearer " + endUserToken,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ read: true }),
+});`,
+		},
+	};
+
+	const current = snippets[tab];
+
+	async function handleCopyCode() {
+		await navigator.clipboard.writeText(current.code);
+		setCopied(true);
+		setTimeout(() => setCopied(false), 1500);
+	}
+
+	return (
+		<section className="tp-card">
+			<div className="tp-card-head">
+				<div>
+					<h2 className="tp-card-title">Integration quickstart</h2>
+					<p className="tp-card-desc">
+						{current.title} · API origin{" "}
+						<code className="tp-mono">{API_BASE_URL}</code>
+					</p>
+				</div>
+				<a
+					href={DOCS_URL}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="tp-btn tp-btn-secondary tp-btn-sm"
+				>
+					Full OpenAPI Docs ↗
+				</a>
+			</div>
+
+			<div className="tp-guide-bar">
+				<div className="tp-snippet-tabs" role="tablist">
+					{(
+						[
+							["send", "1. Send (cURL)"],
+							["sdk", "1b. Send (SDK)"],
+							["token", "2. End-User Token"],
+							["sse", "3. Live SSE & Read"],
+						] as const
+					).map(([id, label]) => (
+						<button
+							key={id}
+							type="button"
+							role="tab"
+							aria-selected={tab === id}
+							className={tab === id ? "is-active" : ""}
+							onClick={() => setTab(id)}
+						>
+							{label}
+						</button>
+					))}
+				</div>
+
+				<button
+					type="button"
+					className="tp-btn tp-btn-secondary tp-btn-sm"
+					onClick={handleCopyCode}
+					aria-label={copied ? "Copied" : "Copy snippet"}
+					title={copied ? "Copied" : "Copy snippet"}
+					style={{ width: 32, padding: 0 }}
+				>
+					<CopyIcon copied={copied} />
+				</button>
+			</div>
+
+			<div className="tp-code-block" style={{ marginTop: 12 }}>
+				<pre>{current.code}</pre>
+			</div>
+		</section>
+	);
+}

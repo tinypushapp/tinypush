@@ -41,7 +41,10 @@ export function supervise(
 
 	const start = () => {
 		const startedAt = Date.now();
-		child = spawn(command, args, { stdio: "inherit" });
+		child = spawn(command, args, {
+			stdio: "inherit",
+			shell: process.platform === "win32",
+		});
 		child.on("exit", (code, signal) => {
 			const exitCode = code ?? (signal ? 1 : 0);
 			if (stopping) return resolveDone(exitCode);

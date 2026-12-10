@@ -31,7 +31,7 @@ export function useAuthMutation(mode: AuthMode) {
 		},
 		onSuccess: (res) => {
 			session.set(res.token);
-			navigate("/projects");
+			navigate("/home");
 		},
 	});
 }

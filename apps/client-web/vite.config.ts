@@ -5,7 +5,7 @@ export default defineConfig({
 	plugins: [react()],
 	server: {
 		port: 5174,
-		proxy: { "/v1": "https://e885-2405-201-100a-a807-b8fd-883a-3911-c958.ngrok-free.app" },
+		proxy: { "/v1": process.env.VITE_API_URL ?? "http://localhost:3000" },
 		// HTTPS tunnels for testing web push on phones (push needs HTTPS).
 		allowedHosts: [".ngrok-free.app", ".ngrok.app", ".trycloudflare.com"],
 	},

@@ -50,7 +50,7 @@ export function ExploreGrid({ defaultProjectId, docsUrl }: ExploreGridProps) {
 		{
 			title: "API Keys",
 			description:
-				"Create and rotate server-side nk_ keys for sending notifications.",
+				"Create and rotate server-side tp_ keys for sending notifications.",
 			to: defaultProjectId ? `${projectBase}/api-keys` : "/projects",
 			featured: false,
 			external: false,

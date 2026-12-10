@@ -1,0 +1,212 @@
+.tp-stats-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+	gap: 12px;
+}
+
+.tp-stat-tile {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 16px 18px;
+	background: #ffffff;
+	border: 1px solid rgb(0 0 0 / 0.08);
+	border-radius: 12px;
+}
+
+.tp-stat-tile.is-live {
+	border-color: rgb(22 163 74 / 0.28);
+	background: rgb(22 163 74 / 0.03);
+}
+
+.tp-stat-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: rgb(0 0 0 / 0.5);
+}
+
+.tp-stat-value {
+	font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	font-variant-numeric: tabular-nums;
+	color: rgb(0 0 0 / 0.92);
+}
+
+.tp-stat-note {
+	font-size: 12.5px;
+	color: rgb(0 0 0 / 0.52);
+}
+
+/* Daily chart (#FF6700 editorial bars) */
+.tp-chart-card {
+	padding: 20px;
+	background: #ffffff;
+	border: 1px solid rgb(0 0 0 / 0.08);
+	border-radius: 12px;
+	margin: 0;
+}
+
+.tp-chart-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.tp-chart-title {
+	font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: rgb(0 0 0 / 0.92);
+}
+
+.tp-chart-tz {
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11.5px;
+	color: rgb(0 0 0 / 0.48);
+}
+
+.tp-chart-body {
+	display: flex;
+	gap: 10px;
+	height: 190px;
+}
+
+.tp-chart-yaxis {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	align-items: flex-end;
+	min-width: 2.25rem;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	color: rgb(0 0 0 / 0.45);
+	transform: translateY(0.4em);
+}
+
+.tp-chart-plot {
+	position: relative;
+	flex: 1;
+}
+
+.tp-chart-grid {
+	position: absolute;
+	left: 0;
+	right: 0;
+	border-top: 1px dashed rgb(0 0 0 / 0.07);
+}
+
+.tp-chart-bars {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: flex-end;
+	gap: 3px;
+	border-bottom: 1px solid rgb(0 0 0 / 0.14);
+}
+
+.tp-chart-slot {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	cursor: default;
+	outline: none;
+}
+
+.tp-chart-slot:hover,
+.tp-chart-slot:focus-visible {
+	background: rgb(255 103 0 / 0.06);
+}
+
+.tp-chart-bar {
+	display: block;
+	width: 100%;
+	max-width: 24px;
+	background: #ff6700;
+	border-radius: 4px 4px 0 0;
+	transition: opacity 120ms ease;
+}
+
+.tp-chart-tooltip {
+	position: absolute;
+	top: 4px;
+	transform: translateX(-50%);
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	padding: 8px 10px;
+	background: #0a0a0a;
+	color: #ffffff;
+	border-radius: 8px;
+	box-shadow: 0 8px 20px rgb(0 0 0 / 0.16);
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11.5px;
+	white-space: nowrap;
+	pointer-events: none;
+	z-index: 2;
+}
+
+.tp-chart-tooltip strong {
+	font-family: "Inter", system-ui, sans-serif;
+	font-size: 12px;
+	color: #ffffff;
+	margin-bottom: 2px;
+}
+
+.tp-chart-xaxis {
+	display: flex;
+	justify-content: space-between;
+	margin: 8px 0 0 2.9rem;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11px;
+	color: rgb(0 0 0 / 0.45);
+}
+
+.tp-chart-details {
+	margin-top: 12px;
+	font-size: 13px;
+}
+
+.tp-chart-details summary {
+	cursor: pointer;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11.5px;
+	color: rgb(0 0 0 / 0.55);
+}
+
+.tp-section-label {
+	margin: 0 0 10px;
+	font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: rgb(0 0 0 / 0.9);
+}
+
+.tp-cat-link {
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 12.5px;
+	font-weight: 500;
+	color: #bf5000;
+}
+
+.tp-cat-link:hover {
+	text-decoration: underline;
+}

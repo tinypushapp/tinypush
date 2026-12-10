@@ -1,0 +1,91 @@
+.tp-users-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.tp-users-search {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tp-users-search .tp-input {
+	width: 240px;
+}
+
+.tp-online-card {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 18px 20px;
+	background: #ffffff;
+	border: 1px solid rgb(0 0 0 / 0.08);
+	border-radius: 12px;
+}
+
+.tp-online-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.tp-online-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+	font-size: 15px;
+	font-weight: 600;
+	color: rgb(0 0 0 / 0.92);
+}
+
+.tp-online-meta {
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11.5px;
+	color: rgb(0 0 0 / 0.5);
+}
+
+.tp-online-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.tp-online-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 0;
+	border-top: 1px solid rgb(0 0 0 / 0.06);
+}
+
+.tp-online-row-meta {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.tp-user-cell {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tp-row-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tp-table th.is-check,
+.tp-table td.is-check {
+	width: 36px;
+}

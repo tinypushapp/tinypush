@@ -314,11 +314,29 @@
 	border-radius: 999px;
 }
 
-.tp-user-row {
+.tp-sidebar-health {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	padding: 4px;
+	gap: 8px;
+	padding: 8px 10px;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11.5px;
+	color: rgb(0 0 0 / 0.72);
+	background: #ffffff;
+	border: 1px solid rgb(0 0 0 / 0.08);
+	border-radius: 10px;
+	white-space: nowrap;
+	overflow: hidden;
+	transition: background-color 140ms ease;
+}
+
+.tp-sidebar-health:hover {
+	background: rgb(0 0 0 / 0.04);
+}
+
+.tp-sidebar-health.is-collapsed {
+	justify-content: center;
+	padding: 10px;
 }
 
 .tp-user-avatar {
@@ -336,17 +354,17 @@
 	font-weight: 600;
 }
 
-.tp-user-info {
-	min-width: 0;
-	flex: 1;
-	display: flex;
-	flex-direction: column;
+.tp-user-avatar.is-sm {
+	width: 24px;
+	height: 24px;
+	border-radius: 6px;
+	font-size: 11px;
 }
 
 .tp-user-org {
 	font-size: 12.5px;
-	font-weight: 500;
-	color: rgb(0 0 0 / 0.88);
+	font-weight: 600;
+	color: rgb(0 0 0 / 0.9);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -357,27 +375,8 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	font-size: 11.5px;
-	color: rgb(0 0 0 / 0.5);
-}
-
-.tp-logout-icon {
-	width: 28px;
-	height: 28px;
-	flex-shrink: 0;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	background: transparent;
-	border: 0;
-	border-radius: 6px;
-	color: rgb(0 0 0 / 0.48);
-	cursor: pointer;
-}
-
-.tp-logout-icon:hover {
-	background: rgb(0 0 0 / 0.06);
-	color: rgb(0 0 0 / 0.88);
+	font-size: 12px;
+	color: rgb(0 0 0 / 0.55);
 }
 
 /* Main panel */
@@ -392,14 +391,22 @@
 	top: 0;
 	z-index: 20;
 	height: 56px;
+	display: flex;
+	align-items: center;
+	background: rgb(255 255 255 / 0.92);
+	backdrop-filter: blur(10px);
+	border-bottom: 1px solid rgb(0 0 0 / 0.08);
+}
+
+.tp-topbar-inner {
+	width: 100%;
+	max-width: 1120px;
+	margin: 0 auto;
 	padding: 0 24px;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 16px;
-	background: rgb(255 255 255 / 0.92);
-	backdrop-filter: blur(10px);
-	border-bottom: 1px solid rgb(0 0 0 / 0.08);
 }
 
 .tp-topbar-left {
@@ -428,43 +435,314 @@
 	}
 }
 
-.tp-breadcrumb {
+.tp-menu-wrap {
+	position: relative;
+}
+
+.tp-project-trigger {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 32px;
+	padding: 0 10px;
+	font-family: "Inter", system-ui, -apple-system, sans-serif;
+	font-size: 13px;
+	font-weight: 500;
+	color: rgb(0 0 0 / 0.9);
+	background: #f5f5f4;
+	border: 1px solid rgb(0 0 0 / 0.09);
+	border-radius: 8px;
+	cursor: pointer;
+	transition:
+		background-color 140ms ease,
+		border-color 140ms ease;
+}
+
+.tp-project-trigger:hover {
+	background: #ffffff;
+	border-color: rgb(0 0 0 / 0.2);
+}
+
+.tp-switcher-popover {
+	position: absolute;
+	top: calc(100% + 8px);
+	left: 0;
+	z-index: 40;
+	width: 272px;
+	padding: 6px;
+	background: #ffffff;
+	border: 1px solid rgb(0 0 0 / 0.1);
+	border-radius: 12px;
+	box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.tp-switcher-search {
 	display: flex;
 	align-items: center;
 	gap: 8px;
+	border-bottom: 1px solid rgb(0 0 0 / 0.08);
+	margin: -6px -6px 2px;
+	padding: 9px 12px;
+}
+
+.tp-switcher-search-icon {
+	flex-shrink: 0;
+	color: rgb(0 0 0 / 0.42);
+}
+
+.tp-switcher-input {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	background: transparent;
+	padding: 0;
+	font-family: "Inter", system-ui, -apple-system, sans-serif;
 	font-size: 13px;
+	color: rgb(0 0 0 / 0.92);
+	outline: none;
+}
+
+.tp-switcher-input::placeholder {
+	color: rgb(0 0 0 / 0.42);
+}
+
+.tp-kbd-esc {
+	flex-shrink: 0;
+	padding: 2px 6px;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 10.5px;
 	color: rgb(0 0 0 / 0.55);
+	background: #f5f5f4;
+	border: 1px solid rgb(0 0 0 / 0.1);
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+.tp-switcher-list {
+	max-height: 220px;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.tp-switcher-item-left {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	min-width: 0;
+}
+
+.tp-switcher-plus {
+	width: 18px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 15px;
+	line-height: 1;
+}
+
+.tp-switcher-empty {
+	padding: 14px 10px;
+	text-align: center;
+	font-size: 12.5px;
+	color: rgb(0 0 0 / 0.48);
+}
+
+.tp-topbar-user {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+	padding: 4px 10px 4px 6px;
+	background: #f5f5f4;
+	border: 1px solid rgb(0 0 0 / 0.08);
+	border-radius: 999px;
+	color: rgb(0 0 0 / 0.86);
+	font-family: "Inter", system-ui, -apple-system, sans-serif;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background-color 140ms ease,
+		border-color 140ms ease;
+}
+
+.tp-topbar-user:hover {
+	background: #ffffff;
+	border-color: rgb(0 0 0 / 0.18);
+}
+
+.tp-topbar-email {
+	max-width: 190px;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.tp-bc-sep {
-	color: rgb(0 0 0 / 0.25);
+@media (max-width: 560px) {
+	.tp-topbar-email {
+		display: none;
+	}
+	.tp-topbar-user {
+		padding-right: 8px;
+	}
 }
 
-.tp-breadcrumb strong {
-	font-weight: 500;
-	color: rgb(0 0 0 / 0.9);
+.tp-chevron {
+	color: rgb(0 0 0 / 0.45);
 }
 
-.tp-topbar-health {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	padding: 5px 11px;
+.tp-dropdown-menu {
+	position: absolute;
+	top: calc(100% + 8px);
+	z-index: 40;
+	min-width: 228px;
+	padding: 6px;
+	background: #ffffff;
+	border: 1px solid rgb(0 0 0 / 0.1);
+	border-radius: 12px;
+	box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.tp-dropdown-menu.is-left {
+	left: 0;
+}
+
+.tp-dropdown-menu.is-right {
+	right: 0;
+}
+
+.tp-dropdown-label {
+	padding: 6px 10px 4px;
 	font-family: "Geist Mono", ui-monospace, monospace;
-	font-size: 11.5px;
-	color: rgb(0 0 0 / 0.72);
-	background: #f5f5f4;
-	border: 1px solid rgb(0 0 0 / 0.08);
-	border-radius: 999px;
-	white-space: nowrap;
-	transition: background-color 140ms ease;
+	font-size: 10.5px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: rgb(0 0 0 / 0.42);
 }
 
-.tp-topbar-health:hover {
-	background: rgb(0 0 0 / 0.06);
+.tp-user-dropdown-head {
+	padding: 8px 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.tp-user-org-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.tp-plan-badge {
+	padding: 2px 7px;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 10px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #bf5000;
+	background: rgb(255 103 0 / 0.1);
+	border: 1px solid rgb(255 103 0 / 0.25);
+	border-radius: 999px;
+}
+
+.tp-dropdown-divider {
+	height: 1px;
+	margin: 4px 0;
+	background: rgb(0 0 0 / 0.08);
+}
+
+.tp-dropdown-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	text-align: left;
+	font-family: "Inter", system-ui, -apple-system, sans-serif;
+	font-size: 13px;
+	font-weight: 500;
+	color: rgb(0 0 0 / 0.84);
+	cursor: pointer;
+	transition: background-color 120ms ease;
+}
+
+.tp-dropdown-item:hover {
+	background: #f5f5f4;
+	color: rgb(0 0 0 / 0.96);
+}
+
+.tp-dropdown-item.is-current {
+	background: rgb(0 0 0 / 0.04);
+	color: rgb(0 0 0 / 0.96);
+}
+
+.tp-dropdown-item.is-accent {
+	color: #bf5000;
+}
+
+.tp-dropdown-item.is-danger {
+	color: #dc2626;
+}
+
+.tp-dropdown-item.is-danger:hover {
+	background: rgb(220 38 38 / 0.08);
+}
+
+.tp-dropdown-item-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tp-check-mark {
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 12px;
+	color: #ff6700;
+}
+
+.tp-worker-alert {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	margin-bottom: 20px;
+	padding: 14px 18px;
+	background: rgb(255 103 0 / 0.06);
+	border: 1px solid rgb(255 103 0 / 0.3);
+	border-radius: 12px;
+}
+
+.tp-worker-alert-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.tp-worker-alert-copy strong {
+	font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+	font-size: 14px;
+	font-weight: 600;
+	color: rgb(0 0 0 / 0.92);
+}
+
+.tp-worker-alert-copy span {
+	font-size: 13px;
+	color: rgb(0 0 0 / 0.62);
 }
 
 .tp-dash-content {

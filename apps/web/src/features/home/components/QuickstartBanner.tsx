@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { session } from "../../../session.ts";
 
 interface QuickstartBannerProps {
 	defaultProjectId: string | undefined;
 }
 
 export function QuickstartBanner({ defaultProjectId }: QuickstartBannerProps) {
-	const [isDismissed, setIsDismissed] = useState(false);
+	const [isDismissed, setIsDismissed] = useState(() =>
+		session.isQuickstartDismissed(),
+	);
 
 	if (isDismissed) return null;
 
@@ -31,7 +34,10 @@ export function QuickstartBanner({ defaultProjectId }: QuickstartBannerProps) {
 					type="button"
 					className="tp-banner-close"
 					aria-label="Dismiss banner"
-					onClick={() => setIsDismissed(true)}
+					onClick={() => {
+						session.dismissQuickstart();
+						setIsDismissed(true);
+					}}
 				>
 					×
 				</button>

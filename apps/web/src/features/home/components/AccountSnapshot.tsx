@@ -57,6 +57,13 @@ export function AccountSnapshot({
 							: "—"}
 					</div>
 				</div>
+				<div className="tp-snapshot-row">
+					<div>
+						<div className="tp-snapshot-label">Edition</div>
+						<div className="tp-snapshot-sub">Open-source deployment</div>
+					</div>
+					<span className="tp-snapshot-tier">Self-Hosted</span>
+				</div>
 			</div>
 		</aside>
 	);

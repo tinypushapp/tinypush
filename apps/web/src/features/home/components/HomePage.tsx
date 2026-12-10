@@ -1,16 +1,18 @@
 import { Link } from "react-router";
+import { DOCS_URL } from "../../../lib/config.ts";
+import { session } from "../../../session.ts";
 import { useConsoleHome } from "../hooks/useConsoleHome.ts";
 import { AccountSnapshot } from "./AccountSnapshot.tsx";
 import { ExploreGrid } from "./ExploreGrid.tsx";
 import { QuickstartBanner } from "./QuickstartBanner.tsx";
 import "../home.css";
 
-const docsUrl = `${import.meta.env.VITE_API_URL ?? "http://localhost:3000"}/docs`;
-
 export function HomePage() {
 	const { user, org, projects, health } = useConsoleHome();
 	const projectList = projects.data?.data ?? [];
-	const defaultProject = projectList[0];
+	const savedId = session.getProjectId();
+	const defaultProject =
+		(savedId && projectList.find((p) => p.id === savedId)) || projectList[0];
 
 	return (
 		<div className="tp-home-page">
@@ -40,7 +42,7 @@ export function HomePage() {
 			<QuickstartBanner defaultProjectId={defaultProject?.id} />
 
 			<div className="tp-home-columns">
-				<ExploreGrid defaultProjectId={defaultProject?.id} docsUrl={docsUrl} />
+				<ExploreGrid defaultProjectId={defaultProject?.id} docsUrl={DOCS_URL} />
 				<AccountSnapshot
 					projectCount={projectList.length}
 					health={health.data}

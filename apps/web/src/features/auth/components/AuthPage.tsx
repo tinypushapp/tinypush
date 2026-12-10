@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { Link, Navigate } from "react-router";
-import { ErrorText, formValues } from "../../../components.tsx";
+import { ErrorBanner } from "../../../components/shared/index.ts";
+import { readFormValues } from "../../../lib/form.ts";
 import { session } from "../../../session.ts";
 import { type AuthMode, useAuthMutation } from "../hooks/useAuthMutation.ts";
 import { AuthBrandPanel } from "./AuthBrandPanel.tsx";
@@ -15,12 +16,12 @@ export function AuthPage({ mode }: AuthPageProps) {
 	const [socialNotice, setSocialNotice] = useState<string | null>(null);
 	const submit = useAuthMutation(mode);
 
-	if (session.get()) return <Navigate to="/projects" replace />;
+	if (session.get()) return <Navigate to="/home" replace />;
 
 	function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
 		setSocialNotice(null);
-		submit.mutate(formValues(e.currentTarget));
+		submit.mutate(readFormValues(e.currentTarget));
 	}
 
 	function handleSocialClick(provider: "Google" | "GitHub") {
@@ -98,7 +99,7 @@ export function AuthPage({ mode }: AuthPageProps) {
 							/>
 						</label>
 
-						<ErrorText error={submit.error} />
+						<ErrorBanner error={submit.error} />
 
 						<button
 							type="submit"

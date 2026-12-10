@@ -1,0 +1,36 @@
+.tp-settings-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.tp-kv-list {
+	display: grid;
+	grid-template-columns: 140px minmax(0, 1fr);
+	gap: 12px 20px;
+	margin: 0;
+}
+
+.tp-kv-list dt {
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11.5px;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: rgb(0 0 0 / 0.48);
+}
+
+.tp-kv-list dd {
+	margin: 0;
+	font-size: 13.5px;
+	color: rgb(0 0 0 / 0.9);
+}
+
+@media (max-width: 560px) {
+	.tp-kv-list {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 4px;
+	}
+	.tp-kv-list dd {
+		margin-bottom: 10px;
+	}
+}
