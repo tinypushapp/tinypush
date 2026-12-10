@@ -1,0 +1,58 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+	title: string;
+	description: string;
+	eyebrow: string;
+	heading: string;
+	lede?: string;
+	noindex?: boolean;
+	schema?: Record<string, unknown>[];
+}
+
+const { title, description, eyebrow, heading, lede, noindex, schema } =
+	Astro.props;
+---
+
+<BaseLayout title={`${title} | tinypush`} description={description} noindex={noindex} schema={schema}>
+	<Header />
+	<main>
+		<section class="tp-section">
+			<div class="tp-container tp-page-head">
+				<span class="tp-eyebrow">{eyebrow}</span>
+				<h1 class="tp-heading">{heading}</h1>
+				{lede && <p class="tp-page-lede">{lede}</p>}
+			</div>
+		</section>
+		<section class="tp-section">
+			<div class="tp-container tp-page-body">
+				<slot />
+			</div>
+		</section>
+	</main>
+	<Footer />
+</BaseLayout>
+
+<style>
+	.tp-page-head {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		padding: 72px 24px 56px;
+	}
+
+	.tp-page-lede {
+		max-width: 620px;
+		margin: 0;
+		font-size: 17px;
+		line-height: 1.6;
+		color: var(--text-secondary);
+	}
+
+	.tp-page-body {
+		padding: 56px 24px 88px;
+	}
+</style>

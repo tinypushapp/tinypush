@@ -2,6 +2,8 @@
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { FAQS } from "../lib/faqs";
+import { EXAMPLE_API_URL } from "../lib/site";
 import Architecture from "../sections/Architecture.astro";
 import Capabilities from "../sections/Capabilities.astro";
 import ClosingCta from "../sections/ClosingCta.astro";
@@ -10,23 +12,39 @@ import Hero from "../sections/Hero.astro";
 import InteractiveDemo from "../sections/InteractiveDemo.astro";
 import Status from "../sections/Status.astro";
 
-const dashboardUrl =
-	import.meta.env.PUBLIC_DASHBOARD_URL ?? "http://localhost:5173";
-const apiUrl = import.meta.env.PUBLIC_API_URL ?? "http://localhost:3000";
-const docsUrl = `${apiUrl}/docs`;
-const githubUrl = "https://github.com/atul-studios/tinypush";
+const schema = [
+	{
+		"@context": "https://schema.org",
+		"@type": "SoftwareApplication",
+		name: "tinypush",
+		applicationCategory: "DeveloperApplication",
+		operatingSystem: "Linux, macOS, Windows",
+		description:
+			"Self-hosted, open-source in-app notification service. REST API to send, Server-Sent Events for live delivery to every open tab, Postgres as the only dependency.",
+		offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		mainEntity: FAQS.map((faq) => ({
+			"@type": "Question",
+			name: faq.q,
+			acceptedAnswer: { "@type": "Answer", text: faq.a },
+		})),
+	},
+];
 ---
 
-<BaseLayout>
-	<Header dashboardUrl={dashboardUrl} docsUrl={docsUrl} githubUrl={githubUrl} />
+<BaseLayout schema={schema}>
+	<Header />
 	<main>
-		<Hero dashboardUrl={dashboardUrl} docsUrl={docsUrl} />
-		<Capabilities docsUrl={docsUrl} />
-		<InteractiveDemo apiUrl={apiUrl} docsUrl={docsUrl} />
+		<Hero />
+		<Capabilities />
+		<InteractiveDemo apiUrl={EXAMPLE_API_URL} />
 		<Architecture />
-		<Status githubUrl={githubUrl} />
+		<Status />
 		<Faq />
-		<ClosingCta githubUrl={githubUrl} docsUrl={docsUrl} />
+		<ClosingCta />
 	</main>
-	<Footer dashboardUrl={dashboardUrl} docsUrl={docsUrl} githubUrl={githubUrl} />
+	<Footer />
 </BaseLayout>

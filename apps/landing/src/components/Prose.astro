@@ -1,0 +1,43 @@
+<div class="tp-prose"><slot /></div>
+
+<style>
+	.tp-prose {
+		max-width: 720px;
+		font-size: 15px;
+		line-height: 1.75;
+		color: var(--text-secondary);
+	}
+
+	.tp-prose :global(h2) {
+		margin: 44px 0 12px;
+		font-family: var(--font-display);
+		font-size: 22px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		color: var(--text);
+	}
+
+	.tp-prose :global(h2:first-child) {
+		margin-top: 0;
+	}
+
+	.tp-prose :global(p),
+	.tp-prose :global(ul) {
+		margin: 0 0 16px;
+	}
+
+	.tp-prose :global(li) {
+		margin-bottom: 6px;
+	}
+
+	.tp-prose :global(a) {
+		color: var(--accent-muted);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.tp-prose :global(strong) {
+		color: var(--text);
+		font-weight: 600;
+	}
+</style>

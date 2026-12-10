@@ -1,12 +1,6 @@
 ---
 import { highlight } from "../lib/highlight";
 
-interface Props {
-	docsUrl: string;
-}
-
-const { docsUrl } = Astro.props;
-
 const payloadHtml = highlight(`{
   "userIds": ["user_42"],
   "category": "billing",
@@ -146,8 +140,8 @@ const payloadHtml = highlight(`{
 
 		<div data-reveal="pending" class="tp-cap-footer">
 			<span class="tp-fade">Idempotency keys, cursor pagination, and OpenAPI docs included.</span>
-			<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow tp-fade" style="--d: 80ms">
-				<span>Explore the API</span>
+			<a href="#integration" class="tp-link-arrow tp-fade" style="--d: 80ms">
+				<span>See how to integrate</span>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M9 6l6 6-6 6" />
 				</svg>

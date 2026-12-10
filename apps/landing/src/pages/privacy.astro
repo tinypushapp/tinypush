@@ -1,0 +1,34 @@
+---
+import Prose from "../components/Prose.astro";
+import PageLayout from "../layouts/PageLayout.astro";
+import { CONTACT_EMAIL, LEGAL_UPDATED } from "../lib/site";
+---
+
+<PageLayout
+	title="Privacy Policy"
+	description="How the tinypush website handles your data: no cookies, no analytics or ad trackers, and nothing collected from self-hosted deployments."
+	eyebrow="Legal"
+	heading="Privacy Policy"
+	lede={`Last updated ${LEGAL_UPDATED}`}
+>
+	<Prose>
+		<h2>Who we are</h2>
+		<p>tinypush is an open-source, self-hosted in-app notification service. This policy covers this website. We do not currently run a hosted version of tinypush.</p>
+
+		<h2>What we collect</h2>
+		<p>This website is static. It sets no cookies and runs no analytics or advertising trackers. Our hosting provider may keep standard request logs, such as IP address and browser type, for security and reliability.</p>
+		<p>The site loads fonts from Google Fonts, which receives your IP address when fonts are fetched. Team avatars are loaded from GitHub.</p>
+
+		<h2>Self-hosted deployments</h2>
+		<p>When you run tinypush on your own infrastructure, all data, including your users and their notifications, stays with you. We receive none of it.</p>
+
+		<h2>If you email us</h2>
+		<p>We use your email address and message only to reply to you.</p>
+
+		<h2>Changes</h2>
+		<p>If we launch a hosted service, we will update this policy before it goes live and change the date above.</p>
+
+		<h2>Contact</h2>
+		<p>Questions about this policy: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+	</Prose>
+</PageLayout>

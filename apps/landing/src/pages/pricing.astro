@@ -1,0 +1,79 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+
+const features = [
+	"API, background worker and dashboard",
+	"Postgres is the only dependency",
+	"Live SSE delivery with catch-up",
+	"No usage limits",
+];
+---
+
+<PageLayout
+	title="Pricing: free, self-hosted in-app notifications"
+	description="tinypush is free to self-host: an in-app notification inbox with live SSE delivery, Postgres as the only dependency and no usage limits."
+	eyebrow="Pricing"
+	heading="Free to self-host."
+	lede="Run tinypush on your own infrastructure at no cost. The repository goes public soon, and there is no hosted version yet."
+>
+	<div class="tp-plan">
+		<h2 class="tp-plan-name">Self-hosted</h2>
+		<div class="tp-plan-price">Free</div>
+		<p class="tp-plan-note">Source code going public soon</p>
+		<ul class="tp-plan-features">
+			{features.map((feature) => <li>{feature}</li>)}
+		</ul>
+	</div>
+</PageLayout>
+
+<style>
+	.tp-plan {
+		max-width: 440px;
+		display: flex;
+		flex-direction: column;
+		padding: 28px;
+		border: 1px solid var(--accent);
+		border-radius: 14px;
+		background: var(--accent-tint);
+	}
+
+	.tp-plan-name {
+		margin: 0;
+		font-weight: 500;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.tp-plan-price {
+		margin-top: 14px;
+		font-family: var(--font-display);
+		font-size: 44px;
+		font-weight: 600;
+		letter-spacing: -0.04em;
+	}
+
+	.tp-plan-note {
+		margin: 4px 0 24px;
+		font-size: 14px;
+		color: var(--text-secondary);
+	}
+
+	.tp-plan-features {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		font-size: 14px;
+	}
+
+	.tp-plan-features li::before {
+		content: "✓";
+		margin-right: 10px;
+		color: var(--success);
+	}
+</style>

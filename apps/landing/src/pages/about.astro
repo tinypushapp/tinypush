@@ -1,0 +1,151 @@
+---
+import Prose from "../components/Prose.astro";
+import PageLayout from "../layouts/PageLayout.astro";
+import { TEAM } from "../lib/team";
+---
+
+<PageLayout
+	title="About the team behind tinypush"
+	description="Meet the team building tinypush, an open-source, self-hosted in-app notification inbox for web apps, and why we built it."
+	eyebrow="About"
+	heading="Built by a small team."
+	lede="tinypush started because adding a real-time notification inbox to an app shouldn't need a heavy stack or a third-party black box."
+>
+	<div class="tp-about-brand">
+		<img src="/brand/app-icon.svg" alt="tinypush logo" width="72" height="72" />
+		<div>
+			<div class="tp-about-name">tinypush</div>
+			<p class="tp-about-tagline">Self-hosted in-app notifications, live in every open tab.</p>
+		</div>
+	</div>
+
+	<Prose>
+		<h2>Why we built it</h2>
+		<p>Most apps need the same thing: send a notification from the backend and have it appear instantly in every open tab, with nothing lost when a user reconnects. We wanted that with a small footprint: one API, one worker and Postgres, without a message broker or a per-seat pricing page.</p>
+		<p>tinypush is in early preview. We're building it in the open and shipping often. See the <a href="/changelog">changelog</a>.</p>
+	</Prose>
+
+	<h2 class="tp-team-heading">The team</h2>
+	<ul class="tp-team">
+		{TEAM.map((member) => (
+			<li class="tp-member">
+				<img
+					src={`https://github.com/${member.github}.png?size=160`}
+					alt={`${member.name} on GitHub`}
+					width="64"
+					height="64"
+					loading="lazy"
+					class="tp-member-avatar"
+				/>
+				<div>
+					<div class="tp-member-name">{member.name}</div>
+					<div class="tp-member-role">{member.role}</div>
+					<p class="tp-member-bio">{member.bio}</p>
+					<a
+						href={`https://github.com/${member.github}`}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="tp-member-link"
+					>
+						@{member.github} on GitHub
+					</a>
+				</div>
+			</li>
+		))}
+	</ul>
+</PageLayout>
+
+<style>
+	.tp-about-brand {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		margin-bottom: 48px;
+	}
+
+	.tp-about-brand img {
+		display: block;
+		flex-shrink: 0;
+		border-radius: 18px;
+		box-shadow: 0 8px 24px -10px rgb(0 0 0 / 0.35);
+	}
+
+	.tp-about-name {
+		font-family: var(--font-display);
+		font-size: 22px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	.tp-about-tagline {
+		margin: 4px 0 0;
+		font-size: 15px;
+		color: var(--text-secondary);
+	}
+
+	.tp-team-heading {
+		margin: 56px 0 20px;
+		font-family: var(--font-display);
+		font-size: 22px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	.tp-team {
+		display: grid;
+		gap: 16px;
+		max-width: 880px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 768px) {
+		.tp-team {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.tp-member {
+		display: flex;
+		gap: 16px;
+		padding: 24px;
+		border: 1px solid var(--border-strong);
+		border-radius: 14px;
+		background: var(--surface-elevated);
+	}
+
+	.tp-member-avatar {
+		flex-shrink: 0;
+		border-radius: 999px;
+		background: var(--surface);
+	}
+
+	.tp-member-name {
+		font-weight: 600;
+	}
+
+	.tp-member-role {
+		margin-top: 2px;
+		font-size: 13px;
+		color: var(--text-muted);
+	}
+
+	.tp-member-bio {
+		margin: 10px 0 12px;
+		font-size: 14px;
+		line-height: 1.6;
+		color: var(--text-secondary);
+	}
+
+	.tp-member-link {
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--accent-muted);
+	}
+
+	.tp-member-link:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+</style>

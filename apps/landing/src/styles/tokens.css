@@ -33,6 +33,7 @@
 
 html {
 	scroll-behavior: smooth;
+	scroll-padding-top: 48px;
 	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font-sans);
@@ -75,9 +76,9 @@ button {
 	margin: 0;
 	font-family: var(--font-display);
 	font-weight: 500;
-	font-size: clamp(38px, 4.44vw, 64px);
-	line-height: 0.96;
-	letter-spacing: -0.05em;
+	font-size: clamp(28px, 3.2vw, 44px);
+	line-height: 1.04;
+	letter-spacing: -0.04em;
 	color: var(--text);
 	text-wrap: balance;
 }

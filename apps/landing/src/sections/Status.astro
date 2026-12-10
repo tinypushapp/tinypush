@@ -1,22 +1,16 @@
 ---
-interface Props {
-	githubUrl: string;
-}
-
-const { githubUrl } = Astro.props;
-
 const rows = [
 	{
 		name: "Self-hosted",
 		detail: "Run the API, worker and Postgres yourself",
-		value: "Early preview",
+		value: "Free · repo public soon",
 	},
 	{
 		name: "Managed cloud",
 		detail: "Hosted API, worker and database",
 		value: "Not available yet",
 	},
-	{ name: "Pricing", detail: "Plans and limits", value: "TBD" },
+	{ name: "Pricing", detail: "Plans and limits", value: "Free to self-host" },
 	{ name: "License", detail: "Open-source license", value: "TBD" },
 ];
 ---
@@ -27,16 +21,16 @@ const rows = [
 			<div class="tp-pricing-copy">
 				<span class="tp-eyebrow tp-fade">Status</span>
 				<h2 class="tp-heading tp-fade" style="--d: 80ms">
-					Still early. Pricing is TBD.
+					Still early. Free to self-host.
 				</h2>
 				<p class="tp-pricing-sub tp-fade" style="--d: 160ms">
-					The core path works today: send, inbox, live SSE delivery with catch-up, and the dashboard. APIs may still change, and there is no hosted offering or pricing yet.
+					The core path works today: send, inbox, live SSE delivery with catch-up, and the dashboard. APIs may still change. The source goes public soon, and there is no hosted version yet.
 				</p>
 			</div>
 
 			<div class="tp-fade tp-pricing-actions" style="--d: 220ms">
-				<a href={githubUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow">
-					<span>Follow progress on GitHub</span>
+				<a href="/changelog" class="tp-link-arrow">
+					<span>See what's new</span>
 					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M9 6l6 6-6 6" />
 					</svg>

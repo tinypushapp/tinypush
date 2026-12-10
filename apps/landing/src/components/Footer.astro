@@ -1,53 +1,45 @@
----
-interface Props {
-	dashboardUrl: string;
-	docsUrl: string;
-	githubUrl: string;
-}
-
-const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
----
-
 <footer class="tp-footer">
 	<div class="tp-footer-inner">
-		<div class="tp-footer-brand">
+		<a href="/" class="tp-footer-brand" aria-label="tinypush home">
 			<img
-				src="/brand/wordmark-dark.svg"
-				alt="tinypush"
-				height="20"
-				class="tp-footer-wordmark"
+				src="/brand/app-icon-light.svg"
+				alt=""
+				width="44"
+				height="44"
+				class="tp-footer-icon"
 			/>
-			<p class="tp-footer-tagline">Real-time in-app notifications for modern apps.</p>
-		</div>
+			<span class="tp-footer-id">
+				<span class="tp-footer-name">tinypush</span>
+				<span class="tp-footer-tagline">Real-time in-app notifications for modern apps.</span>
+			</span>
+		</a>
 
 		<div class="tp-footer-cols">
 			<div class="tp-footer-col">
 				<div class="tp-footer-heading">Product</div>
 				<ul>
-					<li><a href="#capabilities">Capabilities</a></li>
-					<li><a href="#demo">Live Demo</a></li>
-					<li><a href="#architecture">Architecture</a></li>
-					<li><a href="#status">Status</a></li>
-					<li><a href={`${dashboardUrl}/login`}>Dashboard</a></li>
+					<li><a href="/#capabilities">Features</a></li>
+					<li><a href="/#integration">Integration</a></li>
+					<li><a href="/pricing">Pricing</a></li>
+					<li><a href="/changelog">Changelog</a></li>
+					<li><a href="/about">About</a></li>
 				</ul>
 			</div>
 
 			<div class="tp-footer-col">
-				<div class="tp-footer-heading">Developers</div>
+				<div class="tp-footer-heading">Resources</div>
 				<ul>
-					<li><a href={docsUrl} target="_blank" rel="noopener noreferrer">OpenAPI Docs</a></li>
+					<li><a href="/#architecture">Architecture</a></li>
+					<li><a href="/#faq">FAQ</a></li>
 					<li><a href="https://www.atulpatare.in/blog/in-app-notification-service" target="_blank" rel="noopener noreferrer">Design write-up</a></li>
-					<li><a href="#faq">FAQ</a></li>
-					<li><a href={githubUrl} target="_blank" rel="noopener noreferrer">Self-hosting (README)</a></li>
-					<li><a href={githubUrl} target="_blank" rel="noopener noreferrer">Generated TypeScript SDK</a></li>
 				</ul>
 			</div>
 
 			<div class="tp-footer-col">
-				<div class="tp-footer-heading">Connect</div>
+				<div class="tp-footer-heading">Legal</div>
 				<ul>
-					<li><a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a></li>
-					<li><a href={`${dashboardUrl}/login`}>Dashboard Login</a></li>
+					<li><a href="/privacy">Privacy</a></li>
+					<li><a href="/terms">Terms</a></li>
 				</ul>
 			</div>
 		</div>
@@ -56,7 +48,7 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 			<div class="tp-footer-meta">
 				<span>© 2026 tinypush</span>
 				<span>·</span>
-				<span>Early preview · pricing TBD</span>
+				<span>Early preview</span>
 			</div>
 		</div>
 	</div>
@@ -77,17 +69,33 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 	}
 
 	.tp-footer-brand {
+		width: fit-content;
 		margin-bottom: 48px;
+		display: flex;
+		align-items: center;
+		gap: 14px;
 	}
 
-	.tp-footer-wordmark {
-		height: 20px;
-		width: auto;
+	.tp-footer-icon {
 		display: block;
+		flex-shrink: 0;
+	}
+
+	.tp-footer-id {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+
+	.tp-footer-name {
+		font-family: var(--font-display);
+		font-size: 17px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		color: #fff;
 	}
 
 	.tp-footer-tagline {
-		margin: 12px 0 0;
 		font-size: 13px;
 		color: rgb(255 255 255 / 0.42);
 	}

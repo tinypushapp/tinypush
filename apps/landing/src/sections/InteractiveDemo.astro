@@ -3,10 +3,9 @@ import { highlight } from "../lib/highlight";
 
 interface Props {
 	apiUrl: string;
-	docsUrl: string;
 }
 
-const { apiUrl, docsUrl } = Astro.props;
+const { apiUrl } = Astro.props;
 
 const rawTabs = [
 	{
@@ -58,7 +57,7 @@ stream.addEventListener("counts", (e) => {
 const tabs = rawTabs.map((tab) => ({ ...tab, html: highlight(tab.code) }));
 ---
 
-<section id="demo" class="tp-section">
+<section id="integration" class="tp-section">
 	<div class="tp-container tp-demo-wrap">
 		<div data-reveal="pending" class="tp-demo-header">
 			<span class="tp-eyebrow tp-fade">Integration</span>
@@ -81,12 +80,6 @@ const tabs = rawTabs.map((tab) => ({ ...tab, html: highlight(tab.code) }));
 						</button>
 						<div class:list={["tp-demo-tab-panel", index === 0 && "is-open"]}>
 							<p>{tab.description}</p>
-							<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow">
-								<span>See the full API</span>
-								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-									<path d="M9 6l6 6-6 6" />
-								</svg>
-							</a>
 						</div>
 					</li>
 				))}

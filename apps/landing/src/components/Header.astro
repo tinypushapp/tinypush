@@ -1,11 +1,13 @@
 ---
-interface Props {
-	dashboardUrl: string;
-	docsUrl: string;
-	githubUrl: string;
-}
+const NAV_LINKS = [
+	{ href: "/#capabilities", label: "Features" },
+	{ href: "/#integration", label: "Integration" },
+	{ href: "/pricing", label: "Pricing" },
+	{ href: "/changelog", label: "Changelog" },
+];
 
-const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => href === currentPath;
 ---
 
 <header class="tp-header">
@@ -15,28 +17,41 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 				<img
 					src="/brand/wordmark-light.svg"
 					alt="tinypush"
-					height="22"
+					width="92"
+					height="20"
 					class="tp-wordmark"
 				/>
 			</a>
+			<span class="tp-badge">Preview</span>
 		</div>
 
 		<nav class="tp-nav" aria-label="Primary">
-			<a href="#capabilities" class="tp-nav-pill">Features</a>
-			<a href="#demo" class="tp-nav-pill">Demo</a>
-			<a href="#status" class="tp-nav-pill">Status</a>
-			<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-nav-pill">
-				Docs
-			</a>
-			<a href={githubUrl} target="_blank" rel="noopener noreferrer" class="tp-nav-pill">
-				GitHub
-			</a>
+			{NAV_LINKS.map((link) => (
+				<a
+					href={link.href}
+					class:list={["tp-nav-pill", isCurrent(link.href) && "is-current"]}
+					aria-current={isCurrent(link.href) ? "page" : undefined}
+				>
+					{link.label}
+				</a>
+			))}
 		</nav>
 
 		<div class="tp-header-right">
-			<a href={`${dashboardUrl}/login`} class="tp-ghost-btn tp-desktop-only">Log in</a>
+			<a
+				href="/about"
+				class:list={["tp-ghost-btn tp-desktop-only", isCurrent("/about") && "is-current"]}
+				aria-current={isCurrent("/about") ? "page" : undefined}
+			>
+				About
+			</a>
 			<span class="tp-divider tp-desktop-only" aria-hidden="true"></span>
-			<a href={`${dashboardUrl}/signup`} class="tp-solid-btn">Sign up</a>
+			<a href="/#integration" class="tp-solid-btn">
+				<span>How to integrate</span>
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M5 12h14M13 6l6 6-6 6" />
+				</svg>
+			</a>
 			<button
 				type="button"
 				id="tp-menu-toggle"
@@ -57,17 +72,18 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 
 <div id="tp-mobile-drawer" class="tp-drawer" aria-hidden="true">
 	<div class="tp-drawer-links">
-		<a href="#capabilities">Features</a>
-		<a href="#demo">Interactive Demo</a>
-		<a href="#architecture">Architecture</a>
-		<a href="#status">Status</a>
-		<a href="#faq">FAQ</a>
-		<a href={docsUrl} target="_blank" rel="noopener noreferrer">API Docs</a>
-		<a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+		<a href="/#capabilities">Features</a>
+		<a href="/#integration">Integration</a>
+		<a href="/#architecture">Architecture</a>
+		<a href="/#status">Status</a>
+		<a href="/#faq">FAQ</a>
+		<a href="/pricing">Pricing</a>
+		<a href="/changelog">Changelog</a>
+		<a href="/about">About</a>
 	</div>
 	<div class="tp-drawer-actions">
-		<a href={`${dashboardUrl}/login`} class="tp-drawer-secondary">Log in</a>
-		<a href={`${dashboardUrl}/signup`} class="tp-drawer-primary">Sign up</a>
+		<a href="/about" class="tp-drawer-secondary">About</a>
+		<a href="/#integration" class="tp-drawer-primary">How to integrate</a>
 	</div>
 </div>
 
@@ -76,6 +92,13 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 <script>
 	const toggle = document.getElementById("tp-menu-toggle");
 	const drawer = document.getElementById("tp-mobile-drawer");
+
+	const header = document.querySelector(".tp-header");
+	if (header) {
+		const updateScrolled = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+		updateScrolled();
+		window.addEventListener("scroll", updateScrolled, { passive: true });
+	}
 
 	if (toggle && drawer) {
 		const setOpen = (open: boolean) => {
@@ -102,15 +125,23 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 		left: 0;
 		right: 0;
 		z-index: 50;
-		height: 56px;
+		height: 48px;
 		background: rgb(255 255 255 / 0.94);
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid transparent;
+		transition:
+			border-color 200ms ease,
+			box-shadow 200ms ease;
+	}
+
+	.tp-header.is-scrolled {
+		border-bottom-color: var(--border);
+		box-shadow: 0 6px 24px -12px rgb(0 0 0 / 0.12);
 	}
 
 	.tp-header-spacer {
-		height: 56px;
+		height: 48px;
 	}
 
 	.tp-header-inner {
@@ -132,6 +163,20 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 		flex: 1;
 		display: flex;
 		align-items: center;
+		gap: 10px;
+	}
+
+	.tp-badge {
+		padding: 2px 8px;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--accent-muted);
+		background: var(--accent-tint);
+		border: 1px solid rgb(255 103 0 / 0.18);
+		border-radius: 999px;
 	}
 
 	.tp-logo-link {
@@ -145,7 +190,7 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 	}
 
 	.tp-wordmark {
-		height: 22px;
+		height: 20px;
 		width: auto;
 		display: block;
 	}
@@ -163,7 +208,7 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 	}
 
 	.tp-nav-pill {
-		padding: 6px 14px;
+		padding: 5px 11px;
 		font-size: 13px;
 		font-weight: 500;
 		color: var(--text-muted);
@@ -173,7 +218,8 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 			color 150ms ease;
 	}
 
-	.tp-nav-pill:hover {
+	.tp-nav-pill:hover,
+	.tp-nav-pill.is-current {
 		background: rgb(0 0 0 / 0.05);
 		color: var(--text);
 	}
@@ -197,7 +243,7 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 	}
 
 	.tp-ghost-btn {
-		padding: 6px 12px;
+		padding: 5px 10px;
 		font-size: 13px;
 		font-weight: 500;
 		color: var(--text-secondary);
@@ -205,8 +251,10 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 		transition: background-color 150ms ease;
 	}
 
-	.tp-ghost-btn:hover {
+	.tp-ghost-btn:hover,
+	.tp-ghost-btn.is-current {
 		background: rgb(0 0 0 / 0.04);
+		color: var(--text);
 	}
 
 	.tp-divider {
@@ -216,7 +264,7 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 	}
 
 	.tp-solid-btn {
-		padding: 7px 16px;
+		padding: 5px 12px;
 		font-size: 13px;
 		font-weight: 500;
 		color: #fff;
@@ -225,8 +273,22 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 		transition: background-color 150ms ease;
 	}
 
+	.tp-solid-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.tp-solid-btn svg {
+		transition: transform 200ms var(--ease);
+	}
+
 	.tp-solid-btn:hover {
 		background: #333;
+	}
+
+	.tp-solid-btn:hover svg {
+		transform: translateX(2px);
 	}
 
 	.tp-menu-btn {
@@ -250,7 +312,7 @@ const { dashboardUrl, docsUrl, githubUrl } = Astro.props;
 
 	.tp-drawer {
 		position: fixed;
-		inset: 56px 0 0 0;
+		inset: 48px 0 0 0;
 		z-index: 40;
 		display: flex;
 		flex-direction: column;

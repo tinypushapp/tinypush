@@ -1,18 +1,9 @@
 ---
-import GlowButton from "../components/GlowButton.astro";
 
-interface Props {
-	dashboardUrl: string;
-	docsUrl: string;
-}
-
-const { dashboardUrl, docsUrl } = Astro.props;
-
-const stackBadges = [
-	{ label: "Node", short: "JS" },
-	{ label: "TypeScript", short: "TS" },
-	{ label: "REST API", short: "API" },
-	{ label: "Server-Sent Events", short: "SSE" },
+const flowSteps = [
+	{ kicker: "Your backend", code: "POST /v1/notifications" },
+	{ kicker: "tinypush", code: "SSE stream" },
+	{ kicker: "Browser", code: "every open tab" },
 ];
 ---
 
@@ -30,32 +21,31 @@ const stackBadges = [
 		</h1>
 
 		<p class="tp-fade tp-hero-sub" style="--d: 180ms">
-			A lightweight, headless inbox for your app. Send from your backend, stream to the browser over Server-Sent Events, and catch up after a reconnect.
+			A lightweight, self-hosted notification inbox for your web app. Send from your backend over REST, stream to the browser with Server-Sent Events, and catch up after a reconnect. Postgres is the only dependency.
 		</p>
 
-		<div class="tp-fade tp-hero-actions" style="--d: 260ms">
-			<GlowButton href={`${dashboardUrl}/signup`}>Try the dashboard</GlowButton>
-			<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow">
-				<span>View API docs</span>
-				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="M9 6l6 6-6 6" />
-				</svg>
-			</a>
+		<div class="tp-fade tp-hero-actions" style="--d: 260ms" role="group" aria-label="Get started">
+			<a href="#integration" class="tp-group-btn is-primary">How to integrate</a>
+			<a href="/pricing" class="tp-group-btn">Free to self-host</a>
 		</div>
 
-		<div class="tp-fade tp-hero-stack" style="--d: 340ms">
-			<div class="tp-stack-pills">
-				{stackBadges.map((item, idx) => (
-					<span
-						class="tp-stack-pill"
-						style={`margin-left: ${idx === 0 ? "0" : "-8px"}`}
-						title={item.label}
-					>
-						{item.short}
-					</span>
+		<div class="tp-fade tp-hero-flow" style="--d: 340ms">
+			<ol class="tp-flow" aria-label="How tinypush delivers a notification">
+				{flowSteps.map((step, idx) => (
+					<li class="tp-flow-step">
+						{idx > 0 && (
+							<svg class="tp-flow-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M5 12h14M13 6l6 6-6 6" />
+							</svg>
+						)}
+						<span class="tp-flow-chip">
+							<span class="tp-flow-kicker">{step.kicker}</span>
+							<code class="tp-flow-code">{step.code}</code>
+						</span>
+					</li>
 				))}
-			</div>
-			<span class="tp-stack-label">Plain HTTP + SSE, works from any backend and browser</span>
+			</ol>
+			<span class="tp-flow-label">Plain HTTP + SSE. Works from any backend and any browser.</span>
 		</div>
 	</div>
 </section>
@@ -82,14 +72,14 @@ const stackBadges = [
 		flex-direction: column;
 		align-items: center;
 		text-align: center;
-		padding: 88px 20px 80px;
+		padding: 56px 20px 52px;
 	}
 
 	@media (min-width: 1024px) {
 		.tp-hero-inner {
-			min-height: 620px;
+			min-height: 0;
 			justify-content: center;
-			padding: 96px 48px;
+			padding: 64px 48px 60px;
 		}
 	}
 
@@ -98,7 +88,7 @@ const stackBadges = [
 		align-items: center;
 		gap: 8px;
 		padding: 5px 12px;
-		margin-bottom: 24px;
+		margin-bottom: 18px;
 		font-family: var(--font-mono);
 		font-size: 11px;
 		letter-spacing: 0.06em;
@@ -110,17 +100,41 @@ const stackBadges = [
 	}
 
 	.tp-hero-dot {
+		position: relative;
 		width: 6px;
 		height: 6px;
 		border-radius: 999px;
 		background: var(--accent);
 	}
 
+	.tp-hero-dot::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--accent);
+		animation: tp-dot-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+	}
+
+	@keyframes tp-dot-ping {
+		75%,
+		100% {
+			transform: scale(2.6);
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tp-hero-dot::after {
+			animation: none;
+		}
+	}
+
 	.tp-hero-title {
 		margin: 0;
 		font-family: var(--font-display);
 		font-weight: 500;
-		font-size: clamp(40px, 5.4vw, 72px);
+		font-size: clamp(36px, 4.8vw, 62px);
 		line-height: 0.98;
 		letter-spacing: -0.045em;
 		color: var(--text);
@@ -133,58 +147,126 @@ const stackBadges = [
 
 	.tp-hero-sub {
 		max-width: 600px;
-		margin: 24px 0 0;
-		font-size: 17px;
+		margin: 18px 0 0;
+		font-size: 16px;
 		line-height: 1.55;
 		color: var(--text-muted);
 	}
 
 	@media (min-width: 640px) {
 		.tp-hero-sub {
-			font-size: 19px;
+			font-size: 18px;
 		}
 	}
 
 	.tp-hero-actions {
-		margin-top: 30px;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 24px;
+		margin-top: 24px;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
 	}
 
-	.tp-hero-stack {
-		margin-top: 26px;
+	.tp-group-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		height: 44px;
+		padding: 0 24px;
+		font-size: 15px;
+		line-height: 1;
+		white-space: nowrap;
+		font-weight: 500;
+		color: var(--text);
+		background: #fff;
+		border: 1px solid var(--border-strong);
+		transition: background-color 150ms ease;
+	}
+
+	/* Share the middle edge so it reads as one 1px line. */
+	.tp-group-btn + .tp-group-btn {
+		border-left: 0;
+	}
+
+	.tp-group-btn:hover {
+		background: var(--surface);
+	}
+
+	.tp-group-btn.is-primary {
+		color: #fafafa;
+		background: var(--dark);
+		border-color: var(--dark);
+	}
+
+	.tp-group-btn.is-primary:hover {
+		background: #333;
+	}
+
+	@media (max-width: 479px) {
+		.tp-group-btn {
+			height: 44px;
+			padding: 0 16px;
+			font-size: 14px;
+		}
+	}
+
+	.tp-hero-flow {
+		margin-top: 28px;
 		display: flex;
+		flex-direction: column;
 		align-items: center;
 		gap: 12px;
 	}
 
-	.tp-stack-pills {
+	.tp-flow {
+		margin: 0;
+		padding: 0;
+		list-style: none;
 		display: flex;
-		align-items: center;
-	}
-
-	.tp-stack-pill {
-		width: 34px;
-		height: 34px;
-		display: inline-flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
-		border-radius: 999px;
-		background: #fff;
-		border: 1px solid rgb(0 0 0 / 0.12);
-		box-shadow: 0 0 0 2px #f6f6f6;
-		font-family: var(--font-mono);
-		font-size: 11px;
-		font-weight: 500;
-		color: var(--text-secondary);
+		gap: 6px;
 	}
 
-	.tp-stack-label {
-		font-size: 14px;
+	.tp-flow-step {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.tp-flow-arrow {
+		color: var(--text-faint);
+	}
+
+	.tp-flow-chip {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 8px;
+		padding: 6px 12px;
+		background: #fff;
+		border: 1px solid var(--border-strong);
+		border-radius: 8px;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+	}
+
+	.tp-flow-step:nth-child(2) .tp-flow-chip {
+		border-color: rgb(255 103 0 / 0.35);
+		background: var(--accent-tint);
+	}
+
+	.tp-flow-kicker {
+		font-size: 11px;
 		font-weight: 500;
-		color: var(--text-secondary);
+		color: var(--text-muted);
+	}
+
+	.tp-flow-code {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text);
+	}
+
+	.tp-flow-label {
+		font-size: 13px;
+		color: var(--text-muted);
 	}
 </style>

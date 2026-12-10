@@ -1,12 +1,5 @@
 ---
 import GlowButton from "../components/GlowButton.astro";
-
-interface Props {
-	githubUrl: string;
-	docsUrl: string;
-}
-
-const { githubUrl, docsUrl } = Astro.props;
 ---
 
 <section class="tp-section tp-closing-section">
@@ -16,12 +9,12 @@ const { githubUrl, docsUrl } = Astro.props;
 			In-app notifications,<br />without the heavy stack.
 		</h2>
 		<p class="tp-closing-sub tp-fade" style="--d: 160ms">
-			tinypush is in early preview. Self-host it today; pricing and a hosted version are TBD.
+			tinypush is in early preview. It will be free to self-host, and the repo goes public soon.
 		</p>
 		<div class="tp-closing-actions tp-fade" style="--d: 240ms">
-			<GlowButton href={githubUrl}>View on GitHub</GlowButton>
-			<a href={docsUrl} target="_blank" rel="noopener noreferrer" class="tp-link-arrow">
-				<span>Read the docs</span>
+			<GlowButton href="/#integration">How to integrate</GlowButton>
+			<a href="/pricing" class="tp-link-arrow">
+				<span>See pricing</span>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M9 6l6 6-6 6" />
 				</svg>
@@ -65,7 +58,7 @@ const { githubUrl, docsUrl } = Astro.props;
 		margin: 0;
 		font-family: var(--font-display);
 		font-weight: 500;
-		font-size: clamp(44px, 6.8vw, 88px);
+		font-size: clamp(34px, 4.6vw, 60px);
 		line-height: 0.94;
 		letter-spacing: -0.055em;
 		color: var(--text);

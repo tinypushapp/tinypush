@@ -1,0 +1,33 @@
+---
+import Prose from "../components/Prose.astro";
+import PageLayout from "../layouts/PageLayout.astro";
+import { CONTACT_EMAIL, LEGAL_UPDATED } from "../lib/site";
+---
+
+<PageLayout
+	title="Terms of Service"
+	description="The terms for using the tinypush website and how they relate to the self-hosted tinypush software, which is in early preview."
+	eyebrow="Legal"
+	heading="Terms of Service"
+	lede={`Last updated ${LEGAL_UPDATED}`}
+>
+	<Prose>
+		<h2>Agreement</h2>
+		<p>These terms apply to your use of this website. By using it, you agree to them.</p>
+
+		<h2>The software</h2>
+		<p>tinypush is in early preview and its APIs may change. When the source code is published, your use of it is governed by the license in the repository, not by these terms.</p>
+
+		<h2>No hosted service</h2>
+		<p>We do not currently run a hosted version of tinypush. If we launch one, it will come with its own terms.</p>
+
+		<h2>Website content</h2>
+		<p>Content on this website is provided "as is" for information only, without warranties of any kind. To the fullest extent permitted by law, we are not liable for any loss arising from its use.</p>
+
+		<h2>Changes</h2>
+		<p>We may update these terms. We will post changes here and update the date above.</p>
+
+		<h2>Contact</h2>
+		<p>Questions about these terms: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+	</Prose>
+</PageLayout>

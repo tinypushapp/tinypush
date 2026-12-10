@@ -1,26 +1,5 @@
 ---
-const faqs = [
-	{
-		q: "How is tinypush different from Knock or Novu?",
-		a: "tinypush does one thing: in-app notifications, with one service and Postgres. You get Postgres persistence, SSE live delivery, unread/unseen counts, and an OpenAPI-generated SDK. There are no workflows, templates, email or SMS, and it is still an early preview.",
-	},
-	{
-		q: "Why only Postgres? When would I need Redis?",
-		a: "Postgres stores the notification rows, runs graphile-worker jobs, and fans out live events via LISTEN/NOTIFY. A single API + worker pair needs no extra dependencies. Redis fan-out for larger multi-server deployments is planned but not built yet, and SSE has not been load-tested at scale.",
-	},
-	{
-		q: "What happens if a user's browser tab is offline?",
-		a: "Every notification is saved to Postgres first. When the tab reconnects, EventSource automatically sends Last-Event-ID (or ?since=) and tinypush replays the missed notifications (up to the 100 most recent). Clients dedupe by id, and can refetch the inbox for anything older.",
-	},
-	{
-		q: "Does tinypush force UI components or payload templates?",
-		a: "No. Payloads are completely opaque JSON—send whatever structure your app needs and render it with your own components. Payloads are capped at 16 KB.",
-	},
-	{
-		q: "Is there pricing or a hosted version?",
-		a: "Not yet. tinypush is in an early phase: self-hosting works today, and pricing and a managed cloud are TBD.",
-	},
-];
+import { FAQS } from "../lib/faqs";
 ---
 
 <section id="faq" class="tp-section">
@@ -30,17 +9,19 @@ const faqs = [
 		</div>
 
 		<div data-reveal="pending" class="tp-faq-list tp-fade" style="--d: 140ms">
-			{faqs.map((item, idx) => (
+			{FAQS.map((item, idx) => (
 				<div class:list={["tp-faq-item", idx > 0 && "has-border"]}>
-					<button
-						type="button"
-						class="tp-faq-btn"
-						aria-expanded="false"
-						aria-controls={`tp-faq-panel-${idx}`}
-					>
-						<span>{item.q}</span>
-						<span class="tp-faq-plus" aria-hidden="true">+</span>
-					</button>
+					<h3 class="tp-faq-q">
+						<button
+							type="button"
+							class="tp-faq-btn"
+							aria-expanded="false"
+							aria-controls={`tp-faq-panel-${idx}`}
+						>
+							<span>{item.q}</span>
+							<span class="tp-faq-plus" aria-hidden="true">+</span>
+												</button>
+					</h3>
 					<div id={`tp-faq-panel-${idx}`} class="tp-faq-panel">
 						<div class="tp-faq-panel-inner">
 							<p>{item.a}</p>
@@ -65,6 +46,11 @@ const faqs = [
 </script>
 
 <style>
+	.tp-faq-q {
+		margin: 0;
+		font: inherit;
+	}
+
 	.tp-faq-header {
 		padding: 48px 24px 36px;
 	}
