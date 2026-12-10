@@ -237,6 +237,18 @@ const flowSteps = [
 		color: var(--text-faint);
 	}
 
+	/* Phones: stack the steps with downward arrows instead of wrapping mid-flow. */
+	@media (max-width: 639px) {
+		.tp-flow,
+		.tp-flow-step {
+			flex-direction: column;
+		}
+
+		.tp-flow-arrow {
+			transform: rotate(90deg);
+		}
+	}
+
 	.tp-flow-chip {
 		display: inline-flex;
 		align-items: baseline;

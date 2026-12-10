@@ -274,9 +274,17 @@ const isCurrent = (href: string) => href === currentPath;
 	}
 
 	.tp-solid-btn {
-		display: inline-flex;
+		display: none;
 		align-items: center;
 		gap: 6px;
+		white-space: nowrap;
+	}
+
+	/* On phones the same button lives in the menu drawer; here it squeezes the logo. */
+	@media (min-width: 640px) {
+		.tp-solid-btn {
+			display: inline-flex;
+		}
 	}
 
 	.tp-solid-btn svg {
