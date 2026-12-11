@@ -1,0 +1,39 @@
+{
+	"name": "@tinypush/inbox",
+	"version": "0.1.0-beta.0",
+	"description": "Drop-in notification inbox (<tinypush-inbox>) for TinyPush. Works with any framework or none.",
+	"license": "MIT",
+	"type": "module",
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./tinypush-inbox.js": "./dist/tinypush-inbox.js"
+	},
+	"unpkg": "./dist/tinypush-inbox.js",
+	"jsdelivr": "./dist/tinypush-inbox.js",
+	"files": [
+		"dist"
+	],
+	"sideEffects": [
+		"./dist/index.js",
+		"./dist/tinypush-inbox.js"
+	],
+	"scripts": {
+		"build": "tsc --noEmit && vite build && vite build --mode iife && tsc -p tsconfig.build.json",
+		"prepublishOnly": "npm run build"
+	},
+	"dependencies": {
+		"@tinypush/js": "^0.1.0-beta.0"
+	},
+	"devDependencies": {
+		"vite": "^8.4.2"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
