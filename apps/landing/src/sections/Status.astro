@@ -1,16 +1,16 @@
 ---
 const rows = [
 	{
-		name: "Self-hosted",
-		detail: "Run the API, worker and Postgres yourself",
-		value: "Free · repo public soon",
-	},
-	{
 		name: "Managed cloud",
 		detail: "Hosted API, worker and database",
-		value: "Not available yet",
+		value: "Available · free to start",
 	},
-	{ name: "Pricing", detail: "Plans and limits", value: "Free to self-host" },
+	{
+		name: "Self-hosted",
+		detail: "Run the API, worker and Postgres yourself",
+		value: "Repo public soon",
+	},
+	{ name: "Pricing", detail: "Plans and limits", value: "Free during preview" },
 	{ name: "License", detail: "Open-source license", value: "TBD" },
 ];
 ---
@@ -21,10 +21,10 @@ const rows = [
 			<div class="tp-pricing-copy">
 				<span class="tp-eyebrow tp-fade">Status</span>
 				<h2 class="tp-heading tp-fade" style="--d: 80ms">
-					Still early. Free to self-host.
+					Still early. Free to start.
 				</h2>
 				<p class="tp-pricing-sub tp-fade" style="--d: 160ms">
-					The core path works today: send, inbox, live SSE delivery with catch-up, and the dashboard. APIs may still change. The source goes public soon, and there is no hosted version yet.
+					The core works today: send, inbox, live delivery with catch-up, web push, and the dashboard. APIs may still change. Self-hosting comes when the source goes public.
 				</p>
 			</div>
 

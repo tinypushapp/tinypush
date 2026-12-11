@@ -9,23 +9,24 @@ export const GET: APIRoute = ({ site }) => {
 
 	const body = `# tinypush
 
-> tinypush is a self-hosted in-app notification service for web apps. Your backend sends notifications over a REST API; tinypush stores them in Postgres and delivers them live to every open browser tab over Server-Sent Events (SSE), replaying anything missed after a reconnect. Postgres is the only dependency.
+> tinypush is a lightweight API for sending real-time in-app and web push notifications to your users. Your backend sends notifications over a REST API; tinypush stores them and delivers them live to every open browser tab over Server-Sent Events (SSE), sends a web push to subscribed browsers, and replays anything missed after a reconnect.
 
-Status: early preview. Free to self-host; the source repository will be public soon. There is no hosted or managed version yet, and APIs may still change.
+Status: early preview. The hosted service is live and free during the preview (sign up at the console). Self-hosting will be free once the source repository is public. APIs may still change.
 
 Key facts:
 - Send: \`POST /v1/notifications\` with an API key from your backend. Idempotency keys and cursor pagination are supported.
 - Receive: the browser opens an \`EventSource\` to \`/v1/inbox/stream\` and gets \`notification\` and \`counts\` (unread/unseen) events.
 - Durability: every notification is written to Postgres before it is pushed. On reconnect, the stream replays missed notifications using \`Last-Event-ID\`.
+- Web push: browsers that subscribe get a push notification even when the app is closed.
 - Multi-tab: read state and unread badges stay in sync across every open tab.
 - Headless: payloads are opaque JSON (up to 16 KB), rendered with your own UI components.
 - Stack: Node.js and TypeScript API, a background worker, Postgres (LISTEN/NOTIFY for fan-out). No Redis required.
-- Scope: in-app notifications only. No email, SMS, workflows or templates, unlike Knock or Novu.
+- Scope: in-app and web push notifications only. No email, SMS, workflows or templates, unlike Knock or Novu.
 
 ## Pages
 
 - [Home](${url("/")}): what tinypush does, integration examples, architecture and FAQ
-- [Pricing](${url("/pricing/")}): free to self-host
+- [Pricing](${url("/pricing/")}): free during early preview
 - [Changelog](${url("/changelog/")}): release notes
 - [About](${url("/about/")}): the team and why tinypush exists
 

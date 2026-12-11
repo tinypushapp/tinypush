@@ -2,24 +2,24 @@
 import PageLayout from "../layouts/PageLayout.astro";
 
 const features = [
-	"API, background worker and dashboard",
-	"Postgres is the only dependency",
-	"Live SSE delivery with catch-up",
-	"No usage limits",
+	"Real-time in-app notifications",
+	"Web push notifications",
+	"Catch-up on reconnect",
+	"Dashboard and API keys",
 ];
 ---
 
 <PageLayout
-	title="Pricing: free, self-hosted in-app notifications"
-	description="tinypush is free to self-host: an in-app notification inbox with live SSE delivery, Postgres as the only dependency and no usage limits."
+	title="Pricing: free during early preview"
+	description="tinypush is free during early preview: real-time in-app and web push notifications for your users, with no infrastructure to build."
 	eyebrow="Pricing"
-	heading="Free to self-host."
-	lede="Run tinypush on your own infrastructure at no cost. The repository goes public soon, and there is no hosted version yet."
+	heading="Free during early preview."
+	lede="Sign up and start sending at no cost while tinypush is in preview. Self-hosting will be free too, once the repository goes public."
 >
 	<div class="tp-plan">
-		<h2 class="tp-plan-name">Self-hosted</h2>
+		<h2 class="tp-plan-name">Early preview</h2>
 		<div class="tp-plan-price">Free</div>
-		<p class="tp-plan-note">Source code going public soon</p>
+		<p class="tp-plan-note">Paid plans come later</p>
 		<ul class="tp-plan-features">
 			{features.map((feature) => <li>{feature}</li>)}
 		</ul>

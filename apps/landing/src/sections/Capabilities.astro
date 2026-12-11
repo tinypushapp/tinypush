@@ -16,7 +16,7 @@ const payloadHtml = highlight(`{
 		<div data-reveal="pending" class="tp-cap-header">
 			<h2 class="tp-heading tp-fade" style="--d: 60ms">What tinypush does.</h2>
 			<p class="tp-cap-sub tp-fade" style="--d: 160ms">
-				Built around one rule: the database row is the source of truth, and live delivery is a fast hint.
+				Notifications that arrive instantly, stay in sync, and never get lost.
 			</p>
 		</div>
 
@@ -25,7 +25,7 @@ const payloadHtml = highlight(`{
 			<article class="tp-cap-card tp-fade" style="--d: 80ms">
 				<div class="tp-cap-copy">
 					<h3>Store first, push second</h3>
-					<p>Every send persists the notification and queues delivery atomically in a single transaction.</p>
+					<p>Every notification is saved before it's delivered, so nothing is lost if delivery fails.</p>
 				</div>
 				<div class="tp-mockup-wrap" aria-hidden="true">
 					<div class="tp-window">
@@ -59,8 +59,8 @@ const payloadHtml = highlight(`{
 			<!-- Card 2: Live SSE + catch-up -->
 			<article class="tp-cap-card tp-fade" style="--d: 160ms">
 				<div class="tp-cap-copy">
-					<h3>Live SSE + catch-up</h3>
-					<p>Streams events over Server-Sent Events and replays recent missed notifications using Last-Event-ID.</p>
+					<h3>Live delivery + catch-up</h3>
+					<p>Notifications show up the moment you send them. Users who drop offline get what they missed when they reconnect.</p>
 				</div>
 				<div class="tp-mockup-wrap" aria-hidden="true">
 					<div class="tp-window">
@@ -90,7 +90,7 @@ const payloadHtml = highlight(`{
 			<article class="tp-cap-card tp-fade" style="--d: 240ms">
 				<div class="tp-cap-copy">
 					<h3>Multi-tab sync &amp; presence</h3>
-					<p>Mark a notification read in one tab and unread badges update in every tab. See who is online in the dashboard.</p>
+					<p>Read a notification in one tab and the unread badge updates everywhere. See who's online in the dashboard.</p>
 				</div>
 				<div class="tp-mockup-wrap" aria-hidden="true">
 					<div class="tp-window">
@@ -121,8 +121,8 @@ const payloadHtml = highlight(`{
 			<!-- Card 4: Headless & opaque -->
 			<article class="tp-cap-card tp-fade" style="--d: 320ms">
 				<div class="tp-cap-copy">
-					<h3>Headless &amp; opaque JSON</h3>
-					<p>Send any JSON payload (up to 16 KB). No templates. Render it with your own UI.</p>
+					<h3>Your data, your UI</h3>
+					<p>Send any JSON (up to 16 KB) and render it with your own components. No templates to fight.</p>
 				</div>
 				<div class="tp-mockup-wrap" aria-hidden="true">
 					<div class="tp-window">

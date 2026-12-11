@@ -12,23 +12,24 @@ const steps = [
 	},
 	{
 		num: "3",
-		title: "SSE to open tabs",
-		detail: "API pushes live notification & counts events to browsers.",
+		title: "SSE + web push",
+		detail:
+			"Open tabs get it live; subscribed browsers get a push notification.",
 	},
 ];
 
 const pillars = [
 	{
-		title: "Single-transaction durability",
-		body: "If the HTTP request returns 201, the row and delivery job are both safely committed in Postgres.",
+		title: "Nothing gets lost",
+		body: "If the API returns 201, the notification and its delivery are both saved. A crash can't drop it.",
 	},
 	{
-		title: "Automatic reconnect catch-up",
-		body: "Browsers send Last-Event-ID on reconnect and the API replays what they missed (up to the 100 most recent).",
+		title: "Catch-up on reconnect",
+		body: "When a tab reconnects, it gets the notifications it missed (up to the 100 most recent).",
 	},
 	{
-		title: "No Redis required",
-		body: "Run one API process, one worker, and Postgres 18. Redis fan-out for larger deployments is on the roadmap.",
+		title: "Reaches users when they're away",
+		body: "Users who allow notifications get a web push even when your app isn't open.",
 	},
 ];
 ---
@@ -38,7 +39,7 @@ const pillars = [
 		<div data-reveal="pending" class="tp-arch-header">
 			<h2 class="tp-heading tp-fade" style="--d: 60ms">How tinypush works.</h2>
 			<p class="tp-arch-sub tp-fade" style="--d: 160ms">
-				Every notification follows one predictable path—from your backend to every open browser tab.
+				Every notification follows one predictable path, from your backend to your users.
 			</p>
 		</div>
 
@@ -68,8 +69,8 @@ const pillars = [
 					</div>
 					<span class="tp-flow-arrow" aria-hidden="true">→</span>
 					<div class="tp-node">
-						<span class="tp-node-label">SSE Gateway</span>
-						<code>Open browser tabs</code>
+						<span class="tp-node-label">Delivery</span>
+						<code>Open tabs + web push</code>
 					</div>
 				</div>
 			</div>

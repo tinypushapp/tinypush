@@ -3,17 +3,18 @@ import { SIGNUP_URL } from "../lib/site";
 
 const flowSteps = [
 	{ kicker: "Your backend", code: "POST /v1/notifications" },
-	{ kicker: "tinypush", code: "SSE stream" },
-	{ kicker: "Browser", code: "every open tab" },
+	{ kicker: "tinypush", code: "live + web push" },
+	{ kicker: "Your users", code: "every tab and device" },
 ];
 ---
 
 <section class="tp-section tp-hero-section tp-load">
 	<div class="tp-hero-dots" aria-hidden="true"></div>
+	<canvas class="tp-hero-glow" aria-hidden="true"></canvas>
 	<div class="tp-container tp-hero-inner">
 		<div class="tp-fade tp-hero-badge" style="--d: 40ms">
 			<span class="tp-hero-dot"></span>
-			<span>Early preview · self-hosted</span>
+			<span>Early preview · free to start</span>
 		</div>
 
 		<h1 class="tp-fade tp-hero-title" style="--d: 100ms">
@@ -22,7 +23,7 @@ const flowSteps = [
 		</h1>
 
 		<p class="tp-fade tp-hero-sub" style="--d: 180ms">
-			A lightweight, self-hosted notification inbox for your web app. Send from your backend over REST, stream to the browser with Server-Sent Events, and catch up after a reconnect. Postgres is the only dependency.
+			Send real-time in-app and web push notifications to your users. Lightweight, with no infrastructure to build.
 		</p>
 
 		<div class="tp-fade tp-hero-actions" style="--d: 260ms" role="group" aria-label="Get started">
@@ -46,10 +47,114 @@ const flowSteps = [
 					</li>
 				))}
 			</ol>
-			<span class="tp-flow-label">Plain HTTP + SSE. Works from any backend and any browser.</span>
+			<span class="tp-flow-label">Plain HTTP. Works from any backend and any browser.</span>
 		</div>
 	</div>
 </section>
+
+<script>
+	// Must match the .tp-hero-dots grid: a dot centred in every 16px tile.
+	const GAP = 16;
+	const BASE_DOT_RADIUS = 1;
+	const MAX_SCALE = 2.6;
+	const MAX_RADIUS = 200;
+
+	// Starts after the page has fully loaded, and only for mouse users who allow motion.
+	function initHeroGlow() {
+		const canvas = document.querySelector<HTMLCanvasElement>(".tp-hero-glow");
+		const section = canvas?.parentElement;
+		const ctx = canvas?.getContext("2d");
+		if (!canvas || !section || !ctx) return;
+		if (!matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+
+		const accent = getComputedStyle(canvas).getPropertyValue("--accent").trim() || "#000";
+		let width = 0;
+		let height = 0;
+		let x = 0;
+		let y = 0;
+		let targetX = 0;
+		let targetY = 0;
+		let radius = 0;
+		let targetRadius = 0;
+		let frame = 0;
+
+		const resize = () => {
+			const dpr = window.devicePixelRatio || 1;
+			width = section.clientWidth;
+			height = section.clientHeight;
+			canvas.width = Math.round(width * dpr);
+			canvas.height = Math.round(height * dpr);
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			ctx.fillStyle = accent;
+		};
+
+		const draw = () => {
+			ctx.clearRect(0, 0, width, height);
+			if (radius < 1) return;
+			const minCol = Math.max(0, Math.floor((x - radius) / GAP));
+			const maxCol = Math.min(Math.ceil(width / GAP), Math.ceil((x + radius) / GAP));
+			const minRow = Math.max(0, Math.floor((y - radius) / GAP));
+			const maxRow = Math.min(Math.ceil(height / GAP), Math.ceil((y + radius) / GAP));
+			for (let row = minRow; row <= maxRow; row++) {
+				for (let col = minCol; col <= maxCol; col++) {
+					const cx = col * GAP + GAP / 2;
+					const cy = row * GAP + GAP / 2;
+					const distance = Math.hypot(cx - x, cy - y);
+					if (distance >= radius) continue;
+					// Smoothstep falloff: dots near the cursor are biggest and brightest.
+					const t = 1 - distance / radius;
+					const strength = t * t * (3 - 2 * t);
+					ctx.globalAlpha = strength;
+					ctx.beginPath();
+					ctx.arc(cx, cy, BASE_DOT_RADIUS * (1 + (MAX_SCALE - 1) * strength), 0, Math.PI * 2);
+					ctx.fill();
+				}
+			}
+			ctx.globalAlpha = 1;
+		};
+
+		const tick = () => {
+			// Easing toward the cursor gives the trailing, fluid feel.
+			x += (targetX - x) * 0.12;
+			y += (targetY - y) * 0.12;
+			radius += (targetRadius - radius) * 0.06;
+			draw();
+			const isSettled =
+				Math.abs(targetX - x) < 0.5 && Math.abs(targetY - y) < 0.5 && Math.abs(targetRadius - radius) < 0.5;
+			frame = isSettled ? 0 : requestAnimationFrame(tick);
+		};
+		const start = () => {
+			if (!frame) frame = requestAnimationFrame(tick);
+		};
+
+		section.addEventListener("pointermove", (e) => {
+			const rect = section.getBoundingClientRect();
+			targetX = e.clientX - rect.left;
+			targetY = e.clientY - rect.top;
+			if (radius < 1) {
+				x = targetX;
+				y = targetY;
+			}
+			targetRadius = MAX_RADIUS;
+			start();
+		});
+		section.addEventListener("pointerleave", () => {
+			targetRadius = 0;
+			start();
+		});
+		new ResizeObserver(() => {
+			resize();
+			draw();
+		}).observe(section);
+		resize();
+		canvas.classList.add("is-ready");
+	}
+
+	const scheduleGlow = () =>
+		"requestIdleCallback" in window ? requestIdleCallback(initHeroGlow, { timeout: 2000 }) : setTimeout(initHeroGlow, 200);
+	if (document.readyState === "complete") scheduleGlow();
+	else addEventListener("load", scheduleGlow, { once: true });
+</script>
 
 <style>
 	.tp-hero-section {
@@ -65,6 +170,23 @@ const flowSteps = [
 		background-size: 16px 16px;
 		mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, transparent 25%, #000 95%);
 		-webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, transparent 25%, #000 95%);
+	}
+
+	.tp-hero-glow {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 600ms ease;
+		/* Same falloff as the base dots, so only visible dots light up. */
+		mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, transparent 25%, #000 95%);
+		-webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, transparent 25%, #000 95%);
+	}
+
+	.tp-hero-glow.is-ready {
+		opacity: 1;
 	}
 
 	.tp-hero-inner {

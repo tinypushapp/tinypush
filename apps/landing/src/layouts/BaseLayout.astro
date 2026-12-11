@@ -11,8 +11,8 @@ interface Props {
 }
 
 const {
-	title = "tinypush: self-hosted, open-source in-app notifications",
-	description = "Self-hosted in-app notification inbox for web apps. Send over REST, deliver live to every open tab with Server-Sent Events. Postgres is the only dependency.",
+	title = "tinypush: real-time in-app and web push notifications",
+	description = "Send real-time in-app and web push notifications to your users. A lightweight notifications API with no infrastructure to build.",
 	noindex = false,
 	schema = [],
 } = Astro.props;
@@ -49,7 +49,7 @@ const imageUrl = Astro.site
 		{imageUrl && <meta property="og:image" content={imageUrl} />}
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="tinypush: self-hosted in-app notifications, live in every open tab over SSE." />
+		<meta property="og:image:alt" content="tinypush: real-time in-app and web push notifications for your users." />
 		<meta name="twitter:card" content="summary_large_image" />
 		{imageUrl && <meta name="twitter:image" content={imageUrl} />}
 		<meta name="twitter:title" content={title} />
