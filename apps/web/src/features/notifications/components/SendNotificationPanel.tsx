@@ -130,7 +130,7 @@ export function SendNotificationPanel({
 		<form className="tp-send-panel" onSubmit={handleSubmit}>
 			<div className="tp-card-head" style={{ marginBottom: 0 }}>
 				<div>
-					<h3 className="tp-card-title">Send test notification</h3>
+					<h3 className="tp-card-title">Send notification</h3>
 					<p className="tp-card-desc">
 						Stored in Postgres and pushed live over SSE to connected tabs.
 					</p>

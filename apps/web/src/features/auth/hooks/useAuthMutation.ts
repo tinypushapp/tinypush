@@ -1,16 +1,13 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { session } from "../../../session.ts";
-import {
-	authService,
-	type LoginInput,
-	type SignupInput,
-} from "../services/auth.service.ts";
+import { authService, type LoginInput } from "../services/auth.service.ts";
 
 export type AuthMode = "login" | "signup";
 
 export function useAuthMutation(mode: AuthMode) {
 	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 
 	return useMutation({
 		mutationFn: (values: Record<string, string>) => {
@@ -23,15 +20,18 @@ export function useAuthMutation(mode: AuthMode) {
 				return authService.login(credentials);
 			}
 
-			const signupBody: SignupInput = {
+			return authService.signup({
 				...credentials,
-				organizationName: values.organizationName ?? "",
-			};
-			return authService.signup(signupBody);
+				// Hidden field the Turnstile widget adds inside the form.
+				turnstileToken: values["cf-turnstile-response"] || undefined,
+			});
 		},
 		onSuccess: (res) => {
 			session.set(res.token);
-			navigate("/home");
+			queryClient.setQueryData(["me"], res.user);
+			navigate(res.user.onboardingCompleted ? "/home" : "/onboarding", {
+				replace: true,
+			});
 		},
 	});
 }

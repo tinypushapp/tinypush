@@ -3,5 +3,12 @@ export const API_BASE_URL =
 
 export const DOCS_URL = `${API_BASE_URL}/docs`;
 
-export const CLIENT_DEMO_URL =
-	import.meta.env.VITE_CLIENT_WEB_URL ?? "http://localhost:5174";
+export const LANDING_URL =
+	import.meta.env.VITE_LANDING_URL ?? "https://tinypush.app";
+
+export const TERMS_URL = `${LANDING_URL}/terms`;
+export const PRIVACY_URL = `${LANDING_URL}/privacy`;
+
+/** Cloudflare Turnstile site key for signup; unset hides the widget. */
+export const TURNSTILE_SITE_KEY: string | undefined =
+	import.meta.env.VITE_TURNSTILE_SITE_KEY || undefined;

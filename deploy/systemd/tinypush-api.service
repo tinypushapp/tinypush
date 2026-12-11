@@ -1,0 +1,30 @@
+[Unit]
+Description=tinypush API
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=tinypush
+WorkingDirectory=/opt/tinypush/current/apps/api
+EnvironmentFile=/opt/tinypush/.env
+Environment=NODE_ENV=production
+Environment=LOG_DIR=/var/log/tinypush
+# Keeps V8's heap bounded on a small box; raise on bigger instances.
+Environment=NODE_OPTIONS=--max-old-space-size=192
+ExecStart=/usr/bin/node dist/src/api/server.js
+Restart=always
+RestartSec=2
+# Graceful shutdown closes SSE streams first.
+KillSignal=SIGTERM
+TimeoutStopSec=15
+MemoryMax=300M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/tinypush
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -6,14 +6,56 @@ export const credentials = z.object({
 });
 
 export const signupBody = credentials.extend({
-	organizationName: z.string().min(1).max(100),
+	organizationName: z.string().trim().min(1).max(100).optional(),
+	acceptedTerms: z.boolean().optional(),
+	/** Cloudflare Turnstile token; required when the server has a Turnstile key. */
+	turnstileToken: z.string().max(2048).optional(),
+});
+
+export const onboardingProfile = z.object({
+	techStack: z.string().trim().min(1).max(60).optional(),
+	useCase: z.string().trim().min(1).max(80).optional(),
+	projectStage: z.string().trim().min(1).max(60).optional(),
+});
+
+export const onboardingBody = onboardingProfile.extend({
+	organizationName: z.string().trim().min(1).max(100),
+	acceptedTerms: z.boolean().optional(),
 });
 
 export const publicUser = z.object({
 	id: z.uuid(),
 	email: z.email(),
 	organizationId: z.uuid(),
+	role: z.enum(["member", "admin"]),
+	isSuperAdmin: z.boolean().describe("Can open the admin console"),
+	organizationSuspended: z
+		.boolean()
+		.describe("The organization is suspended: other routes answer 403"),
+	termsAccepted: z.boolean(),
+	onboardingCompleted: z.boolean(),
+	onboardingProfile: onboardingProfile.nullable(),
 	createdAt: z.date(),
 });
 
+export const changePasswordBody = z.object({
+	currentPassword: z.string().min(1).max(128),
+	newPassword: z.string().min(8).max(128),
+});
+
 export const authResponse = z.object({ user: publicUser, token: z.string() });
+
+export const oauthProviderParams = z.object({
+	provider: z.enum(["google", "github"]),
+});
+
+export const oauthStartQuery = z.object({
+	redirect_uri: z.string().url().optional(),
+	mode: z.enum(["login", "signup"]).optional(),
+});
+
+export const oauthCallbackQuery = z.object({
+	code: z.string().min(1).optional(),
+	state: z.string().min(1).optional(),
+	error: z.string().min(1).optional(),
+});

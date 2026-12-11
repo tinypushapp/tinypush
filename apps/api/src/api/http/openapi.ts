@@ -37,6 +37,7 @@ function parameters(
 const security = {
 	none: [],
 	user: [{ userJwt: [] }],
+	admin: [{ userJwt: [] }],
 	apiKey: [{ apiKey: [] }],
 	endUser: [{ endUserJwt: [] }],
 };
@@ -45,7 +46,7 @@ export function buildOpenApi(routes: AnyRoute[]) {
 	const paths: Record<string, Record<string, Json>> = {};
 	for (const r of routes) {
 		const path = r.path.replace(/:(\w+)/g, "{$1}");
-		const status = r.stream ? 200 : successStatus(r);
+		const status = r.stream ? 200 : r.redirect ? 302 : successStatus(r);
 		paths[path] ??= {};
 		paths[path][r.method] = {
 			operationId: r.handler.name,
@@ -70,16 +71,18 @@ export function buildOpenApi(routes: AnyRoute[]) {
 							description: "Server-Sent Events stream",
 							content: { "text/event-stream": { schema: { type: "string" } } },
 						}
-					: r.response
-						? {
-								description: "Success",
-								content: {
-									"application/json": {
-										schema: toSchema(r.response, "output"),
+					: r.redirect
+						? { description: "Redirect" }
+						: r.response
+							? {
+									description: "Success",
+									content: {
+										"application/json": {
+											schema: toSchema(r.response, "output"),
+										},
 									},
-								},
-							}
-						: { description: "No content" },
+								}
+							: { description: "No content" },
 				default: {
 					description: "Error",
 					content: {

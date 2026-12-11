@@ -18,7 +18,12 @@
 		"format": "biome check --write",
 		"lint": "biome check",
 		"dev:client": "npm run dev -w @tinypush/client-web --",
-		"deploy:landing": "npm run deploy -w @tinypush/landing"
+		"deploy:api": "bash deploy/deploy-api.sh",
+		"deploy:web": "npm run deploy -w @tinypush/web",
+		"deploy:landing": "npm run deploy -w @tinypush/landing",
+		"deploy:server": "bash deploy/deploy-server.sh",
+		"provision:aws": "bash deploy/provision-aws.sh",
+		"deploy:all": "npm run deploy:api && npm run deploy:web && npm run deploy:landing"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",

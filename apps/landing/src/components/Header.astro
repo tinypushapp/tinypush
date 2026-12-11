@@ -1,4 +1,6 @@
 ---
+import { LOGIN_URL, SIGNUP_URL } from "../lib/site";
+
 const NAV_LINKS = [
 	{ href: "/#capabilities", label: "Features" },
 	{ href: "/#integration", label: "Integration" },
@@ -38,16 +40,12 @@ const isCurrent = (href: string) => href === currentPath;
 		</nav>
 
 		<div class="tp-header-right">
-			<a
-				href="/about"
-				class:list={["tp-ghost-btn tp-desktop-only", isCurrent("/about") && "is-current"]}
-				aria-current={isCurrent("/about") ? "page" : undefined}
-			>
-				About
+			<a href={LOGIN_URL} class="tp-ghost-btn tp-desktop-only">
+				Sign in
 			</a>
 			<span class="tp-divider tp-desktop-only" aria-hidden="true"></span>
-			<a href="/#integration" class="tp-solid-btn">
-				<span>How to integrate</span>
+			<a href={SIGNUP_URL} class="tp-solid-btn">
+				<span>Get started</span>
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M5 12h14M13 6l6 6-6 6" />
 				</svg>
@@ -82,8 +80,8 @@ const isCurrent = (href: string) => href === currentPath;
 		<a href="/about">About</a>
 	</div>
 	<div class="tp-drawer-actions">
-		<a href="/about" class="tp-drawer-secondary">About</a>
-		<a href="/#integration" class="tp-drawer-primary">How to integrate</a>
+		<a href={LOGIN_URL} class="tp-drawer-secondary">Sign in</a>
+		<a href={SIGNUP_URL} class="tp-drawer-primary">Get started free</a>
 	</div>
 </div>
 

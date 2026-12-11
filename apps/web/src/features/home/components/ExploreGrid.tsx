@@ -25,7 +25,7 @@ export function ExploreGrid({ defaultProjectId, docsUrl }: ExploreGridProps) {
 		{
 			title: "Send Notification",
 			description:
-				"Trigger a test push from the UI or inspect your project's live delivery feed.",
+				"Send a notification from the UI or inspect your project's live delivery feed.",
 			to: defaultProjectId ? `${projectBase}/notifications` : "/projects",
 			featured: true,
 			badge: "Live",

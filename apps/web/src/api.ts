@@ -12,8 +12,30 @@ const messages: Record<string, string> = {
 	invalid_credentials: "Wrong email or password.",
 	email_taken: "An account with this email already exists.",
 	validation_error: "Some fields are invalid.",
+	terms_required: "Please accept the Terms of Service and Privacy Policy.",
+	captcha_required: "Please complete the verification check.",
+	captcha_failed: "Verification failed. Please try again.",
+	captcha_unavailable:
+		"Verification is temporarily unavailable. Please try again shortly.",
 	not_found: "Not found.",
 	invalid_token: "Your session expired. Please log in again.",
+	rate_limited: "Too many requests. Please wait a minute and try again.",
+	wrong_password: "Your current password is incorrect.",
+	password_not_set: "This account uses OAuth sign-in and has no password set.",
+	oauth_not_configured: "This sign-in provider isn’t configured yet.",
+	oauth_access_denied: "Sign-in was cancelled.",
+	oauth_email_unverified:
+		"Your provider account doesn’t have a verified email.",
+	oauth_provider_error: "Couldn’t complete sign-in with the provider.",
+	oauth_missing_code: "Sign-in response was missing an authorization code.",
+	invalid_oauth_state: "Your sign-in session expired. Please try again.",
+	invalid_redirect_uri: "Invalid redirect URL.",
+	forbidden: "You don’t have access to this.",
+	organization_suspended: "This organization is suspended.",
+	cannot_suspend_own_organization: "You can’t suspend your own organization.",
+	cannot_delete_own_organization: "You can’t delete your own organization.",
+	cannot_demote_yourself: "You can’t remove your own admin role.",
+	request_failed: "Couldn’t reach the server. Check your connection.",
 };
 
 export const errorMessage = (e: unknown) =>

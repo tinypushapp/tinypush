@@ -1,4 +1,5 @@
 ---
+import { SIGNUP_URL } from "../lib/site";
 
 const flowSteps = [
 	{ kicker: "Your backend", code: "POST /v1/notifications" },
@@ -25,8 +26,8 @@ const flowSteps = [
 		</p>
 
 		<div class="tp-fade tp-hero-actions" style="--d: 260ms" role="group" aria-label="Get started">
-			<a href="#integration" class="tp-group-btn is-primary">How to integrate</a>
-			<a href="/pricing" class="tp-group-btn">Free to self-host</a>
+			<a href={SIGNUP_URL} class="tp-group-btn is-primary">Start free</a>
+			<a href="#integration" class="tp-group-btn">How to integrate</a>
 		</div>
 
 		<div class="tp-fade tp-hero-flow" style="--d: 340ms">

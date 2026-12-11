@@ -13,7 +13,9 @@ export type SignupData = {
     body: {
         email: string;
         password: string;
-        organizationName: string;
+        organizationName?: string;
+        acceptedTerms?: boolean;
+        turnstileToken?: string;
     };
     path?: never;
     query?: never;
@@ -38,6 +40,22 @@ export type SignupResponses = {
             id: string;
             email: string;
             organizationId: string;
+            role: 'member' | 'admin';
+            /**
+             * Can open the admin console
+             */
+            isSuperAdmin: boolean;
+            /**
+             * The organization is suspended: other routes answer 403
+             */
+            organizationSuspended: boolean;
+            termsAccepted: boolean;
+            onboardingCompleted: boolean;
+            onboardingProfile: {
+                techStack?: string;
+                useCase?: string;
+                projectStage?: string;
+            } | null;
             createdAt: string;
         };
         token: string;
@@ -74,6 +92,22 @@ export type LoginResponses = {
             id: string;
             email: string;
             organizationId: string;
+            role: 'member' | 'admin';
+            /**
+             * Can open the admin console
+             */
+            isSuperAdmin: boolean;
+            /**
+             * The organization is suspended: other routes answer 403
+             */
+            organizationSuspended: boolean;
+            termsAccepted: boolean;
+            onboardingCompleted: boolean;
+            onboardingProfile: {
+                techStack?: string;
+                useCase?: string;
+                projectStage?: string;
+            } | null;
             createdAt: string;
         };
         token: string;
@@ -81,6 +115,67 @@ export type LoginResponses = {
 };
 
 export type LoginResponse = LoginResponses[keyof LoginResponses];
+
+export type OauthStartData = {
+    body?: never;
+    path: {
+        provider: 'google' | 'github';
+    };
+    query?: {
+        redirect_uri?: string;
+        mode?: 'login' | 'signup';
+    };
+    url: '/v1/auth/oauth/{provider}';
+};
+
+export type OauthStartErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type OauthStartError = OauthStartErrors[keyof OauthStartErrors];
+
+export type OauthStartResponses = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type OauthStartResponse = OauthStartResponses[keyof OauthStartResponses];
+
+export type OauthCallbackData = {
+    body?: never;
+    path: {
+        provider: 'google' | 'github';
+    };
+    query?: {
+        code?: string;
+        state?: string;
+        error?: string;
+    };
+    url: '/v1/auth/oauth/{provider}/callback';
+};
+
+export type OauthCallbackErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type OauthCallbackError = OauthCallbackErrors[keyof OauthCallbackErrors];
+
+export type OauthCallbackResponses = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type OauthCallbackResponse = OauthCallbackResponses[keyof OauthCallbackResponses];
 
 export type MeData = {
     body?: never;
@@ -106,11 +201,107 @@ export type MeResponses = {
         id: string;
         email: string;
         organizationId: string;
+        role: 'member' | 'admin';
+        /**
+         * Can open the admin console
+         */
+        isSuperAdmin: boolean;
+        /**
+         * The organization is suspended: other routes answer 403
+         */
+        organizationSuspended: boolean;
+        termsAccepted: boolean;
+        onboardingCompleted: boolean;
+        onboardingProfile: {
+            techStack?: string;
+            useCase?: string;
+            projectStage?: string;
+        } | null;
         createdAt: string;
     };
 };
 
 export type MeResponse = MeResponses[keyof MeResponses];
+
+export type ChangePasswordData = {
+    body: {
+        currentPassword: string;
+        newPassword: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/password';
+};
+
+export type ChangePasswordErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ChangePasswordError = ChangePasswordErrors[keyof ChangePasswordErrors];
+
+export type ChangePasswordResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
+
+export type CompleteOnboardingData = {
+    body: {
+        techStack?: string;
+        useCase?: string;
+        projectStage?: string;
+        organizationName: string;
+        acceptedTerms?: boolean;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/onboarding';
+};
+
+export type CompleteOnboardingErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type CompleteOnboardingError = CompleteOnboardingErrors[keyof CompleteOnboardingErrors];
+
+export type CompleteOnboardingResponses = {
+    /**
+     * Success
+     */
+    200: {
+        id: string;
+        email: string;
+        organizationId: string;
+        role: 'member' | 'admin';
+        /**
+         * Can open the admin console
+         */
+        isSuperAdmin: boolean;
+        /**
+         * The organization is suspended: other routes answer 403
+         */
+        organizationSuspended: boolean;
+        termsAccepted: boolean;
+        onboardingCompleted: boolean;
+        onboardingProfile: {
+            techStack?: string;
+            useCase?: string;
+            projectStage?: string;
+        } | null;
+        createdAt: string;
+    };
+};
+
+export type CompleteOnboardingResponse = CompleteOnboardingResponses[keyof CompleteOnboardingResponses];
 
 export type GetOrganizationData = {
     body?: never;
@@ -135,6 +326,8 @@ export type GetOrganizationResponses = {
     200: {
         id: string;
         name: string;
+        suspendedAt: string | null;
+        suspendedReason: string | null;
         createdAt: string;
     };
 };
@@ -166,6 +359,8 @@ export type UpdateOrganizationResponses = {
     200: {
         id: string;
         name: string;
+        suspendedAt: string | null;
+        suspendedReason: string | null;
         createdAt: string;
     };
 };
@@ -198,6 +393,9 @@ export type ListProjectsResponses = {
             organizationId: string;
             name: string;
             createdAt: string;
+            activeApiKeys: number;
+            sentLast24h: number;
+            lastNotificationAt: string | null;
         }>;
     };
 };
@@ -1322,3 +1520,408 @@ export type GetSystemHealthResponses = {
 };
 
 export type GetSystemHealthResponse = GetSystemHealthResponses[keyof GetSystemHealthResponses];
+
+export type GetAdminOverviewData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/overview';
+};
+
+export type GetAdminOverviewErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type GetAdminOverviewError = GetAdminOverviewErrors[keyof GetAdminOverviewErrors];
+
+export type GetAdminOverviewResponses = {
+    /**
+     * Success
+     */
+    200: {
+        totals: {
+            organizations: number;
+            users: number;
+            projects: number;
+            activeApiKeys: number;
+            /**
+             * Exact below 100k rows, otherwise a planner estimate
+             */
+            notifications: number;
+            onlineUsers: number;
+        };
+        last24h: {
+            notifications: number;
+            signups: number;
+            projects: number;
+        };
+        /**
+         * Last 30 days, UTC, oldest first, every day present
+         */
+        daily: Array<{
+            date: string;
+            notifications: number;
+            signups: number;
+        }>;
+        topProjects: Array<{
+            id: string;
+            name: string;
+            organizationName: string;
+            sent: number;
+        }>;
+        generatedAt: string;
+    };
+};
+
+export type GetAdminOverviewResponse = GetAdminOverviewResponses[keyof GetAdminOverviewResponses];
+
+export type ListAdminOrganizationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * `nextCursor` from the previous page
+         */
+        cursor?: string;
+        limit?: number;
+        search?: string;
+        status?: 'active' | 'suspended';
+    };
+    url: '/v1/admin/organizations';
+};
+
+export type ListAdminOrganizationsErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ListAdminOrganizationsError = ListAdminOrganizationsErrors[keyof ListAdminOrganizationsErrors];
+
+export type ListAdminOrganizationsResponses = {
+    /**
+     * Success
+     */
+    200: {
+        data: Array<{
+            id: string;
+            name: string;
+            suspendedAt: string | null;
+            suspendedReason: string | null;
+            createdAt: string;
+            ownerEmail: string | null;
+            users: number;
+            projects: number;
+            sentLast24h: number;
+        }>;
+        nextCursor: string | null;
+    };
+};
+
+export type ListAdminOrganizationsResponse = ListAdminOrganizationsResponses[keyof ListAdminOrganizationsResponses];
+
+export type SuspendAdminOrganizationData = {
+    body: {
+        /**
+         * Shown to the organization's users
+         */
+        reason?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/organizations/{id}/suspend';
+};
+
+export type SuspendAdminOrganizationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type SuspendAdminOrganizationError = SuspendAdminOrganizationErrors[keyof SuspendAdminOrganizationErrors];
+
+export type SuspendAdminOrganizationResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type SuspendAdminOrganizationResponse = SuspendAdminOrganizationResponses[keyof SuspendAdminOrganizationResponses];
+
+export type UnsuspendAdminOrganizationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/organizations/{id}/unsuspend';
+};
+
+export type UnsuspendAdminOrganizationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type UnsuspendAdminOrganizationError = UnsuspendAdminOrganizationErrors[keyof UnsuspendAdminOrganizationErrors];
+
+export type UnsuspendAdminOrganizationResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type UnsuspendAdminOrganizationResponse = UnsuspendAdminOrganizationResponses[keyof UnsuspendAdminOrganizationResponses];
+
+export type DeleteAdminOrganizationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/organizations/{id}';
+};
+
+export type DeleteAdminOrganizationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type DeleteAdminOrganizationError = DeleteAdminOrganizationErrors[keyof DeleteAdminOrganizationErrors];
+
+export type DeleteAdminOrganizationResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteAdminOrganizationResponse = DeleteAdminOrganizationResponses[keyof DeleteAdminOrganizationResponses];
+
+export type ListAdminProjectsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * `nextCursor` from the previous page
+         */
+        cursor?: string;
+        limit?: number;
+        /**
+         * Name or email contains
+         */
+        search?: string;
+    };
+    url: '/v1/admin/projects';
+};
+
+export type ListAdminProjectsErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ListAdminProjectsError = ListAdminProjectsErrors[keyof ListAdminProjectsErrors];
+
+export type ListAdminProjectsResponses = {
+    /**
+     * Success
+     */
+    200: {
+        data: Array<{
+            id: string;
+            name: string;
+            organizationId: string;
+            organizationName: string;
+            organizationSuspended: boolean;
+            createdAt: string;
+            activeApiKeys: number;
+            sentLast24h: number;
+            lastNotificationAt: string | null;
+        }>;
+        nextCursor: string | null;
+    };
+};
+
+export type ListAdminProjectsResponse = ListAdminProjectsResponses[keyof ListAdminProjectsResponses];
+
+export type DeleteAdminProjectData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/projects/{id}';
+};
+
+export type DeleteAdminProjectErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type DeleteAdminProjectError = DeleteAdminProjectErrors[keyof DeleteAdminProjectErrors];
+
+export type DeleteAdminProjectResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteAdminProjectResponse = DeleteAdminProjectResponses[keyof DeleteAdminProjectResponses];
+
+export type ListAdminUsersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * `nextCursor` from the previous page
+         */
+        cursor?: string;
+        limit?: number;
+        /**
+         * Name or email contains
+         */
+        search?: string;
+    };
+    url: '/v1/admin/users';
+};
+
+export type ListAdminUsersErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ListAdminUsersError = ListAdminUsersErrors[keyof ListAdminUsersErrors];
+
+export type ListAdminUsersResponses = {
+    /**
+     * Success
+     */
+    200: {
+        data: Array<{
+            id: string;
+            email: string;
+            role: 'member' | 'admin';
+            isSuperAdmin: boolean;
+            organizationId: string;
+            organizationName: string;
+            createdAt: string;
+        }>;
+        nextCursor: string | null;
+    };
+};
+
+export type ListAdminUsersResponse = ListAdminUsersResponses[keyof ListAdminUsersResponses];
+
+export type UpdateAdminUserData = {
+    body: {
+        role: 'member' | 'admin';
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/users/{id}';
+};
+
+export type UpdateAdminUserErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type UpdateAdminUserError = UpdateAdminUserErrors[keyof UpdateAdminUserErrors];
+
+export type UpdateAdminUserResponses = {
+    /**
+     * Success
+     */
+    200: {
+        id: string;
+        email: string;
+        role: 'member' | 'admin';
+        isSuperAdmin: boolean;
+        organizationId: string;
+        organizationName: string;
+        createdAt: string;
+    };
+};
+
+export type UpdateAdminUserResponse = UpdateAdminUserResponses[keyof UpdateAdminUserResponses];
+
+export type ListLogsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        source?: 'api' | 'worker';
+        /**
+         * Minimum level
+         */
+        level?: 'debug' | 'info' | 'warn' | 'error';
+        /**
+         * Case-insensitive substring, e.g. a request id
+         */
+        search?: string;
+        /**
+         * Only logs at or after this time (ISO 8601)
+         */
+        since?: string;
+        /**
+         * `nextCursor` from the previous page
+         */
+        before?: number;
+        /**
+         * Only logs newer than this id (for live tailing)
+         */
+        after?: number;
+        limit?: number;
+    };
+    url: '/v1/admin/logs';
+};
+
+export type ListLogsErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ListLogsError = ListLogsErrors[keyof ListLogsErrors];
+
+export type ListLogsResponses = {
+    /**
+     * Success
+     */
+    200: {
+        data: Array<{
+            id: number;
+            source: 'api' | 'worker';
+            instanceId: string;
+            level: 'debug' | 'info' | 'warn' | 'error';
+            message: string;
+            createdAt: string;
+        }>;
+        nextCursor: number | null;
+    };
+};
+
+export type ListLogsResponse = ListLogsResponses[keyof ListLogsResponses];

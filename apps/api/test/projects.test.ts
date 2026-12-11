@@ -117,3 +117,17 @@ describe("api keys", () => {
 		).toBe(401);
 	});
 });
+
+describe("project summaries", () => {
+	test("list includes key and activity counts", async ({ app }) => {
+		const { as, token, projectId } = await signup(app);
+		await createKey(app, token, projectId);
+		const [p] = (await as.get("/v1/projects")).body.data;
+		expect(p).toMatchObject({
+			id: projectId,
+			activeApiKeys: 1,
+			sentLast24h: 0,
+			lastNotificationAt: null,
+		});
+	});
+});

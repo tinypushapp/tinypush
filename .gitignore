@@ -1,6 +1,11 @@
 node_modules
 dist
 .env
+.env.prod
+.env.local
 .env.test
 .astro
 .wrangler/
+apps/api/logs/
+deploy/.deploy.env
+apps/web/.env.production

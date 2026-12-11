@@ -14,7 +14,10 @@
 		"test": "npm run db:migrate:test && dotenv -e .env.test -- vitest run",
 		"openapi": "dotenv -e .env -- tsx scripts/openapi.ts",
 		"worker": "dotenv -e .env -- tsx watch --include ./src ./src/worker/supervise.ts -- tsx ./src/worker/main.ts",
-		"worker:start": "node dist/src/worker/supervise.js -- node dist/src/worker/main.js"
+		"worker:start": "node dist/src/worker/supervise.js -- node dist/src/worker/main.js",
+		"admin:promote": "dotenv -e .env -- tsx scripts/promote-admin.ts",
+		"migrate:start": "node dist/scripts/migrate.js",
+		"admin:promote:start": "node dist/scripts/promote-admin.js"
 	},
 	"dependencies": {
 		"@scalar/express-api-reference": "^0.10.47",

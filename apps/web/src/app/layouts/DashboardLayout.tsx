@@ -20,6 +20,7 @@ import { useSystemHealth } from "../../features/system/index.ts";
 import { DOCS_URL } from "../../lib/config.ts";
 import { session } from "../../session.ts";
 import { SidebarNav } from "./SidebarNav.tsx";
+import { SuspendedNotice } from "./SuspendedNotice.tsx";
 import { Topbar } from "./Topbar.tsx";
 import { WorkerNoticeBanner } from "./WorkerNoticeBanner.tsx";
 import "./dashboard-layout.css";
@@ -42,10 +43,11 @@ export function DashboardLayout() {
 		queryFn: () => unwrap(getOrganization()),
 		enabled: user.isSuccess,
 	});
+	const isSuspended = user.data?.organizationSuspended ?? false;
 	const projects = useQuery({
 		queryKey: ["projects"],
 		queryFn: () => unwrap(listProjects()),
-		enabled: user.isSuccess,
+		enabled: user.isSuccess && !isSuspended,
 	});
 	const health = useSystemHealth();
 
@@ -67,7 +69,7 @@ export function DashboardLayout() {
 		queryKey: ["apiKeys", activeProjectId],
 		queryFn: () =>
 			unwrap(listApiKeys({ path: { projectId: activeProjectId as string } })),
-		enabled: !!activeProjectId,
+		enabled: !!activeProjectId && !isSuspended,
 	});
 	const projectStats = useQuery({
 		queryKey: ["stats", activeProjectId, { tz: "UTC" }],
@@ -82,6 +84,19 @@ export function DashboardLayout() {
 	});
 
 	if (!session.get()) return <Navigate to="/login" replace />;
+	if (user.data && !user.data.onboardingCompleted)
+		return <Navigate to="/onboarding" replace />;
+	if (isSuspended)
+		return (
+			<SuspendedNotice
+				orgName={org.data?.name}
+				reason={org.data?.suspendedReason}
+				onLogout={() => {
+					session.clear();
+					navigate("/login");
+				}}
+			/>
+		);
 
 	const systemStatus = health.error
 		? "down"
@@ -138,6 +153,7 @@ export function DashboardLayout() {
 				statusLabel={statusLabel}
 				setupDoneCount={setupDoneCount}
 				setupTarget={setupTarget}
+				isSuperAdmin={user.data?.isSuperAdmin ?? false}
 			/>
 
 			<div className="tp-dash-main">
@@ -155,6 +171,7 @@ export function DashboardLayout() {
 						navigate(`/projects/${id}/${subtab}`);
 					}}
 					onOpenCreateProject={() => setIsCreateProjectOpen(true)}
+					isSuperAdmin={user.data?.isSuperAdmin ?? false}
 					onLogout={() => {
 						session.clear();
 						navigate("/login");

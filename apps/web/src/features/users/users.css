@@ -21,8 +21,8 @@
 	flex-direction: column;
 	gap: 12px;
 	padding: 18px 20px;
-	background: #ffffff;
-	border: 1px solid rgb(0 0 0 / 0.08);
+	background: var(--bg-elevated);
+	border: 1px solid rgb(var(--ink) / 0.08);
 	border-radius: 12px;
 }
 
@@ -41,13 +41,13 @@
 	font-family: "Plus Jakarta Sans", system-ui, sans-serif;
 	font-size: 15px;
 	font-weight: 600;
-	color: rgb(0 0 0 / 0.92);
+	color: rgb(var(--ink) / 0.92);
 }
 
 .tp-online-meta {
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 11.5px;
-	color: rgb(0 0 0 / 0.5);
+	color: rgb(var(--ink) / 0.5);
 }
 
 .tp-online-list {
@@ -64,7 +64,7 @@
 	justify-content: space-between;
 	gap: 12px;
 	padding: 10px 0;
-	border-top: 1px solid rgb(0 0 0 / 0.06);
+	border-top: 1px solid rgb(var(--ink) / 0.06);
 }
 
 .tp-online-row-meta {

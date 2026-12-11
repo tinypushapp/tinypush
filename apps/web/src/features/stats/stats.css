@@ -9,8 +9,8 @@
 	flex-direction: column;
 	gap: 6px;
 	padding: 16px 18px;
-	background: #ffffff;
-	border: 1px solid rgb(0 0 0 / 0.08);
+	background: var(--bg-elevated);
+	border: 1px solid rgb(var(--ink) / 0.08);
 	border-radius: 12px;
 }
 
@@ -27,7 +27,7 @@
 	font-size: 11px;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: rgb(0 0 0 / 0.5);
+	color: rgb(var(--ink) / 0.5);
 }
 
 .tp-stat-value {
@@ -37,19 +37,19 @@
 	line-height: 1.1;
 	letter-spacing: -0.03em;
 	font-variant-numeric: tabular-nums;
-	color: rgb(0 0 0 / 0.92);
+	color: rgb(var(--ink) / 0.92);
 }
 
 .tp-stat-note {
 	font-size: 12.5px;
-	color: rgb(0 0 0 / 0.52);
+	color: rgb(var(--ink) / 0.52);
 }
 
 /* Daily chart (#FF6700 editorial bars) */
 .tp-chart-card {
 	padding: 20px;
-	background: #ffffff;
-	border: 1px solid rgb(0 0 0 / 0.08);
+	background: var(--bg-elevated);
+	border: 1px solid rgb(var(--ink) / 0.08);
 	border-radius: 12px;
 	margin: 0;
 }
@@ -67,13 +67,13 @@
 	font-size: 15px;
 	font-weight: 600;
 	letter-spacing: -0.02em;
-	color: rgb(0 0 0 / 0.92);
+	color: rgb(var(--ink) / 0.92);
 }
 
 .tp-chart-tz {
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 11.5px;
-	color: rgb(0 0 0 / 0.48);
+	color: rgb(var(--ink) / 0.48);
 }
 
 .tp-chart-body {
@@ -91,7 +91,7 @@
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 11px;
 	font-variant-numeric: tabular-nums;
-	color: rgb(0 0 0 / 0.45);
+	color: rgb(var(--ink) / 0.45);
 	transform: translateY(0.4em);
 }
 
@@ -104,7 +104,7 @@
 	position: absolute;
 	left: 0;
 	right: 0;
-	border-top: 1px dashed rgb(0 0 0 / 0.07);
+	border-top: 1px dashed rgb(var(--ink) / 0.07);
 }
 
 .tp-chart-bars {
@@ -113,7 +113,7 @@
 	display: flex;
 	align-items: flex-end;
 	gap: 3px;
-	border-bottom: 1px solid rgb(0 0 0 / 0.14);
+	border-bottom: 1px solid rgb(var(--ink) / 0.14);
 }
 
 .tp-chart-slot {
@@ -176,7 +176,7 @@
 	margin: 8px 0 0 2.9rem;
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 11px;
-	color: rgb(0 0 0 / 0.45);
+	color: rgb(var(--ink) / 0.45);
 }
 
 .tp-chart-details {
@@ -188,7 +188,7 @@
 	cursor: pointer;
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 11.5px;
-	color: rgb(0 0 0 / 0.55);
+	color: rgb(var(--ink) / 0.55);
 }
 
 .tp-section-label {
@@ -197,14 +197,14 @@
 	font-size: 15px;
 	font-weight: 600;
 	letter-spacing: -0.02em;
-	color: rgb(0 0 0 / 0.9);
+	color: rgb(var(--ink) / 0.9);
 }
 
 .tp-cat-link {
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 12.5px;
 	font-weight: 500;
-	color: #bf5000;
+	color: var(--link);
 }
 
 .tp-cat-link:hover {

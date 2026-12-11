@@ -27,7 +27,17 @@ const onError = (e: unknown) => {
 const queryClient = new QueryClient({
 	queryCache: new QueryCache({ onError }),
 	mutationCache: new MutationCache({ onError }),
-	defaultOptions: { queries: { retry: false } },
+	defaultOptions: {
+		queries: {
+			// Serve cached data instantly on navigation; refresh in the background.
+			staleTime: 30_000,
+			gcTime: 10 * 60_000,
+			// Retry network blips and 5xx once; client errors won't change on retry.
+			retry: (count, e) =>
+				count < 1 &&
+				!(e instanceof ApiError && e.status >= 400 && e.status < 500),
+		},
+	},
 });
 
 const root = document.getElementById("root");

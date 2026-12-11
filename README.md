@@ -47,7 +47,7 @@ The full spec is served at `/openapi.json`, with interactive docs at `/docs`.
 | End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all` | end-user token                       | ✓      |
 | Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification` and `counts` events, Last-Event-ID catch-up)              | end-user token (header or `?token=`) | ✓      |
 | System health   | `GET /v1/system/health` (API, database, worker heartbeat and job queue; shared by every organization)                | dashboard JWT                        | ✓      |
-| Web push        | push subscriptions                                                                                                   | end-user token                       |        |
+| Web push        | `GET /v1/inbox/push/config`, `POST /v1/inbox/push/subscriptions`, `POST /v1/inbox/push/unsubscribe`                  | end-user token                       | ✓      |
 
 End-user tokens use a separate JWT audience, so the API rejects them on dashboard routes and rejects dashboard tokens on inbox routes.
 
@@ -81,20 +81,51 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 ### Phase 3: Client SDK
 
 - [x] Generated API SDK (`packages/sdk`) and a demo client app (`apps/client-web`) with a live bell, toasts and a connection dot
-- [ ] `@tinypush/client`: connection, catch-up, list, count and mark-read
-- [ ] Optional React hooks
+- [ ] `@tinypush/js`: framework-free core with no React dependency
+  - [ ] SSE connection with reconnect, `Last-Event-ID` catch-up and a connection status
+  - [ ] `getToken()` callback, called again when the token expires, so apps never handle a 401
+  - [ ] Small store (list, counts) that any framework can subscribe to
+  - [ ] One shared stream per browser (leader tab plus `BroadcastChannel`), so many tabs don't open many connections
+  - [ ] Actions that update the UI right away and roll back on failure: mark read, seen, archive, mark all
+  - [ ] Typed payloads through a generic, e.g. `client<MyPayload>()`
+  - [ ] Safe to import during SSR (no `window` access until it connects)
+- [ ] `@tinypush/react`: thin hooks over the core
+  - [ ] `<TinyPushProvider getToken={...}>`
+  - [ ] `useNotifications({ filter, pageSize })`: items, `fetchMore`, `hasMore`, `isLoading`, `error`
+  - [ ] `useUnreadCount()`
+  - [ ] `useNotificationActions()`: `markRead`, `markAllRead`, `archive`, `delete`
+  - [ ] `useNotificationEvent(cb)`: runs on each new arrival (toasts, sounds)
+  - [ ] `useConnectionStatus()`: `connected`, `reconnecting` or `offline`
+- [ ] `@tinypush/react-ui`: a ready-made bell, popover and inbox, built only on the public hooks
+  - [ ] Themed with CSS variables, with no Tailwind or other CSS framework required
+  - [ ] `renderItem` and `renderEmpty` slots for custom rendering
+  - [ ] Accessible: keyboard navigation, focus trap and ARIA roles
+- [ ] Move `apps/client-web` onto the new packages, so the demo also tests them
+- [ ] Publish the packages to npm, versioned with changesets
 
-### Phase 4: Web push
+### Phase 3b: Docs for developers and LLMs
 
-- [ ] VAPID keys for each organization, plus a `push_subscriptions` table
-- [ ] Push worker that deletes the subscription on a 404 or 410 response and retries other errors
+- [ ] Quickstart: send from a backend, add a token route, wrap the app in the provider, render `<Inbox />`
+- [x] `llms.txt`: a summary of the site, served from the landing page (`apps/landing/src/pages/llms.txt.ts`)
+- [ ] `llms-full.txt`: a single self-contained integration guide covering the API, tokens and client packages
+- [ ] Recipes for each stack that work when pasted: Next.js App Router, Express + Vite, Remix, plain JS
+- [ ] Common mistakes: never send the API key to the browser; create end-user tokens on the server
+- [ ] Headless guide: build your own UI on the hooks
+- [ ] `npx tinypush init`, which creates a project and adds the token route and provider
+- [ ] MCP server so AI agents can add tinypush and send test notifications
+
+### Phase 4: Web push (mostly done)
+
+- [x] VAPID keys for each project (private key encrypted, created on first use for older projects), plus a `push_subscriptions` table
+- [x] Push worker (`send_web_push`, its own job) that deletes the subscription on a 404 or 410 response. Other errors are logged but not retried, because a retry would send the push again to browsers that already got it
 - [ ] Delay the push about 30 s and skip it if the notification was already read in-app
 
 ### Phase 5: Scale
 
 - [ ] Fan-out across servers with Redis pub/sub
-- [ ] Rate limits for each organization and each API key
-- [ ] Retention policy and partitioning
+- [x] Rate limits for each IP, kept in memory in each process (`global` and a stricter `auth` limit)
+- [ ] Rate limits for each organization and each API key, shared across instances
+- [ ] Retention policy and partitioning for notifications (only app logs have a retention setting today: `LOG_RETENTION_DAYS`)
 - [ ] Load-test SSE, and consider a Rust gateway
 - [ ] Send throughput: about 330 send requests/s on one Postgres, because each send commits a graphile-worker `NOTIFY` and those commits run one at a time, each waiting for its disk flush. Batching recipients is nearly free (about 33k notifications/s at 100 per request). Options when this matters: `synchronous_commit = off` for sends, or waking the worker without a NOTIFY per send.
 
@@ -102,6 +133,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 
 - [ ] User preferences (by category and by channel)
 - [x] Dashboard: stats by date and category, notification list, user list with online status, send from the UI
+- [x] Error alerts sent to a Discord webhook, with dedupe and a cap of 30 an hour
 - [ ] Delivery logs and invites to join an organization
 - [ ] Webhooks, digests and scheduled sends
 - [ ] Usage metering and billing
@@ -118,20 +150,50 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - End-user inbox: tokens, list, counts, read, seen, archive and mark-all
 - Live delivery over SSE through the worker, with catch-up on reconnect and sync across tabs
 - Presence: who is online, across API instances
+- Web push: VAPID keys for each project, subscribe and unsubscribe endpoints, and a push worker that removes dead subscriptions
+- Rate limits for each IP, and error alerts sent to Discord
+- `llms.txt` on the landing site
 - A worker that restarts itself after a crash, plus cleanup crons for idempotency keys, presence and instances
 - System health: a dashboard page and a top-bar status dot showing the API, database, worker and job queue
 - Dashboard: stats by date and category, notifications, users with online status, send from the UI
 - Demo client app with a live bell and toasts; OpenAPI docs at `/docs`; generated SDK
-- 75 tests, run in parallel, each in its own rolled-back transaction
+- 99 tests, run in parallel, each in its own rolled-back transaction
 
 **Design decision:** every notification takes one path: send → job queue → worker → `pg_notify` → API → SSE. Later channels (web push, email) plug into the worker step. The catch is that live updates need the worker running, so the dashboard shows a banner and a red System dot when no worker is alive.
 
 **Next up, in order:**
 
-1. Refresh other tabs' open lists after a read or archive (Phase 2)
-2. Web push (Phase 4)
+1. `@tinypush/js` and `@tinypush/react` hooks (Phase 3)
+2. `@tinypush/react-ui` inbox, and moving `apps/client-web` onto the new packages (Phase 3)
+3. Quickstart, `llms-full.txt` and recipes for each stack (Phase 3b)
+4. Refresh other tabs' open lists after a read or archive (Phase 2)
+5. Web push: delay the push and skip it if the notification was already read (Phase 4)
 
-**Pending, not scheduled:** `job_key` per send, HTTP/2 for many open tabs, a header-based stream client (keeps the token out of URLs), bulk updates by metadata, `@tinypush/client`, rate limits, retention, Redis fan-out, Docker.
+**Pending, not scheduled:** `job_key` per send, HTTP/2 for many open tabs, delaying web push and skipping it if already read, a header-based stream client (keeps the token out of URLs), bulk updates by metadata, rate limits for each organization and API key, retention, Redis fan-out, Docker.
+
+## Capacity on one small instance
+
+These are estimates for the production setup in `DEPLOY.md`: one `t3.small` or `t4g.small` (2 vCPU, 2 GB) running the API, the worker, Postgres and Caddy. The API is capped at `MemoryMax=400M` with a 256 MB V8 heap and a Postgres pool of 10. **No load test has been run yet** (see Phase 5).
+
+| What | Estimate | What limits it |
+| --- | --- | --- |
+| Live SSE connections at once | ~3–5k comfortably, ~8–10k at most | API memory cap (each connection costs about 20–40 KB across Node, the kernel and Caddy) |
+| SSE heartbeats (every 15 s) | ~330 writes/s at 5k connections | Not a concern |
+| Send requests | ~300/s at peak | One commit with a disk flush per send (see Phase 5) |
+| Notifications sent in batches | thousands/s | Rows are cheap; live fan-out becomes the limit next |
+| Live deliveries | a few hundred to ~1k/s | One `pg_notify` plus a row load per recipient |
+| Inbox reads (list and counts) | a few hundred/s | CPU and the 10-connection pool |
+
+Usually about 5–10% of an app's users are online at once, so one instance can serve roughly **50k–100k monthly active end-users** across all customers.
+
+**Watch for:**
+
+- **Burstable CPU.** A t3/t4g small can only sustain about 20% of each vCPU. Once the CPU credits run out, everything slows down. Watch `CPUCreditBalance`, or turn on unlimited mode.
+- **Every client reconnecting at once** after a deploy or restart. Each reconnect verifies a token and runs a catch-up query against the 10-connection pool. The client SDK should add a random delay before reconnecting.
+- **File limits.** Set `LimitNOFILE=65535` in `tinypush-api.service` instead of relying on the defaults.
+- **Presence writes.** The 30 s refresh should stay a single batched upsert for each instance.
+
+**When the instance gets too small, in this order:** raise `MemoryMax`, the V8 heap and the pool size → move to a larger or non-burstable instance (`m7g.large`) → move Postgres to its own instance or RDS → run more API instances behind a load balancer, with Redis fan-out (Phase 5).
 
 ## Open questions
 

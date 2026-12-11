@@ -108,13 +108,13 @@ export function OverviewPage() {
 			{stats.data && t?.sent === 0 && (
 				<EmptyState
 					title="No notifications in this range"
-					description="Send a test notification from the Notifications tab or post to /v1/notifications using an API key."
+					description="Send a notification from the Notifications tab or post to /v1/notifications using an API key."
 					action={
 						<Link
 							to={`../notifications`}
 							className="tp-btn tp-btn-accent tp-btn-sm"
 						>
-							Send test notification →
+							Send notification →
 						</Link>
 					}
 				/>

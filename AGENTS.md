@@ -20,6 +20,8 @@ This is an npm workspaces monorepo:
 - `npm run build` — Build all workspaces (`tsc --noEmit && vite build` / `astro build` / `tsc`)
 - `npm run lint` / `npm run format` — Check / fix formatting and lint rules with **Biome**
 - `npm run sdk` — Regenerate OpenAPI spec and `@tinypush/sdk`
+- `npm run deploy:api` / `deploy:web` / `deploy:landing` / `deploy:all` — Manual production deploys (see `DEPLOY.md`)
+- `npm run deploy:server` — Push `deploy/` server config and re-run bootstrap
 
 ---
 

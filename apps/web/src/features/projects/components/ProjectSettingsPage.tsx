@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { CopyCode, ErrorBanner } from "../../../components/shared/index.ts";
-import { CLIENT_DEMO_URL, DOCS_URL } from "../../../lib/config.ts";
+import { DOCS_URL } from "../../../lib/config.ts";
 import { readFormValues } from "../../../lib/form.ts";
 import {
 	useDeleteProject,
@@ -116,21 +116,16 @@ export function ProjectSettingsPage() {
 					>
 						Push API Docs ↗
 					</a>
-					<a
-						href={CLIENT_DEMO_URL}
-						target="_blank"
-						rel="noopener noreferrer"
-						className="tp-btn tp-btn-secondary tp-btn-sm"
-					>
-						Test in Client Demo ↗
-					</a>
 				</div>
 			</section>
 
 			<section className="tp-card-danger">
 				<div className="tp-card-head">
 					<div>
-						<h2 className="tp-card-title" style={{ color: "#b91c1c" }}>
+						<h2
+							className="tp-card-title"
+							style={{ color: "var(--danger-text)" }}
+						>
 							Delete project
 						</h2>
 						<p className="tp-card-desc">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { ThemeToggle } from "../../components/shared/index.ts";
 import { type ProjectSummary, ProjectSwitcher } from "./ProjectSwitcher.tsx";
 
 interface TopbarProps {
@@ -11,6 +12,7 @@ interface TopbarProps {
 	onSelectProject: (projectId: string) => void;
 	onOpenCreateProject: () => void;
 	onLogout: () => void;
+	isSuperAdmin: boolean;
 }
 
 export function Topbar({
@@ -22,6 +24,7 @@ export function Topbar({
 	onSelectProject,
 	onOpenCreateProject,
 	onLogout,
+	isSuperAdmin,
 }: TopbarProps) {
 	const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 	const userMenuRef = useRef<HTMLDivElement>(null);
@@ -85,76 +88,93 @@ export function Topbar({
 					/>
 				</div>
 
-				<div className="tp-menu-wrap" ref={userMenuRef}>
-					<button
-						type="button"
-						className="tp-topbar-user"
-						aria-expanded={isUserMenuOpen}
-						aria-haspopup="menu"
-						onClick={() => setIsUserMenuOpen((prev) => !prev)}
-					>
-						<span className="tp-user-avatar is-sm" aria-hidden="true">
-							{userInitial}
-						</span>
-						<span className="tp-topbar-email" title={userEmail ?? ""}>
-							{userEmail ?? "Loading..."}
-						</span>
-						<svg
-							width="13"
-							height="13"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-							aria-hidden="true"
-							className="tp-chevron"
+				<div className="tp-topbar-right">
+					<ThemeToggle />
+					<div className="tp-menu-wrap" ref={userMenuRef}>
+						<button
+							type="button"
+							className="tp-topbar-user"
+							aria-expanded={isUserMenuOpen}
+							aria-haspopup="menu"
+							onClick={() => setIsUserMenuOpen((prev) => !prev)}
 						>
-							<polyline points="6 9 12 15 18 9" />
-						</svg>
-					</button>
+							<span className="tp-user-avatar is-sm" aria-hidden="true">
+								{userInitial}
+							</span>
+							<span className="tp-topbar-email" title={userEmail ?? ""}>
+								{userEmail ?? "Loading..."}
+							</span>
+							<svg
+								width="13"
+								height="13"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="2"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								aria-hidden="true"
+								className="tp-chevron"
+							>
+								<polyline points="6 9 12 15 18 9" />
+							</svg>
+						</button>
 
-					{isUserMenuOpen && (
-						<div className="tp-dropdown-menu is-right" role="menu">
-							<div className="tp-user-dropdown-head">
-								<div className="tp-user-org-row">
-									<span className="tp-user-org">{orgName ?? "Workspace"}</span>
-									<span className="tp-plan-badge">Self-Hosted</span>
+						{isUserMenuOpen && (
+							<div className="tp-dropdown-menu is-right" role="menu">
+								<div className="tp-user-dropdown-head">
+									<div className="tp-user-org-row">
+										<span className="tp-user-org">
+											{orgName ?? "Workspace"}
+										</span>
+										<span className="tp-plan-badge">
+											{isSuperAdmin ? "Super admin" : "Free"}
+										</span>
+									</div>
+									<span className="tp-user-email">{userEmail ?? ""}</span>
 								</div>
-								<span className="tp-user-email">{userEmail ?? ""}</span>
+								<div className="tp-dropdown-divider" />
+								<Link
+									to="/settings"
+									role="menuitem"
+									className="tp-dropdown-item"
+									onClick={() => setIsUserMenuOpen(false)}
+								>
+									Org Settings
+								</Link>
+								<Link
+									to="/system"
+									role="menuitem"
+									className="tp-dropdown-item"
+									onClick={() => setIsUserMenuOpen(false)}
+								>
+									System Health
+								</Link>
+								{isSuperAdmin && (
+									<Link
+										to="/admin"
+										role="menuitem"
+										className="tp-dropdown-item"
+										onClick={() => setIsUserMenuOpen(false)}
+									>
+										Admin console
+									</Link>
+								)}
+								<div className="tp-dropdown-divider" />
+								<button
+									type="button"
+									role="menuitem"
+									className="tp-dropdown-item is-danger"
+									onClick={() => {
+										setIsUserMenuOpen(false);
+										onLogout();
+									}}
+								>
+									Log out
+								</button>
 							</div>
-							<div className="tp-dropdown-divider" />
-							<Link
-								to="/settings"
-								role="menuitem"
-								className="tp-dropdown-item"
-								onClick={() => setIsUserMenuOpen(false)}
-							>
-								Org Settings
-							</Link>
-							<Link
-								to="/system"
-								role="menuitem"
-								className="tp-dropdown-item"
-								onClick={() => setIsUserMenuOpen(false)}
-							>
-								System Health
-							</Link>
-							<div className="tp-dropdown-divider" />
-							<button
-								type="button"
-								role="menuitem"
-								className="tp-dropdown-item is-danger"
-								onClick={() => {
-									setIsUserMenuOpen(false);
-									onLogout();
-								}}
-							>
-								Log out
-							</button>
-						</div>
-					)}
+						)}
+					</div>
 				</div>
 			</div>
 		</header>

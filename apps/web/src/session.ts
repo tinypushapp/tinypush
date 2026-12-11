@@ -1,5 +1,6 @@
 const TOKEN_KEY = "tinypush.token";
 const PROJECT_KEY = "tinypush.projectId";
+const SETUP_WIDGET_DISMISSED_KEY = "tinypush.setupWidgetDismissed";
 const QUICKSTART_DISMISSED_KEY = "tinypush.quickstartDismissed";
 
 export const session = {
@@ -14,4 +15,8 @@ export const session = {
 	isQuickstartDismissed: () =>
 		localStorage.getItem(QUICKSTART_DISMISSED_KEY) === "1",
 	dismissQuickstart: () => localStorage.setItem(QUICKSTART_DISMISSED_KEY, "1"),
+	isSetupWidgetDismissed: () =>
+		localStorage.getItem(SETUP_WIDGET_DISMISSED_KEY) === "1",
+	dismissSetupWidget: () =>
+		localStorage.setItem(SETUP_WIDGET_DISMISSED_KEY, "1"),
 };

@@ -7,10 +7,11 @@ import {
 } from "../../../components/shared/index.ts";
 import { readFormValues } from "../../../lib/form.ts";
 import { useOrgSettings } from "../hooks/useOrgSettings.ts";
+import { ChangePasswordCard } from "./ChangePasswordCard.tsx";
 import "../settings.css";
 
 export function SettingsPage() {
-	const { org, user, renameOrg } = useOrgSettings();
+	const { org, user, renameOrg, updatePassword } = useOrgSettings();
 
 	function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -114,14 +115,16 @@ export function SettingsPage() {
 										Your signed-in developer credentials and deployment tier.
 									</p>
 								</div>
-								<span className="tp-pill is-accent">Self-Hosted · Free</span>
+								<span className="tp-pill is-accent">
+									{user.data.isSuperAdmin ? "Super admin" : "Free plan"}
+								</span>
 							</div>
 
 							<dl className="tp-kv-list">
 								<dt>Email</dt>
 								<dd className="tp-mono">{user.data.email}</dd>
-								<dt>Plan</dt>
-								<dd>Self-Hosted (Open Source) — Postgres + Node</dd>
+								<dt>Role</dt>
+								<dd>{user.data.isSuperAdmin ? "Super admin" : "Owner"}</dd>
 								<dt>Member since</dt>
 								<dd>
 									<TimeDisplay value={user.data.createdAt} />
@@ -130,6 +133,13 @@ export function SettingsPage() {
 						</section>
 					)
 				)}
+
+				<ChangePasswordCard
+					isPending={updatePassword.isPending}
+					isSuccess={updatePassword.isSuccess}
+					error={updatePassword.error}
+					onSubmit={(v) => updatePassword.mutate(v)}
+				/>
 			</div>
 		</div>
 	);

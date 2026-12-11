@@ -1,7 +1,9 @@
 import { run } from "graphile-worker";
+import { alerts } from "../core/alerts.js";
 import { config } from "../core/config.js";
 import { rootDb, sqlClient } from "../core/db/index.js";
 import { InstanceHeartbeat } from "../core/instances.js";
+import { LogCapture } from "../core/logs.js";
 import { crontab, taskList } from "./tasks/index.js";
 
 /**
@@ -13,12 +15,28 @@ import { crontab, taskList } from "./tasks/index.js";
  * fatal (lost database, uncaught error) exits with code 1 so the supervisor
  * (supervise.ts) starts a fresh process.
  */
-const die = (what: string) => (error: unknown) => {
-	console.error(`worker: ${what}`, error);
-	process.exit(1);
-};
-process.on("uncaughtException", die("uncaught exception"));
-process.on("unhandledRejection", die("unhandled rejection"));
+const logs = new LogCapture("worker");
+logs.start();
+
+let isDying = false;
+/**
+ * Fatal: record it, write the log buffer to disk synchronously, give the
+ * Discord alert up to 3s to send, then exit. Returns a promise that never
+ * settles, so `.catch(die(...))` code paths stop where they are.
+ */
+const die =
+	(what: string) =>
+	(error: unknown): Promise<never> => {
+		if (!isDying) {
+			isDying = true;
+			console.error(`worker: ${what}`, error);
+			logs.flushSync();
+			void alerts.drain().finally(() => process.exit(1));
+		}
+		return new Promise<never>(() => {});
+	};
+process.on("uncaughtException", (e) => void die("uncaught exception")(e));
+process.on("unhandledRejection", (e) => void die("unhandled rejection")(e));
 
 const runner = await run({
 	connectionString: config.databaseUrl,
@@ -50,4 +68,5 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
 console.log(`worker started (concurrency ${config.workerConcurrency})`);
 await runner.promise.catch(die("runner stopped"));
 await heartbeat.stop();
+await logs.stop();
 await sqlClient.end();

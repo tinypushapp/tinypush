@@ -1,10 +1,63 @@
+import { tmpdir } from "node:os";
 import { z } from "zod";
+
+const optionalEnvString = () =>
+	z.preprocess(
+		(v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+		z.string().min(1).optional(),
+	);
 
 const schema = z.object({
 	PORT: z.coerce.number().default(3000),
+	APP_URL: z.string().url().default("http://localhost:5173"),
 	DATABASE_URL: z.string().url(),
 	JWT_SECRET: z.string().min(32),
 	JWT_TTL: z.string().default("7d"),
+	GOOGLE_CLIENT_ID: optionalEnvString(),
+	GOOGLE_CLIENT_SECRET: optionalEnvString(),
+	GITHUB_CLIENT_ID: optionalEnvString(),
+	GITHUB_CLIENT_SECRET: optionalEnvString(),
+	// Cloudflare Turnstile on signup; the check is skipped when unset.
+	TURNSTILE_SECRET_KEY: optionalEnvString(),
+	// Comma-separated browser origins allowed to call the API, or * for any.
+	// Bearer tokens (no cookies) make * safe; inbox widgets run on customer sites.
+	CORS_ORIGINS: z.string().default("*"),
+	// Requests per minute per client IP; 0 disables rate limiting.
+	RATE_LIMIT_PER_MINUTE: z.coerce
+		.number()
+		.int()
+		.min(0)
+		.default(process.env.NODE_ENV === "test" ? 0 : 1200),
+	AUTH_RATE_LIMIT_PER_MINUTE: z.coerce
+		.number()
+		.int()
+		.min(0)
+		.default(process.env.NODE_ENV === "test" ? 0 : 20),
+	// Error alerts: a Discord webhook URL (keep it secret) and an optional
+	// user id to @mention. Off when unset.
+	DISCORD_WEBHOOK_URL: z.url().optional(),
+	DISCORD_MENTION_USER_ID: z
+		.string()
+		.regex(/^\d+$/, "a numeric Discord user id")
+		.optional(),
+	// Shown in alerts, e.g. production / staging.
+	ALERT_ENV: z.string().default("production"),
+	LOG_RETENTION_DAYS: z.coerce.number().int().min(1).default(7),
+	// Log files roll over past this size (MB), and the oldest files are
+	// deleted once the folder exceeds LOG_MAX_TOTAL_MB.
+	LOG_MAX_FILE_MB: z.coerce.number().min(1).default(50),
+	LOG_MAX_TOTAL_MB: z.coerce.number().min(10).default(500),
+	LOG_DIR: z
+		.string()
+		.default(
+			process.env.NODE_ENV === "test"
+				? `${tmpdir()}/tinypush-test-logs`
+				: "./logs",
+		),
+	// Capture console output into LOG_DIR for the admin Logs page (off in tests).
+	LOG_CAPTURE: z
+		.enum(["true", "false"])
+		.default(process.env.NODE_ENV === "test" ? "false" : "true"),
 	WORKER_CONCURRENCY: z.coerce.number().int().min(1).default(5),
 	// 32 random bytes, base64. Encrypts secrets stored in the database
 	// (projects' VAPID private keys). Generate: openssl rand -base64 32
@@ -35,7 +88,7 @@ const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
 	const lines = parsed.error.issues.map(
 		(i) =>
-			`  ${i.path.join(".")}: ${i.input === undefined ? "missing" : i.message}`,
+			`  ${i.path.join(".")}: ${process.env[String(i.path[0])] === undefined ? "missing" : i.message}`,
 	);
 	console.error(
 		`Invalid configuration (set these in apps/api/.env, see .env.example):\n${lines.join("\n")}`,
@@ -46,10 +99,41 @@ const env = parsed.data;
 
 export const config = {
 	port: env.PORT,
+	appUrl: env.APP_URL,
 	databaseUrl: env.DATABASE_URL,
 	jwtSecret: new TextEncoder().encode(env.JWT_SECRET),
 	jwtTtl: env.JWT_TTL,
+	oauth: {
+		google:
+			env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+				? {
+						clientId: env.GOOGLE_CLIENT_ID,
+						clientSecret: env.GOOGLE_CLIENT_SECRET,
+					}
+				: undefined,
+		github:
+			env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
+				? {
+						clientId: env.GITHUB_CLIENT_ID,
+						clientSecret: env.GITHUB_CLIENT_SECRET,
+					}
+				: undefined,
+	},
+	turnstileSecretKey: env.TURNSTILE_SECRET_KEY,
 	workerConcurrency: env.WORKER_CONCURRENCY,
 	encryptionKey: Buffer.from(env.ENCRYPTION_KEY, "base64"),
 	vapidSubject: env.VAPID_SUBJECT,
+	corsOrigins: env.CORS_ORIGINS.split(",")
+		.map((o) => o.trim())
+		.filter(Boolean),
+	rateLimitPerMinute: env.RATE_LIMIT_PER_MINUTE,
+	authRateLimitPerMinute: env.AUTH_RATE_LIMIT_PER_MINUTE,
+	logRetentionDays: env.LOG_RETENTION_DAYS,
+	logCapture: env.LOG_CAPTURE === "true",
+	logMaxFileBytes: env.LOG_MAX_FILE_MB * 1024 * 1024,
+	logMaxTotalBytes: env.LOG_MAX_TOTAL_MB * 1024 * 1024,
+	discordWebhookUrl: env.DISCORD_WEBHOOK_URL,
+	discordMentionUserId: env.DISCORD_MENTION_USER_ID,
+	alertEnv: env.ALERT_ENV,
+	logDir: env.LOG_DIR,
 };

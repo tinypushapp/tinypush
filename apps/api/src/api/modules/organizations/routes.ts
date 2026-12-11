@@ -12,6 +12,7 @@ export const organizationRoutes = [
 		tags,
 		auth: "user",
 		response: organization,
+		allowSuspended: true,
 		handler: getOrganization,
 	}),
 	route({

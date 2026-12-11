@@ -3,7 +3,7 @@ import { client } from "./gen/client.gen.js";
 export * from "./gen/index.js";
 export { client };
 
-export interface NotifOptions {
+export interface TinypushOptions {
 	/** API origin, e.g. https://api.example.com. Empty string = same origin. */
 	baseUrl: string;
 	/** Dashboard JWT, for user endpoints. Read on every request. */
@@ -13,7 +13,7 @@ export interface NotifOptions {
 }
 
 /** Configures the shared client used by every generated function. */
-export function configure({ baseUrl, token, apiKey }: NotifOptions) {
+export function configure({ baseUrl, token, apiKey }: TinypushOptions) {
 	client.setConfig({
 		baseUrl,
 		auth: (scheme) =>

@@ -1,6 +1,5 @@
 import { Outlet, useLocation } from "react-router";
 import { ErrorBanner, PageHeader } from "../../../components/shared/index.ts";
-import { CLIENT_DEMO_URL } from "../../../lib/config.ts";
 import { useProject, useProjectId } from "../hooks/useProjects.ts";
 import "../projects.css";
 
@@ -11,7 +10,7 @@ const SECTION_LABELS: Record<string, { title: string; subtitle: string }> = {
 	},
 	notifications: {
 		title: "Notifications",
-		subtitle: "Inspect delivery lifecycle, test payloads, and debug live SSE.",
+		subtitle: "Inspect delivery lifecycle and send notifications.",
 	},
 	users: {
 		title: "Users & Presence",
@@ -40,16 +39,6 @@ export function ProjectLayout() {
 				eyebrow={project.data?.name ?? "Project"}
 				title={meta.title}
 				subtitle={meta.subtitle}
-				actions={
-					<a
-						href={CLIENT_DEMO_URL}
-						target="_blank"
-						rel="noopener noreferrer"
-						className="tp-btn tp-btn-secondary tp-btn-sm"
-					>
-						Client Demo ↗
-					</a>
-				}
 			/>
 
 			<ErrorBanner

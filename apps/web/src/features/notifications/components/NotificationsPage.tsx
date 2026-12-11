@@ -9,7 +9,6 @@ import { useFilters } from "../../../hooks/useFilters.ts";
 import { useProjectId } from "../../projects/index.ts";
 import { StatusDot } from "../../system/index.ts";
 import { useNotificationsList } from "../hooks/useNotifications.ts";
-import { LiveInboxTestbed } from "./LiveInboxTestbed.tsx";
 import { NotificationInspector } from "./NotificationInspector.tsx";
 import { SendNotificationPanel } from "./SendNotificationPanel.tsx";
 import "../notifications.css";
@@ -30,7 +29,6 @@ export function NotificationsPage() {
 	const f = useFilters();
 	const [openId, setOpenId] = useState<string | null>(null);
 	const [showSend, setShowSend] = useState(false);
-	const [showTestbed, setShowTestbed] = useState(false);
 	const [isLiveTail, setIsLiveTail] = useState(false);
 	const [flash, setFlash] = useState<string | null>(null);
 
@@ -64,13 +62,6 @@ export function NotificationsPage() {
 						disabled={list.isFetching}
 					>
 						{list.isFetching ? "Refreshing..." : "Refresh"}
-					</button>
-					<button
-						type="button"
-						className={`tp-btn tp-btn-sm ${showTestbed ? "tp-btn-secondary" : "tp-btn-secondary"}`}
-						onClick={() => setShowTestbed((prev) => !prev)}
-					>
-						{showTestbed ? "Hide inbox simulator" : "Test live inbox"}
 					</button>
 					<button
 						type="button"
@@ -115,13 +106,6 @@ export function NotificationsPage() {
 				/>
 			)}
 
-			{showTestbed && (
-				<LiveInboxTestbed
-					projectId={projectId}
-					onClose={() => setShowTestbed(false)}
-				/>
-			)}
-
 			<ErrorBanner error={list.error} onRetry={() => void list.refetch()} />
 
 			{list.isLoading ? (
@@ -146,7 +130,7 @@ export function NotificationsPage() {
 					description={
 						hasFilters
 							? "Try clearing the category or user ID filter, or expanding the date range."
-							: "Click 'Send notification' above to dispatch a test event and inspect it here."
+							: "Click 'Send notification' above to dispatch one and inspect it here."
 					}
 					action={
 						!hasFilters && !showSend ? (
@@ -155,7 +139,7 @@ export function NotificationsPage() {
 								className="tp-btn tp-btn-accent tp-btn-sm"
 								onClick={() => setShowSend(true)}
 							>
-								Send test notification
+								Send notification
 							</button>
 						) : undefined
 					}

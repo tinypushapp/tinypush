@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateEndUserTokenData, CreateEndUserTokenErrors, CreateEndUserTokenResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, DeleteNotificationData, DeleteNotificationErrors, DeleteNotificationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeletePushSubscriptionData, DeletePushSubscriptionErrors, DeletePushSubscriptionResponses, GetNotificationData, GetNotificationErrors, GetNotificationResponses, GetOrganizationData, GetOrganizationErrors, GetOrganizationResponses, GetProjectData, GetProjectErrors, GetProjectNotificationData, GetProjectNotificationErrors, GetProjectNotificationResponses, GetProjectPresenceData, GetProjectPresenceErrors, GetProjectPresenceResponses, GetProjectResponses, GetProjectStatsData, GetProjectStatsErrors, GetProjectStatsResponses, GetPushConfigData, GetPushConfigErrors, GetPushConfigResponses, GetSystemHealthData, GetSystemHealthErrors, GetSystemHealthResponses, InboxCountsData, InboxCountsErrors, InboxCountsResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListInboxData, ListInboxErrors, ListInboxResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListProjectNotificationsData, ListProjectNotificationsErrors, ListProjectNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectUsersData, ListProjectUsersErrors, ListProjectUsersResponses, LoginData, LoginErrors, LoginResponses, MarkAllInboxData, MarkAllInboxErrors, MarkAllInboxResponses, MeData, MeErrors, MeResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, SavePushSubscriptionData, SavePushSubscriptionErrors, SavePushSubscriptionResponses, SendNotificationData, SendNotificationErrors, SendNotificationResponses, SendProjectNotificationData, SendProjectNotificationErrors, SendProjectNotificationResponses, SignupData, SignupErrors, SignupResponses, StreamInboxData, StreamInboxErrors, StreamInboxResponse, StreamInboxResponses, UpdateInboxItemData, UpdateInboxItemErrors, UpdateInboxItemResponses, UpdateOrganizationData, UpdateOrganizationErrors, UpdateOrganizationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses } from './types.gen';
+import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CompleteOnboardingData, CompleteOnboardingErrors, CompleteOnboardingResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateEndUserTokenData, CreateEndUserTokenErrors, CreateEndUserTokenResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, DeleteAdminOrganizationData, DeleteAdminOrganizationErrors, DeleteAdminOrganizationResponses, DeleteAdminProjectData, DeleteAdminProjectErrors, DeleteAdminProjectResponses, DeleteNotificationData, DeleteNotificationErrors, DeleteNotificationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeletePushSubscriptionData, DeletePushSubscriptionErrors, DeletePushSubscriptionResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetNotificationData, GetNotificationErrors, GetNotificationResponses, GetOrganizationData, GetOrganizationErrors, GetOrganizationResponses, GetProjectData, GetProjectErrors, GetProjectNotificationData, GetProjectNotificationErrors, GetProjectNotificationResponses, GetProjectPresenceData, GetProjectPresenceErrors, GetProjectPresenceResponses, GetProjectResponses, GetProjectStatsData, GetProjectStatsErrors, GetProjectStatsResponses, GetPushConfigData, GetPushConfigErrors, GetPushConfigResponses, GetSystemHealthData, GetSystemHealthErrors, GetSystemHealthResponses, InboxCountsData, InboxCountsErrors, InboxCountsResponses, ListAdminOrganizationsData, ListAdminOrganizationsErrors, ListAdminOrganizationsResponses, ListAdminProjectsData, ListAdminProjectsErrors, ListAdminProjectsResponses, ListAdminUsersData, ListAdminUsersErrors, ListAdminUsersResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListInboxData, ListInboxErrors, ListInboxResponses, ListLogsData, ListLogsErrors, ListLogsResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListProjectNotificationsData, ListProjectNotificationsErrors, ListProjectNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectUsersData, ListProjectUsersErrors, ListProjectUsersResponses, LoginData, LoginErrors, LoginResponses, MarkAllInboxData, MarkAllInboxErrors, MarkAllInboxResponses, MeData, MeErrors, MeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, OauthStartData, OauthStartErrors, OauthStartResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, SavePushSubscriptionData, SavePushSubscriptionErrors, SavePushSubscriptionResponses, SendNotificationData, SendNotificationErrors, SendNotificationResponses, SendProjectNotificationData, SendProjectNotificationErrors, SendProjectNotificationResponses, SignupData, SignupErrors, SignupResponses, StreamInboxData, StreamInboxErrors, StreamInboxResponse, StreamInboxResponses, SuspendAdminOrganizationData, SuspendAdminOrganizationErrors, SuspendAdminOrganizationResponses, UnsuspendAdminOrganizationData, UnsuspendAdminOrganizationErrors, UnsuspendAdminOrganizationResponses, UpdateAdminUserData, UpdateAdminUserErrors, UpdateAdminUserResponses, UpdateInboxItemData, UpdateInboxItemErrors, UpdateInboxItemResponses, UpdateOrganizationData, UpdateOrganizationErrors, UpdateOrganizationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -43,6 +43,16 @@ export const login = <ThrowOnError extends boolean = false>(options: Options<Log
 });
 
 /**
+ * Start OAuth flow for Google or GitHub
+ */
+export const oauthStart = <ThrowOnError extends boolean = false>(options: Options<OauthStartData, ThrowOnError>): RequestResult<OauthStartResponses, OauthStartErrors, ThrowOnError> => (options.client ?? client).get<OauthStartResponses, OauthStartErrors, ThrowOnError>({ url: '/v1/auth/oauth/{provider}', ...options });
+
+/**
+ * Complete OAuth flow and redirect back to the dashboard
+ */
+export const oauthCallback = <ThrowOnError extends boolean = false>(options: Options<OauthCallbackData, ThrowOnError>): RequestResult<OauthCallbackResponses, OauthCallbackErrors, ThrowOnError> => (options.client ?? client).get<OauthCallbackResponses, OauthCallbackErrors, ThrowOnError>({ url: '/v1/auth/oauth/{provider}/callback', ...options });
+
+/**
  * Current user
  */
 export const me = <ThrowOnError extends boolean = false>(options?: Options<MeData, ThrowOnError>): RequestResult<MeResponses, MeErrors, ThrowOnError> => (options?.client ?? client).get<MeResponses, MeErrors, ThrowOnError>({
@@ -53,6 +63,40 @@ export const me = <ThrowOnError extends boolean = false>(options?: Options<MeDat
         }],
     url: '/v1/me',
     ...options
+});
+
+/**
+ * Change the current user's password
+ */
+export const changePassword = <ThrowOnError extends boolean = false>(options: Options<ChangePasswordData, ThrowOnError>): RequestResult<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError> => (options.client ?? client).post<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/me/password',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Complete post-signup onboarding
+ */
+export const completeOnboarding = <ThrowOnError extends boolean = false>(options: Options<CompleteOnboardingData, ThrowOnError>): RequestResult<CompleteOnboardingResponses, CompleteOnboardingErrors, ThrowOnError> => (options.client ?? client).post<CompleteOnboardingResponses, CompleteOnboardingErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/me/onboarding',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**
@@ -466,5 +510,143 @@ export const getSystemHealth = <ThrowOnError extends boolean = false>(options?: 
             type: 'http'
         }],
     url: '/v1/system/health',
+    ...options
+});
+
+/**
+ * Platform-wide stats
+ */
+export const getAdminOverview = <ThrowOnError extends boolean = false>(options?: Options<GetAdminOverviewData, ThrowOnError>): RequestResult<GetAdminOverviewResponses, GetAdminOverviewErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminOverviewResponses, GetAdminOverviewErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/admin/overview',
+    ...options
+});
+
+/**
+ * List all organizations
+ */
+export const listAdminOrganizations = <ThrowOnError extends boolean = false>(options?: Options<ListAdminOrganizationsData, ThrowOnError>): RequestResult<ListAdminOrganizationsResponses, ListAdminOrganizationsErrors, ThrowOnError> => (options?.client ?? client).get<ListAdminOrganizationsResponses, ListAdminOrganizationsErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/admin/organizations',
+    ...options
+});
+
+/**
+ * Suspend an organization: its API keys, inbox tokens and dashboard stop working
+ */
+export const suspendAdminOrganization = <ThrowOnError extends boolean = false>(options: Options<SuspendAdminOrganizationData, ThrowOnError>): RequestResult<SuspendAdminOrganizationResponses, SuspendAdminOrganizationErrors, ThrowOnError> => (options.client ?? client).post<SuspendAdminOrganizationResponses, SuspendAdminOrganizationErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/admin/organizations/{id}/suspend',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Reinstate a suspended organization
+ */
+export const unsuspendAdminOrganization = <ThrowOnError extends boolean = false>(options: Options<UnsuspendAdminOrganizationData, ThrowOnError>): RequestResult<UnsuspendAdminOrganizationResponses, UnsuspendAdminOrganizationErrors, ThrowOnError> => (options.client ?? client).post<UnsuspendAdminOrganizationResponses, UnsuspendAdminOrganizationErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/admin/organizations/{id}/unsuspend',
+    ...options
+});
+
+/**
+ * Delete an organization with its users, projects and data
+ */
+export const deleteAdminOrganization = <ThrowOnError extends boolean = false>(options: Options<DeleteAdminOrganizationData, ThrowOnError>): RequestResult<DeleteAdminOrganizationResponses, DeleteAdminOrganizationErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdminOrganizationResponses, DeleteAdminOrganizationErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/admin/organizations/{id}',
+    ...options
+});
+
+/**
+ * List all projects
+ */
+export const listAdminProjects = <ThrowOnError extends boolean = false>(options?: Options<ListAdminProjectsData, ThrowOnError>): RequestResult<ListAdminProjectsResponses, ListAdminProjectsErrors, ThrowOnError> => (options?.client ?? client).get<ListAdminProjectsResponses, ListAdminProjectsErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/admin/projects',
+    ...options
+});
+
+/**
+ * Delete any project with its keys and notifications
+ */
+export const deleteAdminProject = <ThrowOnError extends boolean = false>(options: Options<DeleteAdminProjectData, ThrowOnError>): RequestResult<DeleteAdminProjectResponses, DeleteAdminProjectErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdminProjectResponses, DeleteAdminProjectErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/admin/projects/{id}',
+    ...options
+});
+
+/**
+ * List all dashboard users
+ */
+export const listAdminUsers = <ThrowOnError extends boolean = false>(options?: Options<ListAdminUsersData, ThrowOnError>): RequestResult<ListAdminUsersResponses, ListAdminUsersErrors, ThrowOnError> => (options?.client ?? client).get<ListAdminUsersResponses, ListAdminUsersErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/admin/users',
+    ...options
+});
+
+/**
+ * Change a user's role
+ */
+export const updateAdminUser = <ThrowOnError extends boolean = false>(options: Options<UpdateAdminUserData, ThrowOnError>): RequestResult<UpdateAdminUserResponses, UpdateAdminUserErrors, ThrowOnError> => (options.client ?? client).patch<UpdateAdminUserResponses, UpdateAdminUserErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/admin/users/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * API and worker logs, newest first
+ */
+export const listLogs = <ThrowOnError extends boolean = false>(options?: Options<ListLogsData, ThrowOnError>): RequestResult<ListLogsResponses, ListLogsErrors, ThrowOnError> => (options?.client ?? client).get<ListLogsResponses, ListLogsErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/admin/logs',
     ...options
 });

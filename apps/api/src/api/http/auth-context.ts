@@ -5,6 +5,8 @@ export interface UserAuth {
 	kind: "user";
 	organizationId: string;
 	userId: string;
+	/** Set by the admin auth mode only. */
+	isSuperAdmin?: boolean;
 }
 
 export interface ApiKeyAuth {

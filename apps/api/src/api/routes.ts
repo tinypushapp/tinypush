@@ -1,3 +1,4 @@
+import { adminRoutes } from "./modules/admin/routes.js";
 import { apiKeyRoutes } from "./modules/api-keys/routes.js";
 import { authRoutes } from "./modules/auth/routes.js";
 import { inboxRoutes } from "./modules/inbox/routes.js";
@@ -17,4 +18,5 @@ export const routes = [
 	...statsRoutes,
 	...inboxRoutes,
 	...systemRoutes,
+	...adminRoutes,
 ];

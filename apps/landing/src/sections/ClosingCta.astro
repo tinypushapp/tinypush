@@ -1,5 +1,6 @@
 ---
 import GlowButton from "../components/GlowButton.astro";
+import { SIGNUP_URL } from "../lib/site";
 ---
 
 <section class="tp-section tp-closing-section">
@@ -12,7 +13,7 @@ import GlowButton from "../components/GlowButton.astro";
 			tinypush is in early preview. It will be free to self-host, and the repo goes public soon.
 		</p>
 		<div class="tp-closing-actions tp-fade" style="--d: 240ms">
-			<GlowButton href="/#integration">How to integrate</GlowButton>
+			<GlowButton href={SIGNUP_URL}>Create your account</GlowButton>
 			<a href="/pricing" class="tp-link-arrow">
 				<span>See pricing</span>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -1,0 +1,11 @@
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "tinypush-dashboard",
+	"compatibility_date": "2026-12-01",
+	"routes": [{ "pattern": "console.tinypush.app", "custom_domain": true }],
+	"assets": {
+		"directory": "./dist",
+		// Client-side routes (/projects/..., /admin/...) all serve index.html.
+		"not_found_handling": "single-page-application"
+	}
+}

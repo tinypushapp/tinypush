@@ -21,5 +21,10 @@ export function useOrgSettings() {
 		},
 	});
 
-	return { org, user, renameOrg };
+	const updatePassword = useMutation({
+		mutationFn: (v: { currentPassword: string; newPassword: string }) =>
+			settingsService.changePassword(v.currentPassword, v.newPassword),
+	});
+
+	return { org, user, renameOrg, updatePassword };
 }

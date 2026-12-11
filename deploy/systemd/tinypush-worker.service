@@ -1,0 +1,30 @@
+[Unit]
+Description=tinypush background worker
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=tinypush
+WorkingDirectory=/opt/tinypush/current/apps/api
+EnvironmentFile=/opt/tinypush/.env
+Environment=NODE_ENV=production
+Environment=LOG_DIR=/var/log/tinypush
+Environment=NODE_OPTIONS=--max-old-space-size=192
+# supervise.js restarts main.js on crash; systemd restarts the supervisor.
+ExecStart=/usr/bin/node dist/src/worker/supervise.js -- /usr/bin/node dist/src/worker/main.js
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+# The worker gives in-flight jobs 10s.
+TimeoutStopSec=20
+MemoryMax=300M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/tinypush
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

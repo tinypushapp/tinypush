@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Link, NavLink } from "react-router";
 import { StatusDot } from "../../features/system/index.ts";
 import type { HealthStatus } from "../../features/system/utils/formatters.ts";
+import { session } from "../../session.ts";
 
 interface SidebarNavProps {
 	isOpen: boolean;
@@ -14,6 +16,7 @@ interface SidebarNavProps {
 	statusLabel: string;
 	setupDoneCount: number;
 	setupTarget: string;
+	isSuperAdmin: boolean;
 }
 
 export function SidebarNav({
@@ -28,7 +31,15 @@ export function SidebarNav({
 	statusLabel,
 	setupDoneCount,
 	setupTarget,
+	isSuperAdmin,
 }: SidebarNavProps) {
+	const [isSetupDismissed, setIsSetupDismissed] = useState(
+		session.isSetupWidgetDismissed,
+	);
+	// Hidden once dismissed or once every step is done.
+	const isSetupVisible =
+		!isCollapsed && !isSetupDismissed && setupDoneCount < 4;
+
 	return (
 		<aside
 			className={`tp-sidebar ${isOpen ? "is-open" : ""} ${isCollapsed ? "is-collapsed" : ""}`}
@@ -44,7 +55,7 @@ export function SidebarNav({
 						onClick={onToggleCollapse}
 					>
 						<img
-							src="/brand/icon.png"
+							src="/brand/app-icon.svg"
 							alt="tinypush"
 							className="tp-collapsed-logo"
 						/>
@@ -72,7 +83,18 @@ export function SidebarNav({
 							className="tp-sidebar-brand"
 							onClick={onCloseMobile}
 						>
-							<img src="/brand/wordmark-light.svg" alt="tinypush" height="20" />
+							<img
+								src="/brand/wordmark-light.svg"
+								alt="tinypush"
+								height="20"
+								className="tp-logo-light"
+							/>
+							<img
+								src="/brand/wordmark-dark.svg"
+								alt="tinypush"
+								height="20"
+								className="tp-logo-dark"
+							/>
 						</Link>
 						<button
 							type="button"
@@ -284,6 +306,54 @@ export function SidebarNav({
 					</div>
 				)}
 
+				{isSuperAdmin && (
+					<div className="tp-nav-group">
+						{!isCollapsed && <span className="tp-nav-label">Platform</span>}
+						<NavLink
+							to="/admin"
+							end
+							className="tp-side-link"
+							onClick={onCloseMobile}
+						>
+							<svg
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.8"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+							</svg>
+							<span>Admin console</span>
+						</NavLink>
+						<NavLink
+							to="/admin/logs"
+							className="tp-side-link"
+							onClick={onCloseMobile}
+						>
+							<svg
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.8"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								aria-hidden="true"
+							>
+								<polyline points="4 17 10 11 4 5" />
+								<line x1="12" y1="19" x2="20" y2="19" />
+							</svg>
+							<span>Logs</span>
+						</NavLink>
+					</div>
+				)}
+
 				<div className="tp-nav-group">
 					{!isCollapsed && <span className="tp-nav-label">Developers</span>}
 					<a
@@ -324,24 +394,38 @@ export function SidebarNav({
 					{!isCollapsed && <span>{statusLabel}</span>}
 				</Link>
 
-				{!isCollapsed && (
-					<Link
-						to={setupTarget}
-						className="tp-setup-widget"
-						onClick={onCloseMobile}
-					>
-						<div className="tp-setup-top">
-							<span>Setup progress</span>
-							<span className="tp-setup-count">{setupDoneCount}/4</span>
-						</div>
-						<div className="tp-setup-bar">
-							<span
-								style={{
-									width: `${Math.round((setupDoneCount / 4) * 100)}%`,
-								}}
-							/>
-						</div>
-					</Link>
+				{isSetupVisible && (
+					<div className="tp-setup-wrap">
+						<Link
+							to={setupTarget}
+							className="tp-setup-widget"
+							onClick={onCloseMobile}
+						>
+							<div className="tp-setup-top">
+								<span>Setup progress</span>
+								<span className="tp-setup-count">{setupDoneCount}/4</span>
+							</div>
+							<div className="tp-setup-bar">
+								<span
+									style={{
+										width: `${Math.round((setupDoneCount / 4) * 100)}%`,
+									}}
+								/>
+							</div>
+						</Link>
+						<button
+							type="button"
+							className="tp-setup-close"
+							aria-label="Hide setup progress"
+							title="Hide"
+							onClick={() => {
+								session.dismissSetupWidget();
+								setIsSetupDismissed(true);
+							}}
+						>
+							×
+						</button>
+					</div>
 				)}
 			</div>
 		</aside>

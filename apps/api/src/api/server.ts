@@ -1,11 +1,14 @@
 import { config } from "../core/config.js";
 import { rootDb, sqlClient } from "../core/db/index.js";
 import { InstanceHeartbeat } from "../core/instances.js";
+import { LogCapture } from "../core/logs.js";
 import { listenForEvents } from "../realtime/listener.js";
 import { PresenceTracker } from "../realtime/presence.js";
 import { createApp } from "./app.js";
 import { createInboxHub } from "./realtime.js";
 
+const logs = new LogCapture("api");
+logs.start();
 const instance = new InstanceHeartbeat(rootDb, "api");
 instance.start();
 const presence = new PresenceTracker(rootDb);
@@ -27,8 +30,12 @@ async function shutdown(signal: string) {
 	await unlisten();
 	await presence.stop();
 	await instance.stop();
+	await logs.stop();
 	await sqlClient.end({ timeout: 5 });
 	process.exit(0);
 }
+process.on("unhandledRejection", (e) =>
+	console.error("unhandled rejection", e),
+);
 process.once("SIGINT", () => void shutdown("SIGINT"));
 process.once("SIGTERM", () => void shutdown("SIGTERM"));

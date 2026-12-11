@@ -7,6 +7,7 @@ import {
 	primaryKey,
 	text,
 	timestamp,
+	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
 
@@ -25,16 +26,58 @@ const projectRef = () =>
 export const organizations = pgTable("organizations", {
 	id: id(),
 	name: text("name").notNull(),
+	// Set by a super admin: API keys, inbox tokens and dashboard access are
+	// refused until cleared. Data is kept.
+	suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+	suspendedReason: text("suspended_reason"),
 	createdAt: createdAt(),
 });
 
-export const users = pgTable("users", {
-	id: id(),
-	organizationId: orgRef(),
-	email: text("email").notNull().unique(),
-	passwordHash: text("password_hash").notNull(),
-	createdAt: createdAt(),
-});
+export const users = pgTable(
+	"users",
+	{
+		id: id(),
+		organizationId: orgRef(),
+		email: text("email").notNull().unique(),
+		passwordHash: text("password_hash"),
+		// "admin" users can see and manage every organization (super admin).
+		role: text("role", { enum: ["member", "admin"] })
+			.notNull()
+			.default("member"),
+		termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
+		onboardingCompletedAt: timestamp("onboarding_completed_at", {
+			withTimezone: true,
+		}),
+		onboardingProfile: jsonb("onboarding_profile").$type<{
+			techStack?: string;
+			useCase?: string;
+			projectStage?: string;
+		}>(),
+		createdAt: createdAt(),
+	},
+	(t) => [index().on(t.organizationId)],
+);
+
+export const oauthAccounts = pgTable(
+	"oauth_accounts",
+	{
+		id: id(),
+		userId: uuid("user_id")
+			.notNull()
+			.references(() => users.id, { onDelete: "cascade" }),
+		provider: text("provider", { enum: ["google", "github"] }).notNull(),
+		providerAccountId: text("provider_account_id").notNull(),
+		email: text("email"),
+		createdAt: createdAt(),
+	},
+	(t) => [
+		uniqueIndex("oauth_accounts_provider_account_idx").on(
+			t.provider,
+			t.providerAccountId,
+		),
+		index("oauth_accounts_user_idx").on(t.userId),
+	],
+);
 
 export const projects = pgTable(
 	"projects",

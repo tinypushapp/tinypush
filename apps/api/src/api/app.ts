@@ -1,8 +1,16 @@
 import { Scalar } from "@scalar/express-api-reference";
 import express, { Router } from "express";
+import { config } from "../core/config.js";
 import { type Db, dbContext, rootDb } from "../core/db/index.js";
 import { errorHandler } from "./http/errors.js";
+import {
+	cors,
+	privateCaching,
+	requestLog,
+	securityHeaders,
+} from "./http/middleware.js";
 import { buildOpenApi } from "./http/openapi.js";
+import { rateLimit } from "./http/rate-limit.js";
 import { mountRoutes } from "./http/route.js";
 import { createInboxHub, type InboxHub } from "./realtime.js";
 import { routes } from "./routes.js";
@@ -21,8 +29,21 @@ export const createApp = ({
 	hub = createInboxHub(),
 }: AppOptions = {}) => {
 	const app = express();
+	app.disable("x-powered-by");
+	// Behind Cloudflare / a load balancer: req.ip comes from X-Forwarded-For.
+	app.set("trust proxy", true);
 	app.locals.hub = hub;
+	app.use(securityHeaders, cors, requestLog);
 	app.use((_req, _res, next) => dbContext.run(db, next));
+	app.use(
+		"/v1/auth",
+		rateLimit({ perMinute: config.authRateLimitPerMinute, name: "auth" }),
+	);
+	app.use(
+		"/v1",
+		rateLimit({ perMinute: config.rateLimitPerMinute, name: "global" }),
+		privateCaching,
+	);
 	app.use(express.json({ limit: "64kb" }));
 	app.get("/healthz", (_req, res) => {
 		res.json({ ok: true, connections: hub.size });

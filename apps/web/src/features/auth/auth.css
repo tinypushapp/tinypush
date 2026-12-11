@@ -2,8 +2,8 @@
 	min-height: 100vh;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	background: #ffffff;
-	color: rgb(0 0 0 / 0.92);
+	background: var(--bg-elevated);
+	color: rgb(var(--ink) / 0.92);
 	font-family: "Inter", system-ui, -apple-system, sans-serif;
 }
 
@@ -150,7 +150,7 @@
 	align-items: center;
 	justify-content: center;
 	padding: 32px 24px;
-	background: #ffffff;
+	background: var(--bg-elevated);
 }
 
 .tp-auth-form-wrap {
@@ -178,13 +178,13 @@
 	font-size: 28px;
 	line-height: 1.15;
 	letter-spacing: -0.03em;
-	color: rgb(0 0 0 / 0.92);
+	color: rgb(var(--ink) / 0.92);
 }
 
 .tp-auth-header p {
 	margin: 6px 0 0;
 	font-size: 14.5px;
-	color: rgb(0 0 0 / 0.55);
+	color: rgb(var(--ink) / 0.55);
 }
 
 .tp-auth-social {
@@ -200,9 +200,9 @@
 	align-items: center;
 	justify-content: center;
 	gap: 10px;
-	background: #ffffff;
-	color: rgb(0 0 0 / 0.88);
-	border: 1px solid rgb(0 0 0 / 0.14);
+	background: var(--bg-elevated);
+	color: rgb(var(--ink) / 0.88);
+	border: 1px solid rgb(var(--ink) / 0.14);
 	border-radius: 8px;
 	font-size: 14px;
 	font-weight: 500;
@@ -213,8 +213,8 @@
 }
 
 .tp-social-btn:hover {
-	background: #f5f5f4;
-	border-color: rgb(0 0 0 / 0.24);
+	background: var(--bg-subtle);
+	border-color: rgb(var(--ink) / 0.24);
 }
 
 .tp-auth-notice {
@@ -222,7 +222,7 @@
 	padding: 10px 12px;
 	font-size: 13px;
 	line-height: 1.45;
-	color: #bf5000;
+	color: var(--link);
 	background: rgb(255 103 0 / 0.06);
 	border: 1px solid rgb(255 103 0 / 0.25);
 	border-radius: 8px;
@@ -233,7 +233,7 @@
 	align-items: center;
 	gap: 12px;
 	font-size: 12px;
-	color: rgb(0 0 0 / 0.42);
+	color: rgb(var(--ink) / 0.42);
 }
 
 .tp-auth-divider::before,
@@ -241,13 +241,18 @@
 	content: "";
 	flex: 1;
 	height: 1px;
-	background: rgb(0 0 0 / 0.08);
+	background: rgb(var(--ink) / 0.08);
 }
 
 .tp-auth-form {
 	display: flex;
 	flex-direction: column;
 	gap: 14px;
+}
+
+/* Reserves the widget height so the form doesn't jump when it loads. */
+.tp-auth-turnstile {
+	min-height: 65px;
 }
 
 .tp-field {
@@ -259,7 +264,7 @@
 .tp-field span {
 	font-size: 13px;
 	font-weight: 500;
-	color: rgb(0 0 0 / 0.78);
+	color: rgb(var(--ink) / 0.78);
 }
 
 .tp-field input {
@@ -267,9 +272,9 @@
 	padding: 0 12px;
 	font-family: inherit;
 	font-size: 14px;
-	color: rgb(0 0 0 / 0.92);
-	background: #ffffff;
-	border: 1px solid rgb(0 0 0 / 0.14);
+	color: rgb(var(--ink) / 0.92);
+	background: var(--bg-elevated);
+	border: 1px solid rgb(var(--ink) / 0.14);
 	border-radius: 8px;
 	outline: none;
 	transition:
@@ -286,8 +291,8 @@
 	height: 44px;
 	margin-top: 4px;
 	padding: 0 18px;
-	background: #0a0a0a;
-	color: #ffffff;
+	background: var(--strong);
+	color: var(--on-strong);
 	border: 0;
 	border-radius: 8px;
 	font-size: 14px;
@@ -296,25 +301,291 @@
 	transition: background-color 150ms ease;
 }
 
-.tp-auth-submit:hover:not(:disabled) {
-	background: #ff6700;
-}
-
 .tp-auth-submit:disabled {
 	opacity: 0.6;
 	cursor: not-allowed;
+}
+
+.tp-auth-submit:hover:not(:disabled) {
+	background: #ff6700;
 }
 
 .tp-auth-switch {
 	margin: 4px 0 0;
 	text-align: center;
 	font-size: 13.5px;
-	color: rgb(0 0 0 / 0.55);
+	color: rgb(var(--ink) / 0.55);
 }
 
 .tp-auth-switch a {
-	color: rgb(0 0 0 / 0.9);
+	color: rgb(var(--ink) / 0.9);
 	font-weight: 500;
 	text-decoration: underline;
 	text-underline-offset: 3px;
+}
+
+.tp-auth-legal-note {
+	margin: -8px 0 0;
+	font-size: 12px;
+	line-height: 1.5;
+	text-align: center;
+	color: rgb(var(--ink) / 0.5);
+}
+
+.tp-auth-legal-note a,
+.tp-auth-terms a {
+	color: rgb(var(--ink) / 0.85);
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.tp-auth-terms {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin-top: 2px;
+	font-size: 13px;
+	line-height: 1.45;
+	color: rgb(var(--ink) / 0.68);
+	cursor: pointer;
+}
+
+.tp-auth-terms input[type="checkbox"] {
+	margin: 2px 0 0;
+	width: 16px;
+	height: 16px;
+	flex: none;
+	accent-color: #ff6700;
+	cursor: pointer;
+}
+
+.tp-onboarding-wrap {
+	max-width: 460px;
+}
+
+.tp-onboarding-eyebrow {
+	display: inline-block;
+	margin-bottom: 6px;
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 11px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #ff6700;
+}
+
+.tp-field-label-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.tp-field-optional {
+	font-size: 11.5px;
+	font-weight: 400;
+	color: rgb(var(--ink) / 0.42);
+}
+
+.tp-pill-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.tp-pill {
+	height: 34px;
+	padding: 0 12px;
+	border-radius: 999px;
+	border: 1px solid rgb(var(--ink) / 0.14);
+	background: var(--bg-elevated);
+	color: rgb(var(--ink) / 0.78);
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background-color 150ms ease,
+		border-color 150ms ease,
+		color 150ms ease;
+}
+
+.tp-pill:hover {
+	background: var(--bg-subtle);
+	border-color: rgb(var(--ink) / 0.26);
+}
+
+.tp-pill.is-selected {
+	background: rgb(255 103 0 / 0.1);
+	border-color: #ff6700;
+	color: #ff6700;
+}
+
+.tp-inline-link-btn {
+	padding: 0;
+	border: 0;
+	background: none;
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: 500;
+	color: rgb(var(--ink) / 0.9);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+/* Onboarding vertical stepper accordion */
+.tp-stepper {
+	display: flex;
+	flex-direction: column;
+}
+
+.tp-stepper-item {
+	display: grid;
+	grid-template-columns: 32px minmax(0, 1fr);
+	gap: 14px;
+}
+
+.tp-stepper-rail {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.tp-stepper-circle {
+	width: 32px;
+	height: 32px;
+	flex-shrink: 0;
+	border-radius: 999px;
+	border: 1px solid rgb(var(--ink) / 0.14);
+	background: var(--bg-elevated);
+	color: rgb(var(--ink) / 0.65);
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 12.5px;
+	font-weight: 500;
+	display: grid;
+	place-items: center;
+	transition:
+		background-color 150ms ease,
+		border-color 150ms ease,
+		color 150ms ease;
+}
+
+.tp-stepper-item.is-completed .tp-stepper-circle {
+	border-color: rgb(var(--ink) / 0.9);
+	background: rgb(var(--ink) / 0.9);
+	color: var(--bg-elevated);
+}
+
+.tp-stepper-item.is-open .tp-stepper-circle {
+	border-color: #ff6700;
+	background: rgb(255 103 0 / 0.1);
+	color: #ff6700;
+}
+
+.tp-stepper-line {
+	width: 1px;
+	flex: 1;
+	min-height: 18px;
+	margin: 6px 0;
+	background: rgb(var(--ink) / 0.1);
+}
+
+.tp-stepper-content {
+	padding-bottom: 20px;
+}
+
+.tp-stepper-item.is-last .tp-stepper-content {
+	padding-bottom: 4px;
+}
+
+.tp-stepper-trigger {
+	width: 100%;
+	min-height: 32px;
+	padding: 4px 0;
+	border: 0;
+	background: none;
+	text-align: left;
+	cursor: pointer;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 3px;
+	font-family: inherit;
+}
+
+.tp-stepper-title-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 10px;
+	width: 100%;
+}
+
+.tp-stepper-title {
+	font-size: 14px;
+	font-weight: 500;
+	color: rgb(var(--ink) / 0.72);
+	transition: color 150ms ease;
+}
+
+.tp-stepper-item.is-open .tp-stepper-title,
+.tp-stepper-trigger:hover .tp-stepper-title {
+	color: rgb(var(--ink) / 0.95);
+}
+
+.tp-stepper-badge {
+	font-family: "Geist Mono", ui-monospace, monospace;
+	font-size: 10.5px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: rgb(var(--ink) / 0.42);
+	flex-shrink: 0;
+}
+
+.tp-stepper-summary {
+	font-size: 12.5px;
+	color: #ff6700;
+	font-weight: 500;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tp-stepper-panel {
+	margin-top: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.tp-stepper-actions {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.tp-stepper-next {
+	height: 30px;
+	padding: 0 12px;
+	border-radius: 7px;
+	border: 1px solid rgb(var(--ink) / 0.14);
+	background: var(--bg-elevated);
+	color: rgb(var(--ink) / 0.88);
+	font-family: inherit;
+	font-size: 12.5px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background-color 150ms ease,
+		border-color 150ms ease;
+}
+
+.tp-stepper-next:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.tp-stepper-next:hover:not(:disabled) {
+	background: var(--bg-subtle);
+	border-color: rgb(var(--ink) / 0.28);
 }

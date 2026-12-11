@@ -11,7 +11,7 @@
 	gap: 16px;
 	flex-wrap: wrap;
 	padding-bottom: 20px;
-	border-bottom: 1px solid rgb(0 0 0 / 0.08);
+	border-bottom: 1px solid rgb(var(--ink) / 0.08);
 }
 
 .tp-sys-title-row {
@@ -26,22 +26,22 @@
 	font-weight: 600;
 	font-size: 28px;
 	letter-spacing: -0.03em;
-	color: rgb(0 0 0 / 0.92);
+	color: rgb(var(--ink) / 0.92);
 }
 
 .tp-sys-subtitle {
 	margin: 6px 0 0;
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 12px;
-	color: rgb(0 0 0 / 0.5);
+	color: rgb(var(--ink) / 0.5);
 }
 
 .tp-sys-refresh {
 	height: 36px;
 	padding: 0 14px;
-	background: #ffffff;
-	color: rgb(0 0 0 / 0.85);
-	border: 1px solid rgb(0 0 0 / 0.14);
+	background: var(--bg-elevated);
+	color: rgb(var(--ink) / 0.85);
+	border: 1px solid rgb(var(--ink) / 0.14);
 	border-radius: 8px;
 	font-size: 13px;
 	font-weight: 500;
@@ -51,14 +51,14 @@
 		border-color 150ms ease;
 }
 
-.tp-sys-refresh:hover:not(:disabled) {
-	background: #f5f5f4;
-	border-color: rgb(0 0 0 / 0.24);
-}
-
 .tp-sys-refresh:disabled {
 	opacity: 0.6;
 	cursor: not-allowed;
+}
+
+.tp-sys-refresh:hover:not(:disabled) {
+	background: var(--bg-subtle);
+	border-color: rgb(var(--ink) / 0.24);
 }
 
 .tp-status-badge {
@@ -70,27 +70,27 @@
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 11.5px;
 	font-weight: 500;
-	border: 1px solid rgb(0 0 0 / 0.08);
-	background: #f5f5f4;
-	color: rgb(0 0 0 / 0.72);
+	border: 1px solid rgb(var(--ink) / 0.08);
+	background: var(--bg-subtle);
+	color: rgb(var(--ink) / 0.72);
 }
 
 .tp-status-badge.is-ok {
 	background: rgb(22 163 74 / 0.08);
 	border-color: rgb(22 163 74 / 0.25);
-	color: #15803d;
+	color: var(--ok-text);
 }
 
 .tp-status-badge.is-warn {
 	background: rgb(255 103 0 / 0.08);
 	border-color: rgb(255 103 0 / 0.3);
-	color: #bf5000;
+	color: var(--link);
 }
 
 .tp-status-badge.is-down {
 	background: rgb(220 38 38 / 0.08);
 	border-color: rgb(220 38 38 / 0.25);
-	color: #b91c1c;
+	color: var(--danger-text);
 }
 
 .tp-sys-grid {
@@ -110,8 +110,8 @@
 	flex-direction: column;
 	gap: 10px;
 	padding: 20px;
-	background: #ffffff;
-	border: 1px solid rgb(0 0 0 / 0.08);
+	background: var(--bg-elevated);
+	border: 1px solid rgb(var(--ink) / 0.08);
 	border-radius: 12px;
 }
 
@@ -127,7 +127,7 @@
 	font-size: 11px;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
-	color: rgb(0 0 0 / 0.5);
+	color: rgb(var(--ink) / 0.5);
 }
 
 .tp-sys-metric {
@@ -136,14 +136,14 @@
 	font-size: 26px;
 	line-height: 1.15;
 	letter-spacing: -0.03em;
-	color: rgb(0 0 0 / 0.92);
+	color: rgb(var(--ink) / 0.92);
 }
 
 .tp-sys-detail {
 	margin: 0;
 	font-size: 13.5px;
 	line-height: 1.55;
-	color: rgb(0 0 0 / 0.58);
+	color: rgb(var(--ink) / 0.58);
 }
 
 .tp-sys-error-text {
@@ -156,9 +156,9 @@
 	padding: 8px 10px;
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 12px;
-	color: rgb(0 0 0 / 0.88);
-	background: #f5f5f4;
-	border: 1px solid rgb(0 0 0 / 0.08);
+	color: rgb(var(--ink) / 0.88);
+	background: var(--bg-subtle);
+	border: 1px solid rgb(var(--ink) / 0.08);
 	border-radius: 6px;
 }
 
@@ -168,7 +168,7 @@
 	gap: 8px 14px;
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 12px;
-	color: rgb(0 0 0 / 0.58);
+	color: rgb(var(--ink) / 0.58);
 }
 
 .tp-sys-queue-stats .is-fail {
@@ -191,20 +191,20 @@
 .tp-sys-error-box strong {
 	display: block;
 	font-size: 14.5px;
-	color: #b91c1c;
+	color: var(--danger-text);
 }
 
 .tp-sys-error-box p {
 	margin: 4px 0 0;
 	font-size: 13.5px;
-	color: rgb(0 0 0 / 0.65);
+	color: rgb(var(--ink) / 0.65);
 }
 
 .tp-sys-retry {
 	height: 36px;
 	padding: 0 14px;
-	background: #0a0a0a;
-	color: #ffffff;
+	background: var(--strong);
+	color: var(--on-strong);
 	border: 0;
 	border-radius: 8px;
 	font-size: 13px;
@@ -220,7 +220,7 @@
 	height: 28px;
 	width: 60%;
 	border-radius: 6px;
-	background: #f5f5f4;
+	background: var(--bg-subtle);
 }
 
 .tp-skel-bar.is-short {
@@ -230,8 +230,8 @@
 
 .tp-sys-pipeline {
 	padding: 20px;
-	background: #f5f5f4;
-	border: 1px solid rgb(0 0 0 / 0.08);
+	background: var(--bg-subtle);
+	border: 1px solid rgb(var(--ink) / 0.08);
 	border-radius: 12px;
 }
 
@@ -254,7 +254,7 @@
 
 .tp-sys-pipeline-head span {
 	font-size: 12.5px;
-	color: rgb(0 0 0 / 0.5);
+	color: rgb(var(--ink) / 0.5);
 }
 
 .tp-sys-pipeline-steps {
@@ -265,8 +265,8 @@
 
 .tp-sys-pipeline-step {
 	padding: 12px 14px;
-	background: #ffffff;
-	border: 1px solid rgb(0 0 0 / 0.08);
+	background: var(--bg-elevated);
+	border: 1px solid rgb(var(--ink) / 0.08);
 	border-radius: 8px;
 	display: flex;
 	flex-direction: column;
@@ -277,10 +277,10 @@
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 12px;
 	font-weight: 500;
-	color: rgb(0 0 0 / 0.9);
+	color: rgb(var(--ink) / 0.9);
 }
 
 .tp-sys-pipeline-step span {
 	font-size: 12.5px;
-	color: rgb(0 0 0 / 0.55);
+	color: rgb(var(--ink) / 0.55);
 }

@@ -1,6 +1,8 @@
 import type { Request, Response, Router } from "express";
 import type { z } from "zod";
 import {
+	requireActiveOrg,
+	requireAdmin,
 	requireApiKey,
 	requireEndUser,
 	requireUser,
@@ -12,11 +14,11 @@ import {
 	type UserAuth,
 } from "./auth-context.js";
 
-export type AuthMode = "none" | "user" | "apiKey" | "endUser";
+export type AuthMode = "none" | "user" | "admin" | "apiKey" | "endUser";
 type Method = "get" | "post" | "put" | "patch" | "delete";
 type Schema = z.ZodType;
 
-type AuthFor<A extends AuthMode> = A extends "user"
+type AuthFor<A extends AuthMode> = A extends "user" | "admin"
 	? UserAuth
 	: A extends "apiKey"
 		? ApiKeyAuth
@@ -64,6 +66,10 @@ export interface RouteDef<
 	status?: number;
 	/** The handler writes the response itself (e.g. Server-Sent Events) and keeps it open. */
 	stream?: boolean;
+	/** The handler sends a redirect response itself (e.g. OAuth). */
+	redirect?: boolean;
+	/** user routes only: still answer for a suspended organization (e.g. /v1/me). */
+	allowSuspended?: boolean;
 	/** endUser routes only: also accept the token as ?token= (for EventSource). */
 	tokenInQuery?: boolean;
 	handler: (ctx: HandlerContext<B, P, Q, H, A>) => Promise<z.input<R>>;
@@ -87,11 +93,16 @@ export const route = <
 const authMiddleware = (r: AnyRoute) => {
 	switch (r.auth as AuthMode) {
 		case "user":
-			return [requireUser];
+			return r.allowSuspended ? [requireUser] : [requireUser, requireActiveOrg];
+		case "admin":
+			return [requireUser, requireAdmin];
 		case "apiKey":
-			return [requireApiKey];
+			return [requireApiKey, requireActiveOrg];
 		case "endUser":
-			return [requireEndUser({ allowQueryToken: r.tokenInQuery ?? false })];
+			return [
+				requireEndUser({ allowQueryToken: r.tokenInQuery ?? false }),
+				requireActiveOrg,
+			];
 		default:
 			return [];
 	}
@@ -112,7 +123,7 @@ export function mountRoutes(router: Router, routes: AnyRoute[]) {
 				req,
 				res,
 			});
-			if (r.stream) return;
+			if (r.stream || r.redirect) return;
 			const status = successStatus(r);
 			if (status === 204) res.status(204).end();
 			else res.status(status).json(out);

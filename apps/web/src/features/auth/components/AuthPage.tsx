@@ -1,11 +1,19 @@
-import { type FormEvent, useState } from "react";
-import { Link, Navigate } from "react-router";
+import type { FormEvent } from "react";
+import { Link, Navigate, useSearchParams } from "react-router";
+import { ApiError } from "../../../api.ts";
 import { ErrorBanner } from "../../../components/shared/index.ts";
+import {
+	PRIVACY_URL,
+	TERMS_URL,
+	TURNSTILE_SITE_KEY,
+} from "../../../lib/config.ts";
 import { readFormValues } from "../../../lib/form.ts";
 import { session } from "../../../session.ts";
 import { type AuthMode, useAuthMutation } from "../hooks/useAuthMutation.ts";
+import { authService, type OAuthProvider } from "../services/auth.service.ts";
 import { AuthBrandPanel } from "./AuthBrandPanel.tsx";
 import { SocialAuthButtons } from "./SocialAuthButtons.tsx";
+import { TurnstileWidget } from "./TurnstileWidget.tsx";
 import "../auth.css";
 
 interface AuthPageProps {
@@ -13,21 +21,23 @@ interface AuthPageProps {
 }
 
 export function AuthPage({ mode }: AuthPageProps) {
-	const [socialNotice, setSocialNotice] = useState<string | null>(null);
+	const [searchParams] = useSearchParams();
 	const submit = useAuthMutation(mode);
 
 	if (session.get()) return <Navigate to="/home" replace />;
 
+	const oauthErrorCode = searchParams.get("error");
+	const authError =
+		submit.error ?? (oauthErrorCode ? new ApiError(400, oauthErrorCode) : null);
+
 	function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
-		setSocialNotice(null);
 		submit.mutate(readFormValues(e.currentTarget));
 	}
 
 	function handleSocialClick(provider: "Google" | "GitHub") {
-		setSocialNotice(
-			`${provider} sign-in is coming soon — please use email and password below.`,
-		);
+		const target = provider.toLowerCase() as OAuthProvider;
+		window.location.assign(authService.getOAuthUrl(target, mode));
 	}
 
 	const isLogin = mode === "login";
@@ -39,7 +49,18 @@ export function AuthPage({ mode }: AuthPageProps) {
 			<main className="tp-auth-right">
 				<div className="tp-auth-form-wrap">
 					<div className="tp-auth-mobile-brand">
-						<img src="/brand/wordmark-light.svg" alt="tinypush" height="22" />
+						<img
+							src="/brand/wordmark-light.svg"
+							alt="tinypush"
+							height="22"
+							className="tp-logo-light"
+						/>
+						<img
+							src="/brand/wordmark-dark.svg"
+							alt="tinypush"
+							height="22"
+							className="tp-logo-dark"
+						/>
 					</div>
 
 					<header className="tp-auth-header">
@@ -53,29 +74,11 @@ export function AuthPage({ mode }: AuthPageProps) {
 
 					<SocialAuthButtons onProviderClick={handleSocialClick} />
 
-					{socialNotice && (
-						<p className="tp-auth-notice" role="status">
-							{socialNotice}
-						</p>
-					)}
-
 					<div className="tp-auth-divider" aria-hidden="true">
 						<span>or continue with email</span>
 					</div>
 
 					<form className="tp-auth-form" onSubmit={handleSubmit}>
-						{!isLogin && (
-							<label className="tp-field">
-								<span>Organization name</span>
-								<input
-									name="organizationName"
-									placeholder="Acme Inc."
-									required
-									maxLength={100}
-								/>
-							</label>
-						)}
-
 						<label className="tp-field">
 							<span>Email</span>
 							<input
@@ -99,7 +102,14 @@ export function AuthPage({ mode }: AuthPageProps) {
 							/>
 						</label>
 
-						<ErrorBanner error={submit.error} />
+						{!isLogin && TURNSTILE_SITE_KEY && (
+							<TurnstileWidget
+								siteKey={TURNSTILE_SITE_KEY}
+								resetSignal={submit.error}
+							/>
+						)}
+
+						<ErrorBanner error={authError} />
 
 						<button
 							type="submit"
@@ -115,6 +125,20 @@ export function AuthPage({ mode }: AuthPageProps) {
 									: "Create account"}
 						</button>
 					</form>
+
+					{!isLogin && (
+						<p className="tp-auth-legal-note">
+							By continuing, you agree to our{" "}
+							<a href={TERMS_URL} target="_blank" rel="noreferrer">
+								Terms of Service
+							</a>{" "}
+							and{" "}
+							<a href={PRIVACY_URL} target="_blank" rel="noreferrer">
+								Privacy Policy
+							</a>
+							.
+						</p>
+					)}
 
 					<p className="tp-auth-switch">
 						{isLogin ? (

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 import { config } from "../../../core/config.js";
 
@@ -60,4 +61,43 @@ export async function verifyEndUserToken(
 		throw new Error("bad claims");
 	}
 	return { sub, org, project };
+}
+
+const OAUTH_STATE_AUDIENCE = "oauth_state";
+
+export interface OAuthStateClaims {
+	provider: "google" | "github";
+	redirectUri: string;
+	callbackUrl: string;
+}
+
+export const signOAuthState = (c: OAuthStateClaims) =>
+	new SignJWT({
+		provider: c.provider,
+		redirectUri: c.redirectUri,
+		callbackUrl: c.callbackUrl,
+	})
+		.setProtectedHeader({ alg: "HS256" })
+		.setAudience(OAUTH_STATE_AUDIENCE)
+		.setJti(randomUUID())
+		.setIssuedAt()
+		.setExpirationTime("10m")
+		.sign(config.jwtSecret);
+
+export async function verifyOAuthState(
+	token: string,
+): Promise<OAuthStateClaims> {
+	const { payload } = await jwtVerify(token, config.jwtSecret, {
+		algorithms: ["HS256"],
+		audience: OAUTH_STATE_AUDIENCE,
+	});
+	const { provider, redirectUri, callbackUrl } = payload;
+	if (
+		(provider !== "google" && provider !== "github") ||
+		typeof redirectUri !== "string" ||
+		typeof callbackUrl !== "string"
+	) {
+		throw new Error("bad oauth state");
+	}
+	return { provider, redirectUri, callbackUrl };
 }

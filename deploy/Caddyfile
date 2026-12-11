@@ -1,0 +1,15 @@
+# /etc/caddy/Caddyfile. TLS for the API via Let's Encrypt; Cloudflare proxies
+# in front with SSL mode "Full (strict)". Replace the hostname if yours differs.
+api.tinypush.app {
+	encode gzip zstd
+
+	# SSE: stream events as they are written, never buffer.
+	@stream path /v1/inbox/stream*
+	reverse_proxy @stream 127.0.0.1:3000 {
+		flush_interval -1
+	}
+
+	reverse_proxy 127.0.0.1:3000 {
+		health_uri /healthz
+	}
+}

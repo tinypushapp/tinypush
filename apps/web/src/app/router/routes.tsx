@@ -1,6 +1,18 @@
 import { createBrowserRouter, Navigate } from "react-router";
+import {
+	AdminLayout,
+	AdminLogsPage,
+	AdminOrganizationsPage,
+	AdminOverviewPage,
+	AdminProjectsPage,
+	AdminUsersPage,
+} from "../../features/admin/index.ts";
 import { ApiKeysPage } from "../../features/api-keys/index.ts";
-import { AuthPage } from "../../features/auth/index.ts";
+import {
+	AuthPage,
+	OAuthCallbackPage,
+	OnboardingPage,
+} from "../../features/auth/index.ts";
 import { HomePage } from "../../features/home/index.ts";
 import { NotificationsPage } from "../../features/notifications/index.ts";
 import {
@@ -17,6 +29,9 @@ import { DashboardLayout } from "../layouts/DashboardLayout.tsx";
 export const router = createBrowserRouter([
 	{ path: "/login", element: <AuthPage mode="login" /> },
 	{ path: "/signup", element: <AuthPage mode="signup" /> },
+	{ path: "/onboarding", element: <OnboardingPage /> },
+	{ path: "/auth/callback", element: <OAuthCallbackPage /> },
+	{ path: "*", element: <Navigate to="/home" replace /> },
 	{
 		element: <DashboardLayout />,
 		children: [
@@ -25,6 +40,17 @@ export const router = createBrowserRouter([
 			{ path: "projects", element: <ProjectsPage /> },
 			{ path: "settings", element: <SettingsPage /> },
 			{ path: "system", element: <SystemPage /> },
+			{
+				path: "admin",
+				element: <AdminLayout />,
+				children: [
+					{ index: true, element: <AdminOverviewPage /> },
+					{ path: "organizations", element: <AdminOrganizationsPage /> },
+					{ path: "projects", element: <AdminProjectsPage /> },
+					{ path: "users", element: <AdminUsersPage /> },
+					{ path: "logs", element: <AdminLogsPage /> },
+				],
+			},
 			{
 				path: "projects/:projectId",
 				element: <ProjectLayout />,

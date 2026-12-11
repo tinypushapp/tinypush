@@ -1,5 +1,6 @@
 import { and, eq, isNull, lt, or } from "drizzle-orm";
 import type { RequestHandler } from "express";
+import { TtlCache } from "../../../core/cache.js";
 import { db, schema } from "../../../core/db/index.js";
 import { HttpError } from "../../http/errors.js";
 import { sha256 } from "./crypto.js";
@@ -100,3 +101,47 @@ export const requireEndUser =
 		}
 		next();
 	};
+
+/** Role lookups are cached briefly: admin pages poll, and roles rarely change. */
+const roleCache = new TtlCache<boolean>(30_000);
+
+/** The database role is the only source of admin rights (see scripts/promote-admin.ts). */
+export const isSuperAdmin = (u: { role: string }) => u.role === "admin";
+
+export const forgetAdminRole = (userId: string) => roleCache.delete(userId);
+
+/** Super admins only. Runs after requireUser. */
+export const requireAdmin: RequestHandler = async (req, _res, next) => {
+	const auth = req.auth;
+	if (auth?.kind !== "user") throw new HttpError(401, "unauthenticated");
+	const allowed = await roleCache.wrap(auth.userId, async () => {
+		const [u] = await db
+			.select({ role: schema.users.role, email: schema.users.email })
+			.from(schema.users)
+			.where(eq(schema.users.id, auth.userId));
+		return u ? isSuperAdmin(u) : false;
+	});
+	if (!allowed) throw new HttpError(403, "forbidden");
+	auth.isSuperAdmin = true;
+	next();
+};
+
+/** Suspension checks run on every request; cached briefly, cleared locally on change. */
+const suspendedCache = new TtlCache<boolean>(15_000);
+export const forgetOrgSuspension = (orgId: string) =>
+	suspendedCache.delete(orgId);
+
+/** Refuses requests from a suspended organization. Runs after an auth middleware. */
+export const requireActiveOrg: RequestHandler = async (req, _res, next) => {
+	const orgId = req.auth?.organizationId;
+	if (!orgId) throw new HttpError(401, "unauthenticated");
+	const isSuspended = await suspendedCache.wrap(orgId, async () => {
+		const [o] = await db
+			.select({ suspendedAt: schema.organizations.suspendedAt })
+			.from(schema.organizations)
+			.where(eq(schema.organizations.id, orgId));
+		return !!o?.suspendedAt;
+	});
+	if (isSuspended) throw new HttpError(403, "organization_suspended");
+	next();
+};

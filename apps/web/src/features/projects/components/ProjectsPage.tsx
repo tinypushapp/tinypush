@@ -10,6 +10,16 @@ import { useProjectsList } from "../hooks/useProjects.ts";
 import { CreateProjectDialog } from "./CreateProjectDialog.tsx";
 import "../projects.css";
 
+const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+
+function relativeTime(value: string) {
+	const minutes = Math.round((new Date(value).getTime() - Date.now()) / 60_000);
+	if (Math.abs(minutes) < 60) return rtf.format(minutes, "minute");
+	const hours = Math.round(minutes / 60);
+	if (Math.abs(hours) < 48) return rtf.format(hours, "hour");
+	return rtf.format(Math.round(hours / 24), "day");
+}
+
 export function ProjectsPage() {
 	const projects = useProjectsList();
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -72,6 +82,24 @@ export function ProjectsPage() {
 								</div>
 								<span className="tp-pill">Open →</span>
 							</Link>
+							<dl className="tp-project-metrics">
+								<div>
+									<dt>Sent 24h</dt>
+									<dd>{p.sentLast24h.toLocaleString()}</dd>
+								</div>
+								<div>
+									<dt>API keys</dt>
+									<dd>{p.activeApiKeys}</dd>
+								</div>
+								<div>
+									<dt>Last sent</dt>
+									<dd>
+										{p.lastNotificationAt
+											? relativeTime(p.lastNotificationAt)
+											: "Never"}
+									</dd>
+								</div>
+							</dl>
 							<div className="tp-project-card-foot">
 								<span>
 									Created <TimeDisplay value={p.createdAt} />
