@@ -73,7 +73,7 @@ export function ApiKeysPage() {
 						<div>
 							<strong>Copy your new secret key now</strong>
 							<p>
-								For security, TinyPush stores only a hash and will never show
+								For security, tinypush stores only a hash and will never show
 								this key again. The quickstart snippets below are pre-filled
 								with this key.
 							</p>

@@ -65,20 +65,86 @@
 		color: var(--text);
 	}
 
-	.tp-prose :global(.tp-code-wrap) {
-		position: relative;
+	.tp-prose :global(ul) {
+		padding-left: 20px;
+	}
+
+	.tp-prose :global(li::marker) {
+		color: var(--text-faint);
+	}
+
+	.tp-prose :global(blockquote) {
+		margin: 20px 0;
+		padding: 4px 0 4px 18px;
+		border-left: 3px solid var(--accent);
+		color: var(--text);
+	}
+
+	.tp-prose :global(blockquote p:last-child) {
+		margin-bottom: 0;
+	}
+
+	.tp-prose :global(hr) {
+		margin: 40px 0;
+		border: 0;
+		border-top: 1px solid var(--border);
+	}
+
+	.tp-prose :global(table) {
+		width: 100%;
 		margin: 20px 0 24px;
+		border-collapse: collapse;
+		font-size: 14px;
+	}
+
+	.tp-prose :global(th),
+	.tp-prose :global(td) {
+		padding: 10px 12px;
+		border-bottom: 1px solid var(--border);
+		text-align: left;
+	}
+
+	.tp-prose :global(th) {
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	.tp-prose :global(img) {
+		max-width: 100%;
+		border-radius: 10px;
+	}
+
+	.tp-prose :global(.tp-code-wrap) {
+		margin: 24px 0 28px;
+		border-radius: 12px;
+		border: 1px solid var(--border);
+		background: var(--surface-elevated);
+		overflow: hidden;
+	}
+
+	.tp-prose :global(.tp-code-bar) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 8px 10px 8px 16px;
+		border-bottom: 1px solid var(--border);
+		background: var(--surface);
+		font-family: var(--font-mono);
+		font-size: 11px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-muted);
 	}
 
 	.tp-prose :global(pre) {
 		margin: 0;
 		padding: 18px 20px;
-		border-radius: 10px;
-		border: 1px solid var(--border);
+		background-color: var(--surface-elevated) !important;
 		overflow-x: auto;
 		font-family: var(--font-mono);
 		font-size: 13.5px;
-		line-height: 1.6;
+		line-height: 1.65;
+		tab-size: 2;
 	}
 
 	.tp-prose :global(pre code) {
@@ -87,23 +153,22 @@
 	}
 
 	.tp-prose :global(.tp-code-copy) {
-		position: absolute;
-		top: 10px;
-		right: 10px;
 		padding: 4px 10px;
 		border-radius: 6px;
-		border: 1px solid rgb(255 255 255 / 0.16);
-		background: rgb(255 255 255 / 0.08);
-		color: #e5e5e5;
+		border: 1px solid var(--border);
+		background: var(--surface-elevated);
+		color: var(--text-secondary);
 		font-family: var(--font-mono);
 		font-size: 11px;
+		letter-spacing: 0;
+		text-transform: none;
 		cursor: pointer;
 		transition: background 0.15s ease, color 0.15s ease;
 	}
 
 	.tp-prose :global(.tp-code-copy:hover) {
-		background: rgb(255 255 255 / 0.16);
-		color: #ffffff;
+		background: #ffffff;
+		color: var(--text);
 	}
 
 	.tp-prose :global(.tp-code-copy[data-copied="true"]) {
@@ -113,6 +178,17 @@
 </style>
 
 <script>
+	const LANGUAGE_LABELS: Record<string, string> = {
+		ts: "TypeScript",
+		tsx: "TSX",
+		js: "JavaScript",
+		jsx: "JSX",
+		bash: "Shell",
+		sh: "Shell",
+		json: "JSON",
+		plaintext: "Text",
+	};
+
 	for (const pre of document.querySelectorAll<HTMLPreElement>(".tp-prose pre")) {
 		if (pre.parentElement?.classList.contains("tp-code-wrap")) continue;
 
@@ -120,6 +196,13 @@
 		wrap.className = "tp-code-wrap";
 		pre.parentNode?.insertBefore(wrap, pre);
 		wrap.appendChild(pre);
+
+		const bar = document.createElement("div");
+		bar.className = "tp-code-bar";
+		const label = document.createElement("span");
+		label.textContent = LANGUAGE_LABELS[pre.dataset.language ?? ""] ?? pre.dataset.language ?? "code";
+		bar.appendChild(label);
+		wrap.insertBefore(bar, pre);
 
 		const btn = document.createElement("button");
 		btn.type = "button";
@@ -142,6 +225,6 @@
 			}
 		});
 
-		wrap.appendChild(btn);
+		bar.appendChild(btn);
 	}
 </script>

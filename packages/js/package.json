@@ -1,7 +1,7 @@
 {
 	"name": "@tinypush/js",
 	"version": "0.1.0-beta.0",
-	"description": "TinyPush browser client: inbox, live updates and web push. No framework required.",
+	"description": "tinypush browser client: inbox, live updates and web push. No framework required.",
 	"license": "MIT",
 	"type": "module",
 	"sideEffects": false,

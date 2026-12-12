@@ -1,6 +1,6 @@
 # @tinypush/js
 
-Browser client for TinyPush: the notification inbox, live updates and web push. No framework required.
+Browser client for tinypush: the notification inbox, live updates and web push. No framework required.
 
 Nothing is preconfigured. You always pass the API URL and a way to get an end-user token.
 

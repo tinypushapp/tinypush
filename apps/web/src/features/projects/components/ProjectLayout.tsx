@@ -18,7 +18,7 @@ const SECTION_LABELS: Record<string, { title: string; subtitle: string }> = {
 	},
 	"api-keys": {
 		title: "API Keys",
-		subtitle: "Manage server keys and integrate TinyPush into your stack.",
+		subtitle: "Manage server keys and integrate tinypush into your stack.",
 	},
 	settings: {
 		title: "Project Settings",

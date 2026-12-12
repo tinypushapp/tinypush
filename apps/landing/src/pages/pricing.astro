@@ -1,5 +1,7 @@
 ---
+import GlowButton from "../components/GlowButton.astro";
 import PageLayout from "../layouts/PageLayout.astro";
+import { SIGNUP_URL } from "../lib/site";
 
 const features = [
 	"Real-time in-app notifications",
@@ -23,6 +25,7 @@ const features = [
 		<ul class="tp-plan-features">
 			{features.map((feature) => <li>{feature}</li>)}
 		</ul>
+		<GlowButton href={SIGNUP_URL} class="tp-plan-cta">Get started</GlowButton>
 	</div>
 </PageLayout>
 
@@ -69,6 +72,11 @@ const features = [
 		flex-direction: column;
 		gap: 10px;
 		font-size: 14px;
+	}
+
+	.tp-plan :global(.tp-plan-cta) {
+		margin-top: 28px;
+		align-self: flex-start;
 	}
 
 	.tp-plan-features li::before {

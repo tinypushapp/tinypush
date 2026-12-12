@@ -86,7 +86,7 @@ export function ProjectSettingsPage() {
 						<h2 className="tp-card-title">Web Push (VAPID)</h2>
 						<p className="tp-card-desc">
 							Per-project VAPID keypairs are automatically provisioned by
-							TinyPush. End-user browsers subscribe using their inbox token.
+							tinypush. End-user browsers subscribe using their inbox token.
 						</p>
 					</div>
 					<span className="tp-pill is-ok">Auto-provisioned</span>
