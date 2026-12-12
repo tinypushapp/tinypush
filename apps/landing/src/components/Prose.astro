@@ -40,4 +40,108 @@
 		color: var(--text);
 		font-weight: 600;
 	}
+
+	.tp-prose :global(h3) {
+		margin: 28px 0 10px;
+		font-family: var(--font-display);
+		font-size: 18px;
+		font-weight: 600;
+		letter-spacing: -0.015em;
+		color: var(--text);
+	}
+
+	.tp-prose :global(ol) {
+		margin: 0 0 16px;
+		padding-left: 20px;
+	}
+
+	.tp-prose :global(:not(pre) > code) {
+		font-family: var(--font-mono);
+		font-size: 0.875em;
+		padding: 2px 6px;
+		border-radius: 4px;
+		background: var(--surface, #f5f5f4);
+		border: 1px solid var(--border);
+		color: var(--text);
+	}
+
+	.tp-prose :global(.tp-code-wrap) {
+		position: relative;
+		margin: 20px 0 24px;
+	}
+
+	.tp-prose :global(pre) {
+		margin: 0;
+		padding: 18px 20px;
+		border-radius: 10px;
+		border: 1px solid var(--border);
+		overflow-x: auto;
+		font-family: var(--font-mono);
+		font-size: 13.5px;
+		line-height: 1.6;
+	}
+
+	.tp-prose :global(pre code) {
+		font-family: inherit;
+		font-size: inherit;
+	}
+
+	.tp-prose :global(.tp-code-copy) {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		padding: 4px 10px;
+		border-radius: 6px;
+		border: 1px solid rgb(255 255 255 / 0.16);
+		background: rgb(255 255 255 / 0.08);
+		color: #e5e5e5;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		cursor: pointer;
+		transition: background 0.15s ease, color 0.15s ease;
+	}
+
+	.tp-prose :global(.tp-code-copy:hover) {
+		background: rgb(255 255 255 / 0.16);
+		color: #ffffff;
+	}
+
+	.tp-prose :global(.tp-code-copy[data-copied="true"]) {
+		border-color: var(--accent, #ff6700);
+		color: var(--accent, #ff6700);
+	}
 </style>
+
+<script>
+	for (const pre of document.querySelectorAll<HTMLPreElement>(".tp-prose pre")) {
+		if (pre.parentElement?.classList.contains("tp-code-wrap")) continue;
+
+		const wrap = document.createElement("div");
+		wrap.className = "tp-code-wrap";
+		pre.parentNode?.insertBefore(wrap, pre);
+		wrap.appendChild(pre);
+
+		const btn = document.createElement("button");
+		btn.type = "button";
+		btn.className = "tp-code-copy";
+		btn.textContent = "Copy";
+		btn.setAttribute("aria-label", "Copy code");
+
+		btn.addEventListener("click", async () => {
+			const code = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+			try {
+				await navigator.clipboard.writeText(code);
+				btn.textContent = "Copied";
+				btn.setAttribute("data-copied", "true");
+				setTimeout(() => {
+					btn.textContent = "Copy";
+					btn.removeAttribute("data-copied");
+				}, 1800);
+			} catch {
+				// Clipboard API unavailable
+			}
+		});
+
+		wrap.appendChild(btn);
+	}
+</script>

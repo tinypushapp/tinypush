@@ -1,0 +1,195 @@
+---
+interface Props {
+	categories: string[];
+}
+
+const { categories } = Astro.props;
+---
+
+<div class="tp-blog-controls">
+	<div class="tp-blog-search-wrap">
+		<svg
+			width="15"
+			height="15"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			class="tp-blog-search-icon"
+			aria-hidden="true"
+		>
+			<circle cx="11" cy="11" r="8" />
+			<path d="m21 21-4.3-4.3" />
+		</svg>
+		<input
+			type="search"
+			placeholder="Search posts..."
+			aria-label="Search blog posts"
+			class="tp-blog-search"
+			data-blog-search
+		/>
+	</div>
+
+	{categories.length > 0 && (
+		<div class="tp-blog-categories" role="group" aria-label="Filter by category">
+			<button
+				type="button"
+				class="tp-cat-pill"
+				data-category-filter="all"
+				aria-pressed="true"
+			>
+				All
+			</button>
+			{categories.map((category) => (
+				<button
+					type="button"
+					class="tp-cat-pill"
+					data-category-filter={category}
+					aria-pressed="false"
+				>
+					{category}
+				</button>
+			))}
+		</div>
+	)}
+</div>
+
+<script>
+	const searchInput = document.querySelector<HTMLInputElement>("[data-blog-search]");
+	const categoryButtons = Array.from(
+		document.querySelectorAll<HTMLButtonElement>("[data-category-filter]"),
+	);
+	const blogItems = Array.from(
+		document.querySelectorAll<HTMLElement>("[data-blog-item]"),
+	);
+	const emptyState = document.querySelector<HTMLElement>("[data-blog-empty]");
+	const pinnedSection = document.querySelector<HTMLElement>("[data-pinned-section]");
+
+	let activeCategory = "all";
+	let searchQuery = "";
+
+	function applyFilters() {
+		let visibleCount = 0;
+
+		for (const item of blogItems) {
+			const itemCategory = item.dataset.category ?? "";
+			const itemText = item.dataset.searchText ?? "";
+			const matchesCategory =
+				activeCategory === "all" || itemCategory === activeCategory;
+			const matchesSearch =
+				searchQuery === "" || itemText.includes(searchQuery);
+
+			const isVisible = matchesCategory && matchesSearch;
+			item.hidden = !isVisible;
+			if (isVisible) visibleCount++;
+		}
+
+		if (pinnedSection) {
+			const pinnedItem = pinnedSection.querySelector<HTMLElement>("[data-blog-item]");
+			pinnedSection.hidden = pinnedItem ? pinnedItem.hidden : false;
+		}
+
+		if (emptyState) {
+			emptyState.hidden = visibleCount > 0;
+		}
+	}
+
+	searchInput?.addEventListener("input", () => {
+		searchQuery = searchInput.value.trim().toLowerCase();
+		applyFilters();
+	});
+
+	for (const btn of categoryButtons) {
+		btn.addEventListener("click", () => {
+			activeCategory = btn.dataset.categoryFilter ?? "all";
+			for (const b of categoryButtons) {
+				b.setAttribute("aria-pressed", String(b === btn));
+			}
+			applyFilters();
+		});
+	}
+</script>
+
+<style>
+	.tp-blog-controls {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		margin-bottom: 40px;
+	}
+
+	@media (min-width: 768px) {
+		.tp-blog-controls {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+	}
+
+	.tp-blog-search-wrap {
+		position: relative;
+		width: 100%;
+		max-width: 320px;
+	}
+
+	.tp-blog-search-icon {
+		position: absolute;
+		left: 12px;
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--text-muted);
+		pointer-events: none;
+	}
+
+	.tp-blog-search {
+		width: 100%;
+		padding: 9px 12px 9px 36px;
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		background: #ffffff;
+		font-family: var(--font-sans);
+		font-size: 14px;
+		color: var(--text-primary);
+		outline: none;
+		transition: border-color 0.15s ease;
+	}
+
+	.tp-blog-search::placeholder {
+		color: var(--text-muted);
+	}
+
+	.tp-blog-search:focus {
+		border-color: rgb(0 0 0 / 0.3);
+	}
+
+	.tp-blog-categories {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.tp-cat-pill {
+		padding: 6px 12px;
+		border: 1px solid var(--border);
+		border-radius: 9999px;
+		background: transparent;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-secondary);
+		cursor: pointer;
+		transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+	}
+
+	.tp-cat-pill:hover {
+		border-color: rgb(0 0 0 / 0.25);
+		color: var(--text-primary);
+	}
+
+	.tp-cat-pill[aria-pressed="true"] {
+		background: #0a0a0a;
+		border-color: #0a0a0a;
+		color: #ffffff;
+	}
+</style>

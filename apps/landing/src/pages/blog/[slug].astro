@@ -1,0 +1,156 @@
+---
+import { getCollection, render } from "astro:content";
+import MoreArticles from "../../components/blog/MoreArticles.astro";
+import PostClosingCta from "../../components/blog/PostClosingCta.astro";
+import PostSidebar from "../../components/blog/PostSidebar.astro";
+import Prose from "../../components/Prose.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
+import { formatDate } from "../../lib/date";
+
+export async function getStaticPaths() {
+	const posts = await getCollection("blog");
+	return posts.map((post) => ({
+		params: { slug: post.id },
+		props: { post },
+	}));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+
+const morePosts = (await getCollection("blog"))
+	.filter((p) => p.id !== post.id)
+	.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+	.slice(0, 3);
+
+const postUrl = Astro.site
+	? new URL(`/blog/${post.id}`, Astro.site).href
+	: `https://tinypush.dev/blog/${post.id}`;
+---
+
+<PageLayout
+	title={post.data.title}
+	description={post.data.description}
+	eyebrow={formatDate(post.data.pubDate)}
+	heading={post.data.title}
+	lede={post.data.description}
+	image={post.data.image}
+>
+	<div slot="meta" class="tp-post-meta">
+		<span class="tp-post-author">By {post.data.author}</span>
+		{post.data.tags.length > 0 && (
+			<ul class="tp-post-tags" aria-label="Tags">
+				{post.data.tags.map((tag) => (
+					<li class="tp-post-tag">{tag}</li>
+				))}
+			</ul>
+		)}
+	</div>
+
+	<div class="tp-post-layout">
+		<article class="tp-post">
+			{post.data.image && (
+				<img
+					src={post.data.image}
+					alt={post.data.title}
+					class="tp-post-cover"
+					loading="eager"
+				/>
+			)}
+			<Prose>
+				<Content />
+			</Prose>
+			<div class="tp-post-footer">
+				<a href="/blog" class="tp-post-back">&larr; Back to all posts</a>
+			</div>
+		</article>
+
+		<PostSidebar
+			headings={headings}
+			postUrl={postUrl}
+			postTitle={post.data.title}
+		/>
+	</div>
+
+	<PostClosingCta />
+	<MoreArticles posts={morePosts} />
+</PageLayout>
+
+<style>
+	.tp-post-layout {
+		display: grid;
+		gap: 48px;
+		align-items: start;
+	}
+
+	@media (min-width: 960px) {
+		.tp-post-layout {
+			grid-template-columns: minmax(0, 1fr) 280px;
+			gap: 56px;
+		}
+	}
+
+	.tp-post {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		min-width: 0;
+	}
+
+	.tp-post-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 16px;
+	}
+
+	.tp-post-author {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--text-muted);
+	}
+
+	.tp-post-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tp-post-tag {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+		padding: 2px 8px;
+		border: 1px solid var(--border);
+		border-radius: 4px;
+	}
+
+	.tp-post-cover {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		border-radius: 10px;
+		border: 1px solid var(--border);
+	}
+
+	.tp-post-footer {
+		padding-top: 32px;
+		border-top: 1px solid var(--border);
+	}
+
+	.tp-post-back {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--text-secondary);
+		text-decoration: none;
+		transition: color 0.15s ease;
+	}
+
+	.tp-post-back:hover {
+		color: var(--accent, #ff6700);
+	}
+</style>

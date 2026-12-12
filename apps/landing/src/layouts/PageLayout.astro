@@ -11,13 +11,14 @@ interface Props {
 	lede?: string;
 	noindex?: boolean;
 	schema?: Record<string, unknown>[];
+	image?: string;
 }
 
-const { title, description, eyebrow, heading, lede, noindex, schema } =
+const { title, description, eyebrow, heading, lede, noindex, schema, image } =
 	Astro.props;
 ---
 
-<BaseLayout title={`${title} | tinypush`} description={description} noindex={noindex} schema={schema}>
+<BaseLayout title={`${title} | tinypush`} description={description} noindex={noindex} schema={schema} image={image}>
 	<Header />
 	<main>
 		<section class="tp-section">
@@ -25,6 +26,7 @@ const { title, description, eyebrow, heading, lede, noindex, schema } =
 				<span class="tp-eyebrow">{eyebrow}</span>
 				<h1 class="tp-heading">{heading}</h1>
 				{lede && <p class="tp-page-lede">{lede}</p>}
+				<slot name="meta" />
 			</div>
 		</section>
 		<section class="tp-section">

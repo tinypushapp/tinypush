@@ -1,0 +1,280 @@
+---
+interface Heading {
+	depth: number;
+	slug: string;
+	text: string;
+}
+
+interface Props {
+	headings: Heading[];
+	postUrl: string;
+	postTitle: string;
+}
+
+const { headings, postUrl, postTitle } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const shareText = encodeURIComponent(postTitle);
+const shareUrl = encodeURIComponent(postUrl);
+---
+
+<aside class="tp-post-sidebar" aria-label="Article navigation and actions">
+	{tocHeadings.length > 0 && (
+		<nav class="tp-toc" aria-label="On this page">
+			<p class="tp-toc-label">On this page</p>
+			<ul class="tp-toc-list">
+				{tocHeadings.map((heading) => (
+					<li class:list={["tp-toc-item", heading.depth === 3 && "tp-toc-item-sub"]}>
+						<a href={`#${heading.slug}`} class="tp-toc-link">
+							{heading.text}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	)}
+
+	<div class="tp-share" aria-label="Share this post">
+		<button
+			type="button"
+			class="tp-share-btn"
+			data-copy-url={postUrl}
+			aria-label="Copy link"
+			title="Copy link"
+		>
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+				<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+			</svg>
+		</button>
+		<a
+			href={`https://x.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="tp-share-btn"
+			aria-label="Share on X"
+			title="Share on X"
+		>
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+				<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+			</svg>
+		</a>
+		<a
+			href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="tp-share-btn"
+			aria-label="Share on LinkedIn"
+			title="Share on LinkedIn"
+		>
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+				<path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+			</svg>
+		</a>
+	</div>
+
+	<div class="tp-cta-card">
+		<div class="tp-cta-brand">
+			<img src="/brand/app-icon.svg" alt="" width="24" height="24" class="tp-cta-icon" />
+			<span class="tp-cta-name">tinypush</span>
+		</div>
+		<h2 class="tp-cta-title">In-app notifications. One service and Postgres.</h2>
+		<p class="tp-cta-desc">
+			Store notifications in Postgres, stream them live over SSE, and catch up automatically on reconnect.
+		</p>
+		<div class="tp-cta-actions">
+			<a href="/pricing" class="tp-cta-btn tp-cta-btn-primary">
+				Get started <span aria-hidden="true">&rsaquo;</span>
+			</a>
+			<a href="/docs" class="tp-cta-btn tp-cta-btn-secondary">
+				View Docs <span aria-hidden="true">&rsaquo;</span>
+			</a>
+		</div>
+	</div>
+</aside>
+
+<script>
+	const copyBtn = document.querySelector<HTMLButtonElement>("[data-copy-url]");
+	if (copyBtn) {
+		copyBtn.addEventListener("click", async () => {
+			const url = copyBtn.dataset.copyUrl ?? window.location.href;
+			try {
+				await navigator.clipboard.writeText(url);
+				copyBtn.setAttribute("data-copied", "true");
+				setTimeout(() => copyBtn.removeAttribute("data-copied"), 1800);
+			} catch {
+				// Clipboard API unavailable
+			}
+		});
+	}
+</script>
+
+<style>
+	.tp-post-sidebar {
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+	}
+
+	@media (min-width: 960px) {
+		.tp-post-sidebar {
+			position: sticky;
+			top: 96px;
+		}
+	}
+
+	.tp-toc {
+		padding-left: 16px;
+		border-left: 1px solid var(--border);
+	}
+
+	.tp-toc-label {
+		margin: 0 0 12px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.tp-toc-list {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tp-toc-item-sub {
+		padding-left: 12px;
+	}
+
+	.tp-toc-link {
+		display: block;
+		font-size: 13.5px;
+		line-height: 1.45;
+		color: var(--text-secondary);
+		text-decoration: none;
+		transition: color 0.15s ease;
+	}
+
+	.tp-toc-link:hover {
+		color: var(--text-primary);
+	}
+
+	.tp-share {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.tp-share-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 9999px;
+		border: 1px solid var(--border);
+		background: transparent;
+		color: var(--text-secondary);
+		cursor: pointer;
+		text-decoration: none;
+		transition: border-color 0.15s ease, color 0.15s ease;
+	}
+
+	.tp-share-btn:hover {
+		border-color: rgb(0 0 0 / 0.25);
+		color: var(--text-primary);
+	}
+
+	.tp-share-btn[data-copied="true"] {
+		border-color: var(--accent, #ff6700);
+		color: var(--accent, #ff6700);
+	}
+
+	.tp-cta-card {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		padding: 20px;
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		background: #ffffff;
+	}
+
+	.tp-cta-brand {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.tp-cta-icon {
+		border-radius: 6px;
+	}
+
+	.tp-cta-name {
+		font-family: var(--font-display);
+		font-size: 15px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		color: var(--text-primary);
+	}
+
+	.tp-cta-title {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 18px;
+		font-weight: 500;
+		letter-spacing: -0.03em;
+		line-height: 1.25;
+		color: var(--text-primary);
+	}
+
+	.tp-cta-desc {
+		margin: 0;
+		font-size: 13.5px;
+		line-height: 1.55;
+		color: var(--text-secondary);
+	}
+
+	.tp-cta-actions {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin-top: 4px;
+	}
+
+	.tp-cta-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		padding: 10px 16px;
+		border-radius: 9999px;
+		font-size: 13.5px;
+		font-weight: 500;
+		text-decoration: none;
+		transition: opacity 0.15s ease, border-color 0.15s ease;
+	}
+
+	.tp-cta-btn-primary {
+		background: #0a0a0a;
+		color: #ffffff;
+	}
+
+	.tp-cta-btn-primary:hover {
+		opacity: 0.88;
+	}
+
+	.tp-cta-btn-secondary {
+		background: transparent;
+		color: var(--text-primary);
+		border: 1px solid var(--border);
+	}
+
+	.tp-cta-btn-secondary:hover {
+		border-color: rgb(0 0 0 / 0.25);
+	}
+</style>

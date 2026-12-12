@@ -8,6 +8,8 @@ interface Props {
 	noindex?: boolean;
 	/** JSON-LD structured data objects for this page. */
 	schema?: Record<string, unknown>[];
+	/** Optional Open Graph / Twitter image path (defaults to /og-image.png). */
+	image?: string;
 }
 
 const {
@@ -15,15 +17,14 @@ const {
 	description = "Send real-time in-app and web push notifications to your users. A lightweight notifications API with no infrastructure to build.",
 	noindex = false,
 	schema = [],
+	image = "/og-image.png",
 } = Astro.props;
 
 const canonicalUrl =
 	Astro.site && !noindex
 		? new URL(Astro.url.pathname, Astro.site).href
 		: undefined;
-const imageUrl = Astro.site
-	? new URL("/og-image.png", Astro.site).href
-	: undefined;
+const imageUrl = Astro.site ? new URL(image, Astro.site).href : undefined;
 ---
 
 <!doctype html>

@@ -1,0 +1,65 @@
+---
+import GlowButton from "../GlowButton.astro";
+---
+
+<section class="tp-post-closing" aria-labelledby="tp-post-closing-title">
+	<span class="tp-eyebrow">Get started</span>
+	<h2 id="tp-post-closing-title" class="tp-post-closing-title">Start building.</h2>
+	<p class="tp-post-closing-desc">
+		No credit card. No setup. Ship your first notification in under a minute.
+	</p>
+	<div class="tp-post-closing-actions">
+		<GlowButton href="/pricing">Get 25k notifications free</GlowButton>
+		<a href="/docs" class="tp-post-closing-secondary">
+			Read the docs
+		</a>
+	</div>
+</section>
+
+<style>
+	.tp-post-closing {
+		margin-top: 64px;
+		margin-inline: -24px;
+		padding: 56px 24px;
+		border-top: 1px solid var(--border);
+		border-bottom: 1px solid var(--border);
+		background: var(--surface, #f5f5f4);
+	}
+
+	.tp-post-closing-title {
+		margin: 16px 0 10px;
+		font-family: var(--font-display);
+		font-size: clamp(28px, 4vw, 38px);
+		font-weight: 500;
+		letter-spacing: -0.04em;
+		line-height: 1.1;
+		color: var(--text-primary);
+	}
+
+	.tp-post-closing-desc {
+		margin: 0 0 24px;
+		max-width: 520px;
+		font-size: 16px;
+		line-height: 1.55;
+		color: var(--text-secondary);
+	}
+
+	.tp-post-closing-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 20px;
+	}
+
+	.tp-post-closing-secondary {
+		font-size: 14px;
+		font-weight: 500;
+		color: var(--text-secondary);
+		text-decoration: none;
+		transition: color 0.15s ease;
+	}
+
+	.tp-post-closing-secondary:hover {
+		color: var(--text-primary);
+	}
+</style>
