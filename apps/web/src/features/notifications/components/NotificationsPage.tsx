@@ -3,6 +3,7 @@ import {
 	EmptyState,
 	ErrorBanner,
 	FilterBar,
+	RefreshIcon,
 	TimeDisplay,
 } from "../../../components/shared/index.ts";
 import { useFilters } from "../../../hooks/useFilters.ts";
@@ -60,8 +61,10 @@ export function NotificationsPage() {
 						className="tp-btn tp-btn-secondary tp-btn-sm"
 						onClick={() => void list.refetch()}
 						disabled={list.isFetching}
+						aria-label="Refresh notifications"
+						title="Refresh notifications"
 					>
-						{list.isFetching ? "Refreshing..." : "Refresh"}
+						<RefreshIcon spinning={list.isFetching} />
 					</button>
 					<button
 						type="button"

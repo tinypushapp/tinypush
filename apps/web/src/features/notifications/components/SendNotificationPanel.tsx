@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
-import { ErrorBanner } from "../../../components/shared/index.ts";
+import { CloseIcon, ErrorBanner } from "../../../components/shared/index.ts";
+import { Select } from "../../../components/ui/index.ts";
 import { useProjectPresence } from "../../stats/index.ts";
 import { StatusDot } from "../../system/index.ts";
 import { useSendNotification } from "../hooks/useNotifications.ts";
@@ -49,6 +50,9 @@ export function SendNotificationPanel({
 	const send = useSendNotification(projectId);
 	const presence = useProjectPresence(projectId);
 	const [userIdsText, setUserIdsText] = useState(userIds.join(", "));
+	const [selectedPreset, setSelectedPreset] = useState<string>(
+		PRESETS[0].label,
+	);
 	const [category, setCategory] = useState("comment");
 	const [payloadText, setPayloadText] = useState(
 		JSON.stringify(PRESETS[0].payload, null, 2),
@@ -136,25 +140,25 @@ export function SendNotificationPanel({
 					</p>
 				</div>
 				<div className="tp-send-presets">
-					<span className="tp-label" style={{ marginRight: 4 }}>
-						Presets:
-					</span>
-					{PRESETS.map((preset) => (
-						<button
-							key={preset.label}
-							type="button"
-							className="tp-btn tp-btn-secondary tp-btn-sm"
-							onClick={() => applyPreset(preset)}
-						>
-							{preset.label}
-						</button>
-					))}
+					<Select
+						prefix="Preset"
+						ariaLabel="Select notification preset"
+						options={PRESETS.map((p) => ({ value: p.label, label: p.label }))}
+						value={selectedPreset}
+						onChange={(label) => {
+							setSelectedPreset(label);
+							const preset = PRESETS.find((p) => p.label === label);
+							if (preset) applyPreset(preset);
+						}}
+					/>
 					<button
 						type="button"
 						className="tp-btn tp-btn-ghost tp-btn-sm"
 						onClick={() => onDone(0)}
+						aria-label="Close"
+						title="Close"
 					>
-						Close
+						<CloseIcon />
 					</button>
 				</div>
 			</div>
