@@ -1,4 +1,6 @@
 ---
+import { GITHUB_URL } from "../lib/site";
+
 const rows = [
 	{
 		name: "Managed cloud",
@@ -8,7 +10,7 @@ const rows = [
 	{
 		name: "Self-hosted",
 		detail: "Run the API, worker and Postgres yourself",
-		value: "Repo public soon",
+		value: "Source on GitHub",
 	},
 	{ name: "Pricing", detail: "Plans and limits", value: "Free during preview" },
 	{ name: "License", detail: "Open-source license", value: "TBD" },
@@ -24,13 +26,19 @@ const rows = [
 					Still early. Free to start.
 				</h2>
 				<p class="tp-pricing-sub tp-fade" style="--d: 160ms">
-					The core works today: send, inbox, live delivery with catch-up, web push, and the dashboard. APIs may still change. Self-hosting comes when the source goes public.
+					The core works today: send, inbox, live delivery with catch-up, web push, and the dashboard. APIs may still change. The source is public on GitHub, so you can run it yourself.
 				</p>
 			</div>
 
 			<div class="tp-fade tp-pricing-actions" style="--d: 220ms">
 				<a href="/changelog" class="tp-link-arrow">
 					<span>See what's new</span>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M9 6l6 6-6 6" />
+					</svg>
+				</a>
+				<a href={GITHUB_URL} class="tp-link-arrow" target="_blank" rel="noopener noreferrer">
+					<span>View on GitHub</span>
 					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M9 6l6 6-6 6" />
 					</svg>

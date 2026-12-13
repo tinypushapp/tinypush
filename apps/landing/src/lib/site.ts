@@ -9,3 +9,4 @@ export const SIGNUP_URL = `${DASHBOARD_URL}/signup`;
 export const LOGIN_URL = `${DASHBOARD_URL}/login`;
 // Interactive OpenAPI reference served by the API itself.
 export const API_DOCS_URL = `${EXAMPLE_API_URL}/docs`;
+export const GITHUB_URL = "https://github.com/tinypushapp/tinypush";

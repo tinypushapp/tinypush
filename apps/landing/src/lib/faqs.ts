@@ -23,6 +23,6 @@ export const FAQS: Faq[] = [
 	},
 	{
 		q: "How much does it cost? Can I self-host?",
-		a: "tinypush is free during the early preview. Self-hosting will be free too, once the repository goes public.",
+		a: "tinypush is free during the early preview. Self-hosting is free too: the source is on GitHub at github.com/tinypushapp/tinypush.",
 	},
 ];

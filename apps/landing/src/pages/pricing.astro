@@ -1,13 +1,20 @@
 ---
 import GlowButton from "../components/GlowButton.astro";
 import PageLayout from "../layouts/PageLayout.astro";
-import { SIGNUP_URL } from "../lib/site";
+import { GITHUB_URL, SIGNUP_URL } from "../lib/site";
 
 const features = [
 	"Real-time in-app notifications",
 	"Web push notifications",
 	"Catch-up on reconnect",
 	"Dashboard and API keys",
+];
+
+const selfHostFeatures = [
+	"Everything in the hosted service",
+	"Run the API, worker and Postgres yourself",
+	"Your data stays on your servers",
+	"No usage limits",
 ];
 ---
 
@@ -16,8 +23,9 @@ const features = [
 	description="tinypush is free during early preview: real-time in-app and web push notifications for your users, with no infrastructure to build."
 	eyebrow="Pricing"
 	heading="Free during early preview."
-	lede="Sign up and start sending at no cost while tinypush is in preview. Self-hosting will be free too, once the repository goes public."
+	lede="Sign up and start sending at no cost while tinypush is in preview. Self-hosting is free too, from the source on GitHub."
 >
+	<div class="tp-plans">
 	<div class="tp-plan">
 		<h2 class="tp-plan-name">Early preview</h2>
 		<div class="tp-plan-price">Free</div>
@@ -27,11 +35,49 @@ const features = [
 		</ul>
 		<GlowButton href={SIGNUP_URL} class="tp-plan-cta">Get started</GlowButton>
 	</div>
+
+	<div class="tp-plan is-secondary">
+		<h2 class="tp-plan-name">Self-hosted</h2>
+		<div class="tp-plan-price">Free</div>
+		<p class="tp-plan-note">Open source, on your own infrastructure</p>
+		<ul class="tp-plan-features">
+			{selfHostFeatures.map((feature) => <li>{feature}</li>)}
+		</ul>
+		<a href={GITHUB_URL} class="tp-link-arrow tp-plan-cta" target="_blank" rel="noopener noreferrer">
+			<span>View on GitHub</span>
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M9 6l6 6-6 6" />
+			</svg>
+		</a>
+	</div>
+	</div>
 </PageLayout>
 
 <style>
+	.tp-plans {
+		display: grid;
+		gap: 20px;
+		max-width: 900px;
+	}
+
+	@media (min-width: 768px) {
+		.tp-plans {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.tp-plan.is-secondary {
+		border-color: var(--border);
+		background: transparent;
+	}
+
+	.tp-plan-cta {
+		margin-top: auto;
+		padding-top: 28px;
+		align-self: flex-start;
+	}
+
 	.tp-plan {
-		max-width: 440px;
 		display: flex;
 		flex-direction: column;
 		padding: 28px;
