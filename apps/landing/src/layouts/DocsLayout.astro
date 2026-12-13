@@ -1,0 +1,164 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { getDocsNav } from "../lib/docsNav";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+	title: string;
+	description: string;
+	section: string;
+	schema?: Record<string, unknown>[];
+}
+
+const { title, description, section, schema } = Astro.props;
+const { groups, flat } = await getDocsNav();
+const path = Astro.url.pathname.replace(/\/$/, "") || "/docs";
+const index = flat.findIndex((l) => l.href === path);
+const prev = index > 0 ? flat[index - 1] : undefined;
+const next = index >= 0 ? flat[index + 1] : undefined;
+---
+
+<BaseLayout title={`${title} | tinypush docs`} description={description} schema={schema}>
+	<Header />
+	<main class="tp-container tp-docs">
+		<nav class="tp-docs-nav" aria-label="Docs">
+			{groups.map((g) => (
+				<div class="tp-docs-nav-group">
+					<span class="tp-docs-nav-title">{g.section}</span>
+					<ul>
+						{g.links.map((l) => (
+							<li>
+								<a
+									href={l.href}
+									class:list={[l.href === path && "is-current"]}
+									aria-current={l.href === path ? "page" : undefined}
+								>
+									{l.title}
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
+			<div class="tp-docs-nav-group">
+				<span class="tp-docs-nav-title">More</span>
+				<ul>
+					<li><a href="/use-cases">Use cases</a></li>
+					<li><a href="/changelog">Changelog</a></li>
+				</ul>
+			</div>
+		</nav>
+		<article class="tp-docs-main">
+			<span class="tp-eyebrow">{section}</span>
+			<h1 class="tp-docs-title">{title}</h1>
+			<p class="tp-docs-lede">{description}</p>
+			<slot />
+			<nav class="tp-docs-pager" aria-label="Previous and next">
+				{prev ? <a href={prev.href}>← {prev.title}</a> : <span />}
+				{next && <a href={next.href}>{next.title} →</a>}
+			</nav>
+		</article>
+	</main>
+	<Footer />
+</BaseLayout>
+
+<style>
+	.tp-docs {
+		display: grid;
+		gap: 40px;
+		padding: 120px 24px 96px;
+	}
+
+	@media (min-width: 900px) {
+		.tp-docs {
+			grid-template-columns: 220px minmax(0, 1fr);
+			gap: 56px;
+			padding-inline: 40px;
+		}
+
+		.tp-docs-nav {
+			position: sticky;
+			top: 104px;
+			align-self: start;
+			max-height: calc(100vh - 120px);
+			overflow-y: auto;
+		}
+	}
+
+	.tp-docs-nav-group + .tp-docs-nav-group {
+		margin-top: 24px;
+	}
+
+	.tp-docs-nav-title {
+		display: block;
+		margin-bottom: 8px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.tp-docs-nav ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tp-docs-nav a {
+		display: block;
+		padding: 5px 10px;
+		border-radius: 6px;
+		font-size: 14px;
+		color: var(--text-secondary);
+		text-decoration: none;
+	}
+
+	.tp-docs-nav a:hover {
+		color: var(--text);
+		background: var(--surface);
+	}
+
+	.tp-docs-nav a.is-current {
+		color: var(--accent-muted);
+		background: var(--accent-tint);
+		font-weight: 500;
+	}
+
+	.tp-docs-main {
+		min-width: 0;
+		max-width: 760px;
+	}
+
+	.tp-docs-title {
+		margin: 8px 0 10px;
+		font-family: var(--font-display);
+		font-size: clamp(28px, 4vw, 38px);
+		font-weight: 600;
+		letter-spacing: -0.03em;
+		color: var(--text);
+	}
+
+	.tp-docs-lede {
+		margin: 0 0 32px;
+		font-size: 17px;
+		line-height: 1.6;
+		color: var(--text-secondary);
+	}
+
+	.tp-docs-pager {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		margin-top: 64px;
+		padding-top: 24px;
+		border-top: 1px solid var(--border);
+	}
+
+	.tp-docs-pager a {
+		color: var(--accent-muted);
+		font-weight: 500;
+		text-decoration: none;
+	}
+</style>

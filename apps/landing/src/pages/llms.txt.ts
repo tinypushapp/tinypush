@@ -26,6 +26,14 @@ Key facts:
 ## Pages
 
 - [Home](${url("/")}): what tinypush does, integration examples, architecture and FAQ
+- [Docs](${url("/docs/")}): introduction and overview
+- [Quickstart](${url("/docs/quickstart/")}): API key, first notification, personal inbox
+- [Send notifications](${url("/docs/sending/")}): request fields, idempotency, batching
+- [Show notifications in your app](${url("/docs/inbox/")}): end-user tokens, inbox, live stream
+- [Web push](${url("/docs/web-push/")}): service worker and subscriptions
+- [Alerts from scripts and servers](${url("/docs/alerts/")}): cron, uptime, job and error alerts
+- [API reference](${url("/docs/api-reference/")}): every integration endpoint
+- [Use cases](${url("/use-cases/")}): what you can build, with implementation strategies
 - [Pricing](${url("/pricing/")}): free during early preview
 - [Changelog](${url("/changelog/")}): release notes
 - [About](${url("/about/")}): the team and why tinypush exists

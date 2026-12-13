@@ -1,0 +1,37 @@
+---
+title: Quickstart
+description: Get an API key, send your first notification and watch it arrive live and as a desktop push, in under five minutes.
+section: Get started
+order: 2
+---
+import CodeBlock from "../../components/CodeBlock.astro";
+import { DASHBOARD_URL } from "../../lib/site";
+import { ENV, SEND_CURL, PERSONAL_INBOX } from "../../lib/snippets";
+
+## 1. Get an API key
+
+Sign in to the <a href={DASHBOARD_URL}>tinypush dashboard</a>, open your project (one is created when you sign up), go to **API keys** and create a key. It is shown once, so copy it now.
+
+<CodeBlock snippet={ENV} />
+
+Keep the key on servers, scripts and CI secrets. Never put it in browser code.
+
+## 2. Open an inbox to receive it
+
+Save this file and run it with Node 18 or newer. It's a complete personal inbox: it trades your API key for a user token, lists notifications, streams new ones live and turns on desktop push. It needs no dependencies.
+
+<CodeBlock snippet={PERSONAL_INBOX} />
+
+Open [http://localhost:8080](http://localhost:8080) and click **Enable desktop notifications**. Push works on localhost because browsers treat it as a secure origin.
+
+## 3. Send a notification
+
+<CodeBlock snippet={SEND_CURL} />
+
+It appears in the inbox at the top of the list right away. If the tab is in the background, you also get a desktop notification. The `userIds` value `"ops"` is just an id you choose; the inbox above reads the notifications for `"ops"`.
+
+## Next
+
+- Send from Node, Python or bash: [Send notifications](/docs/sending).
+- Wire up crons, uptime checks and job failures: [Alerts from scripts and servers](/docs/alerts).
+- Add a bell to your own app: [Show notifications in your app](/docs/inbox).

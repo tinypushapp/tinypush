@@ -1,3 +1,7 @@
+---
+import { API_DOCS_URL } from "../lib/site";
+---
+
 <footer class="tp-footer">
 	<div class="tp-footer-inner">
 		<a href="/" class="tp-footer-brand" aria-label="tinypush home">
@@ -20,6 +24,7 @@
 				<ul>
 					<li><a href="/#capabilities">Features</a></li>
 					<li><a href="/#integration">Integration</a></li>
+					<li><a href="/use-cases">Use cases</a></li>
 					<li><a href="/pricing">Pricing</a></li>
 					<li><a href="/changelog">Changelog</a></li>
 					<li><a href="/about">About</a></li>
@@ -30,6 +35,7 @@
 				<div class="tp-footer-heading">Resources</div>
 				<ul>
 					<li><a href="/docs">Docs</a></li>
+					<li><a href={API_DOCS_URL} target="_blank" rel="noopener">API reference</a></li>
 					<li><a href="/blog">Blog</a></li>
 					<li><a href="/#architecture">Architecture</a></li>
 					<li><a href="/#faq">FAQ</a></li>

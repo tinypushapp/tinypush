@@ -15,7 +15,12 @@ import { mountRoutes } from "./http/route.js";
 import { createInboxHub, type InboxHub } from "./realtime.js";
 import { routes } from "./routes.js";
 
+/** Full spec, used to generate @tinypush/sdk (the dashboard needs admin calls). */
 export const openApiDocument = buildOpenApi(routes);
+/** Public spec served at /docs: admin endpoints are internal and stay out of it. */
+const publicOpenApiDocument = buildOpenApi(
+	routes.filter((r) => r.auth !== "admin"),
+);
 
 export interface AppOptions {
 	/** Database handle for every request. Tests pass a transaction. */
@@ -49,7 +54,7 @@ export const createApp = ({
 		res.json({ ok: true, connections: hub.size });
 	});
 	app.get("/openapi.json", (_req, res) => {
-		res.json(openApiDocument);
+		res.json(publicOpenApiDocument);
 	});
 	app.use("/docs", Scalar({ url: "/openapi.json" }));
 	app.use(mountRoutes(Router(), routes));

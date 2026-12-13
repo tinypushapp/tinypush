@@ -1,0 +1,40 @@
+---
+import { highlight } from "../lib/highlight";
+import type { Snippet } from "../lib/snippets";
+
+interface Props {
+	snippet?: Snippet;
+	code?: string;
+	label?: string;
+}
+
+const {
+	snippet,
+	code = snippet?.code ?? "",
+	label = snippet?.label ?? "",
+} = Astro.props;
+---
+
+<div class="tp-code-wrap" data-code-block>
+	<div class="tp-code-bar">
+		<span>{label}</span>
+		<button type="button" class="tp-code-copy" data-copy>Copy</button>
+	</div>
+	<pre><code set:html={highlight(code)} /></pre>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLElement>("[data-code-block]").forEach((block) => {
+		const button = block.querySelector<HTMLButtonElement>("[data-copy]");
+		const code = block.querySelector("code");
+		button?.addEventListener("click", async () => {
+			await navigator.clipboard.writeText(code?.textContent ?? "");
+			button.dataset.copied = "true";
+			button.textContent = "Copied";
+			setTimeout(() => {
+				button.dataset.copied = "false";
+				button.textContent = "Copy";
+			}, 1500);
+		});
+	});
+</script>

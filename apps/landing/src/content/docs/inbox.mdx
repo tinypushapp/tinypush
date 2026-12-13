@@ -1,0 +1,42 @@
+---
+title: Show notifications in your app
+description: Add a live notification bell and inbox to any web app. Issue an end-user token from your backend, then list, stream and mark notifications from the browser.
+section: Guides
+order: 11
+---
+import CodeBlock from "../../components/CodeBlock.astro";
+import { TOKEN_NODE, BROWSER_INBOX } from "../../lib/snippets";
+
+The browser never sees your API key. Instead, your backend issues a **short-lived token for the signed-in user**, and the browser uses it to talk to tinypush directly.
+
+## 1. Add a token endpoint to your backend
+
+<CodeBlock snippet={TOKEN_NODE} />
+
+`userId` must be the same id you send notifications to. Tokens last one hour by default; pass `expiresIn` (60 to 86400 seconds) to change it.
+
+## 2. Read, stream and mark in the browser
+
+<CodeBlock snippet={BROWSER_INBOX} />
+
+`render` and `setBadge` are your own UI functions. Each notification has `id`, `category`, `payload`, `metadata`, `createdAt`, `seenAt`, `readAt` and `archivedAt`.
+
+## Seen, read and archived
+
+- **Seen**: the user saw it in the list. Mark everything seen when the bell opens to clear the badge.
+- **Read**: the user opened it. Mark it read on click.
+- **Archived**: hidden from the inbox and the counts.
+
+Every state can be undone by sending `false`. To update many at once, `POST /v1/inbox/mark-all` with `{ "action": "read" }`, optionally limited to one `category`.
+
+## Counts
+
+`GET /v1/inbox/count` returns `{ unread, unseen }`. The stream also sends a `counts` event whenever they change, so a live badge needs no polling.
+
+## Reconnects and expired tokens
+
+`EventSource` reconnects by itself and tinypush replays anything missed in between. When the token expires the stream closes: fetch a new token from your endpoint and open the stream again. API calls return `401` in that case.
+
+## Next
+
+Reach users when your app isn't open: [Web push](/docs/web-push).

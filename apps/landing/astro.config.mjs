@@ -1,3 +1,4 @@
+import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
@@ -8,7 +9,7 @@ export default defineConfig({
 	markdown: {
 		shikiConfig: { theme: "github-light", wrap: false },
 	},
-	integrations: [sitemap({ filter: (page) => !page.endsWith("/404/") })],
+	integrations: [mdx(), sitemap({ filter: (page) => !page.endsWith("/404/") })],
 	vite: {
 		server: {
 			allowedHosts: [".ngrok-free.app", ".ngrok.io"],

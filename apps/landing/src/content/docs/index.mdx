@@ -1,0 +1,27 @@
+---
+title: Introduction
+description: tinypush is a small API for real-time notifications. Send from your backend, scripts or CI; your users (or you) get them live in the browser, in an inbox, and as web push.
+section: Get started
+order: 1
+---
+import { DASHBOARD_URL } from "../../lib/site";
+
+## What tinypush does
+
+You make **one HTTP call** with a list of user ids and a payload. tinypush then:
+
+- **Delivers it live** to every open tab of those users, over Server-Sent Events.
+- **Stores it in an inbox** with unread counts and seen / read / archived state, so nothing is lost when a user is offline. Missed notifications are replayed on reconnect.
+- **Sends a web push** to every browser the user enabled, even with your site closed.
+
+## Two ways people use it
+
+**Alerts to yourself or your team.** Uptime checks, cron failures, failed jobs, errors, deploys, new sales. Your script calls the API, and you get a push on your laptop or phone. See [Alerts from scripts and servers](/docs/alerts).
+
+**Notifications for your users.** A notification bell and inbox in your app, for mentions, orders and approvals. Your backend sends; your frontend reads with a short-lived token. See [Show notifications in your app](/docs/inbox).
+
+## Where to start
+
+1. Create a free account and an API key in the <a href={DASHBOARD_URL}>dashboard</a>.
+2. Follow the [Quickstart](/docs/quickstart): send a notification and see it arrive in under five minutes.
+3. Browse [use cases](/use-cases) for copy-paste recipes.

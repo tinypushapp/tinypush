@@ -1,0 +1,40 @@
+---
+title: How tinypush works
+description: Projects, API keys, user ids, payloads, categories, notification states, delivery guarantees and limits.
+section: Concepts
+order: 20
+---
+## Projects and API keys
+
+Everything lives in a **project**: its API keys, notifications and push settings. Use one project per app or environment (for example `myapp-prod` and `myapp-dev`). API keys belong to a project and can be revoked any time from the dashboard.
+
+## Users are your ids
+
+tinypush has no user accounts to sync. A recipient is any string you choose, usually your own user id. A user "exists" once you send them a notification or issue them a token.
+
+## Notifications
+
+A notification has a `payload` (what to show), an optional `category` (what kind it is) and optional `metadata` (context for you). tinypush stores the payload as-is; your UI decides how to render it. Web push uses `payload.title`, `payload.body` and `payload.url`.
+
+Each notification tracks `seenAt`, `readAt` and `archivedAt` separately, per user.
+
+## Delivery
+
+- **Live**: open tabs receive notifications over Server-Sent Events as soon as they are sent.
+- **Catch-up**: on reconnect, the stream replays everything the browser missed.
+- **Inbox**: notifications stay available through the inbox API whether or not they were delivered live.
+- **Web push**: sent in the background to every subscribed browser; expired subscriptions are cleaned up.
+
+## Auth
+
+| Who | Credential | Used for |
+| --- | --- | --- |
+| Your backend, scripts, CI | `X-API-Key` | Sending, listing and deleting notifications; issuing tokens |
+| Browser | End-user token (`Authorization: Bearer`, or `?token=` for the stream) | Reading and updating that one user's inbox, web push |
+
+## Limits
+
+- 1,000 recipients per send request.
+- 16 KB each for `payload` and `metadata`.
+- Tokens last 60 seconds to 24 hours (default 1 hour).
+- Requests are rate-limited per minute; you get `429` when over.

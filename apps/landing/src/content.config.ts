@@ -23,4 +23,14 @@ const blog = defineCollection({
 	}),
 });
 
-export const collections = { changelog, blog };
+const docs = defineCollection({
+	loader: glob({ pattern: "**/*.mdx", base: "./src/content/docs" }),
+	schema: z.object({
+		title: z.string(),
+		description: z.string(),
+		section: z.enum(["Get started", "Guides", "Concepts", "Reference"]),
+		order: z.number(),
+	}),
+});
+
+export const collections = { changelog, blog, docs };

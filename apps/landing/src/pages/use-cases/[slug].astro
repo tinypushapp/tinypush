@@ -1,0 +1,273 @@
+---
+import CodeBlock from "../../components/CodeBlock.astro";
+import GlowButton from "../../components/GlowButton.astro";
+import Prose from "../../components/Prose.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
+import { DASHBOARD_URL, SIGNUP_URL } from "../../lib/site";
+import {
+	BROWSER_INBOX,
+	ENV,
+	PERSONAL_INBOX,
+	TOKEN_NODE,
+} from "../../lib/snippets";
+import {
+	getUseCase,
+	USE_CASE_GROUPS,
+	USE_CASES,
+	type UseCase,
+} from "../../lib/useCases";
+
+export function getStaticPaths() {
+	return USE_CASES.map((useCase) => ({
+		params: { slug: useCase.slug },
+		props: { useCase },
+	}));
+}
+
+interface Props {
+	useCase: UseCase;
+}
+
+const { useCase } = Astro.props;
+// Alerts go to you; product notifications go to your users' browsers.
+const isForYourUsers = useCase.group === "product";
+const related = useCase.related
+	.map(getUseCase)
+	.filter((u): u is UseCase => Boolean(u));
+const pageUrl = new URL(`/use-cases/${useCase.slug}/`, Astro.site).href;
+const imageUrl = new URL(`/use-cases/${useCase.slug}.webp`, Astro.site).href;
+
+const schema = [
+	{
+		"@context": "https://schema.org",
+		"@type": "HowTo",
+		name: useCase.title,
+		description: useCase.metaDescription,
+		image: imageUrl,
+		step: useCase.steps.map((text, i) => ({
+			"@type": "HowToStep",
+			position: i + 1,
+			text,
+		})),
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		mainEntity: useCase.faqs.map((f) => ({
+			"@type": "Question",
+			name: f.q,
+			acceptedAnswer: { "@type": "Answer", text: f.a },
+		})),
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		itemListElement: [
+			{
+				"@type": "ListItem",
+				position: 1,
+				name: "Use cases",
+				item: new URL("/use-cases/", Astro.site).href,
+			},
+			{ "@type": "ListItem", position: 2, name: useCase.title, item: pageUrl },
+		],
+	},
+];
+---
+
+<PageLayout
+	title={useCase.metaTitle}
+	description={useCase.metaDescription}
+	eyebrow={`Use case · ${USE_CASE_GROUPS[useCase.group].title}`}
+	heading={useCase.title}
+	lede={useCase.summary}
+	schema={schema}
+>
+	<img
+		src={`/use-cases/${useCase.slug}.webp`}
+		alt={`Example notification: ${useCase.toast.title}, ${useCase.toast.body}`}
+		width="800"
+		height="420"
+		fetchpriority="high"
+		decoding="async"
+		class="tp-uc-hero"
+	/>
+
+	<Prose>
+		<h2>The problem</h2>
+		<p>{useCase.problem}</p>
+
+		<h2>How tinypush fits</h2>
+		<p>{useCase.approach}</p>
+
+		<h2>How it works</h2>
+		<ol>
+			{useCase.steps.map((step) => <li>{step}</li>)}
+		</ol>
+
+		<h2>Integration in 3 steps</h2>
+
+		<h3>1. Get your API key</h3>
+		<p>Sign in to the <a href={DASHBOARD_URL}>tinypush dashboard</a>, open your project, go to <strong>API keys</strong> and create one. Keep it on servers and CI secrets, never in browser code.</p>
+		<CodeBlock snippet={ENV} />
+
+		<h3>2. Send the notification</h3>
+		<CodeBlock snippet={useCase.code} />
+
+		<h3>3. Receive it</h3>
+		{isForYourUsers ? (
+			<>
+				<p>Your backend gives the signed-in user a short-lived token:</p>
+				<CodeBlock snippet={TOKEN_NODE} />
+				<p>The browser lists the inbox, streams new notifications and marks them read:</p>
+				<CodeBlock snippet={BROWSER_INBOX} />
+				<p>Add native push for when your site is closed: see <a href="/docs/web-push">Web push</a>. Full guide: <a href="/docs/inbox">Show notifications in your app</a>.</p>
+			</>
+		) : (
+			<>
+				<p>Alerts go to a user id you pick for yourself, like <code>ops</code>. This one file is a complete inbox for it, with live updates and desktop push. Run it with <code>node inbox.mjs</code> and open <code>http://localhost:8080</code>:</p>
+				<CodeBlock snippet={PERSONAL_INBOX} />
+				<p>Full guide: <a href="/docs/alerts">Alerts from scripts and servers</a>.</p>
+			</>
+		)}
+
+		<h2>More ideas</h2>
+		<ul>
+			{useCase.ideas.map((idea) => <li>{idea}</li>)}
+		</ul>
+
+		<h2>FAQ</h2>
+		{useCase.faqs.map((f) => (
+			<>
+				<h3>{f.q}</h3>
+				<p>{f.a}</p>
+			</>
+		))}
+	</Prose>
+
+	<div class="tp-uc-keywords">
+		<span>Also searched as:</span>
+		<ul>
+			{useCase.keywords.map((k) => <li>{k}</li>)}
+		</ul>
+	</div>
+
+	<div class="tp-uc-cta">
+		<GlowButton href={SIGNUP_URL}>Get started free</GlowButton>
+		<a href="/use-cases">← All use cases</a>
+	</div>
+
+	<h2 class="tp-uc-rel-heading">Related use cases</h2>
+	<ul class="tp-uc-rel">
+		{related.map((u) => (
+			<li>
+				<a href={`/use-cases/${u.slug}`}>
+					<img
+						src={`/use-cases/${u.slug}.webp`}
+						alt=""
+						width="800"
+						height="420"
+						loading="lazy"
+						decoding="async"
+					/>
+					<span>{u.title}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+</PageLayout>
+
+<style>
+	.tp-uc-hero {
+		display: block;
+		width: 100%;
+		max-width: 720px;
+		height: auto;
+		aspect-ratio: 800 / 420;
+		margin-bottom: 40px;
+		border: 1px solid var(--border);
+		border-radius: 14px;
+	}
+
+	.tp-uc-keywords {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		max-width: 720px;
+		margin-top: 40px;
+		font-size: 13px;
+		color: var(--text-muted);
+	}
+
+	.tp-uc-keywords ul {
+		display: contents;
+		list-style: none;
+	}
+
+	.tp-uc-keywords li {
+		padding: 3px 10px;
+		border-radius: 999px;
+		background: var(--surface);
+		color: var(--text-secondary);
+	}
+
+	.tp-uc-cta {
+		display: flex;
+		align-items: center;
+		gap: 20px;
+		margin-top: 40px;
+	}
+
+	.tp-uc-cta a {
+		color: var(--text-secondary);
+		font-size: 14px;
+	}
+
+	.tp-uc-rel-heading {
+		margin: 64px 0 16px;
+		font-family: var(--font-display);
+		font-size: 20px;
+		font-weight: 600;
+	}
+
+	.tp-uc-rel {
+		display: grid;
+		gap: 16px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 768px) {
+		.tp-uc-rel {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	.tp-uc-rel a {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		color: var(--text);
+		font-weight: 500;
+		font-size: 14px;
+		text-decoration: none;
+	}
+
+	.tp-uc-rel a:hover {
+		border-color: rgb(0 0 0 / 0.25);
+	}
+
+	.tp-uc-rel img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 800 / 420;
+	}
+
+	.tp-uc-rel span {
+		padding: 12px 14px;
+	}
+</style>

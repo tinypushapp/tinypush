@@ -5,6 +5,7 @@
 	"scripts": {
 		"dev": "astro dev --port 4321",
 		"build": "astro build",
+		"images:use-cases": "tsx scripts/use-case-images.ts",
 		"preview": "astro preview",
 		"deploy": "astro build && wrangler deploy"
 	},
@@ -12,6 +13,7 @@
 		"astro": "^7.4.14"
 	},
 	"devDependencies": {
+		"@astrojs/mdx": "^8.2.0",
 		"@astrojs/sitemap": "^3.7.7",
 		"wrangler": "^4.172.1"
 	}

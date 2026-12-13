@@ -1,0 +1,57 @@
+---
+title: Alerts from scripts and servers
+description: Use tinypush as your alert channel for cron jobs, uptime checks, backups, failed jobs, errors and deploys. A bash helper plus a one-file personal inbox.
+section: Guides
+order: 13
+---
+import CodeBlock from "../../components/CodeBlock.astro";
+import { DASHBOARD_URL } from "../../lib/site";
+import { ENV, SEND_BASH, PERSONAL_INBOX } from "../../lib/snippets";
+
+For monitoring, the recipient is you. Pick a user id for yourself or your team, such as `ops`, send alerts to it from anywhere, and read them in one inbox with desktop push.
+
+## 1. Set your key on each machine
+
+<CodeBlock snippet={ENV} />
+
+Get the key from the <a href={DASHBOARD_URL}>dashboard</a>. In CI, store it as a secret.
+
+## 2. Install the helper
+
+<CodeBlock snippet={SEND_BASH} />
+
+Now any script can alert you:
+
+```bash
+tinypush "Backup failed on db-1" "pg_dump exited 1" backup
+some-command || tinypush "some-command failed" "" cron
+```
+
+It needs `curl` and `jq`, and uses `jq` to make sure quotes and newlines in messages are always valid JSON.
+
+## 3. Run your inbox
+
+<CodeBlock snippet={PERSONAL_INBOX} />
+
+Leave it running on your laptop, or deploy it behind your own login and HTTPS to get alerts on your phone.
+
+## Recipes
+
+Each of these has a complete page with code:
+
+- [Website down alerts](/use-cases/uptime-monitoring-alerts)
+- [Cron job failures](/use-cases/cron-job-monitoring)
+- [Background job failures](/use-cases/background-job-failure-alerts)
+- [Errors and exceptions](/use-cases/error-exception-alerts)
+- [CI/CD and deploys](/use-cases/deploy-notifications)
+- [Disk, CPU and memory](/use-cases/server-resource-alerts)
+- [Backups](/use-cases/backup-job-alerts)
+- [SSL expiry](/use-cases/ssl-certificate-expiry-alerts)
+- [Script finished](/use-cases/script-finished-notifications)
+- [SSH logins](/use-cases/security-login-alerts)
+
+## Avoiding alert floods
+
+- Alert on **state changes**, not on every check.
+- Reuse an **Idempotency-Key** for the same incident, such as `disk-db1-2026121314` (host and hour).
+- Use **categories** so you can mark a whole noisy category read at once.

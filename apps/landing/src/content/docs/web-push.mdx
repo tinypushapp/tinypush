@@ -1,0 +1,34 @@
+---
+title: Web push
+description: Deliver tinypush notifications as native browser push on desktop, Android and iOS, even when your site is closed. Service worker and subscription code included.
+section: Guides
+order: 12
+---
+import CodeBlock from "../../components/CodeBlock.astro";
+import { BROWSER_PUSH, SERVICE_WORKER } from "../../lib/snippets";
+
+Once a browser subscribes, every notification sent to that user is also delivered as a native push. You don't change how you send.
+
+## 1. Serve a service worker
+
+Put this at your site root as `/sw.js`.
+
+<CodeBlock snippet={SERVICE_WORKER} />
+
+The push message is built from your payload: `title`, `body`, and `url`, which opens on click.
+
+## 2. Subscribe the browser
+
+Call this from a button click (browsers block permission prompts that aren't triggered by the user). `token` is the end-user token from [your token endpoint](/docs/inbox).
+
+<CodeBlock snippet={BROWSER_PUSH} />
+
+## Where it works
+
+- **HTTPS only**, plus `localhost` for development.
+- **Chrome, Edge, Firefox, Safari** on desktop and Android.
+- **iPhone and iPad (iOS 16.4+)**: only after the user adds your site to the Home Screen and opens it from there. Your site needs a web app manifest.
+
+## Unsubscribing
+
+Call `subscription.unsubscribe()` in the browser and `POST /v1/inbox/push/unsubscribe` with `{ "endpoint" }`. tinypush also removes subscriptions that the push service reports as expired.

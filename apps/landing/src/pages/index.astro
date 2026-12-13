@@ -7,6 +7,7 @@ import { EXAMPLE_API_URL } from "../lib/site";
 import Architecture from "../sections/Architecture.astro";
 import Capabilities from "../sections/Capabilities.astro";
 import ClosingCta from "../sections/ClosingCta.astro";
+import Customers from "../sections/Customers.astro";
 import Faq from "../sections/Faq.astro";
 import Hero from "../sections/Hero.astro";
 import InteractiveDemo from "../sections/InteractiveDemo.astro";
@@ -39,6 +40,7 @@ const schema = [
 	<Header />
 	<main>
 		<Hero />
+		<Customers />
 		<Capabilities />
 		<InteractiveDemo apiUrl={EXAMPLE_API_URL} />
 		<Architecture />
