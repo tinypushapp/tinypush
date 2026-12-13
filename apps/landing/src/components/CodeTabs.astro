@@ -1,0 +1,106 @@
+---
+import { highlight } from "../lib/highlight";
+import type { Snippet } from "../lib/snippets";
+
+interface Tab {
+	name: string;
+	snippet: Snippet;
+}
+
+interface Props {
+	tabs: Tab[];
+}
+
+const { tabs } = Astro.props;
+---
+
+<div class="tp-code-wrap" data-code-tabs>
+	<div class="tp-code-bar">
+		<div class="tp-tabs" role="tablist">
+			{tabs.map((tab, i) => (
+				<button
+					type="button"
+					role="tab"
+					class="tp-tab"
+					aria-selected={i === 0 ? "true" : "false"}
+					data-tab={i}
+				>
+					{tab.name}
+				</button>
+			))}
+		</div>
+		<button type="button" class="tp-code-copy" data-copy>Copy</button>
+	</div>
+	{tabs.map((tab, i) => (
+		<div role="tabpanel" data-panel={i} hidden={i !== 0}>
+			<div class="tp-tab-label">{tab.snippet.label}</div>
+			<pre><code set:html={highlight(tab.snippet.code)} /></pre>
+		</div>
+	))}
+</div>
+
+<style>
+	.tp-tabs {
+		display: flex;
+		gap: 4px;
+		overflow-x: auto;
+	}
+
+	.tp-tab {
+		padding: 4px 10px;
+		border: 1px solid transparent;
+		border-radius: 6px;
+		background: none;
+		color: var(--text-muted);
+		font: inherit;
+		letter-spacing: inherit;
+		text-transform: inherit;
+		cursor: pointer;
+		white-space: nowrap;
+	}
+
+	.tp-tab:hover {
+		color: var(--text);
+	}
+
+	.tp-tab[aria-selected="true"] {
+		border-color: var(--border);
+		background: var(--surface-elevated);
+		color: var(--text);
+	}
+
+	.tp-tab-label {
+		padding: 10px 20px 0;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--text-muted);
+	}
+</style>
+
+<script>
+	document.querySelectorAll<HTMLElement>("[data-code-tabs]").forEach((block) => {
+		const tabs = block.querySelectorAll<HTMLButtonElement>("[data-tab]");
+		const panels = block.querySelectorAll<HTMLElement>("[data-panel]");
+		const copy = block.querySelector<HTMLButtonElement>("[data-copy]");
+
+		for (const tab of tabs) {
+			tab.addEventListener("click", () => {
+				for (const t of tabs) {
+					t.setAttribute("aria-selected", String(t === tab));
+				}
+				for (const p of panels) p.hidden = p.dataset.panel !== tab.dataset.tab;
+			});
+		}
+
+		copy?.addEventListener("click", async () => {
+			const code = block.querySelector("[data-panel]:not([hidden]) code");
+			await navigator.clipboard.writeText(code?.textContent ?? "");
+			copy.dataset.copied = "true";
+			copy.textContent = "Copied";
+			setTimeout(() => {
+				copy.dataset.copied = "false";
+				copy.textContent = "Copy";
+			}, 1500);
+		});
+	});
+</script>

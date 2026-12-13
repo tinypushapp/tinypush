@@ -1,5 +1,6 @@
 ---
 import CodeBlock from "../../components/CodeBlock.astro";
+import CodeTabs from "../../components/CodeTabs.astro";
 import GlowButton from "../../components/GlowButton.astro";
 import Prose from "../../components/Prose.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
@@ -8,6 +9,9 @@ import {
 	BROWSER_INBOX,
 	ENV,
 	PERSONAL_INBOX,
+	STREAM_CURL,
+	STREAM_NODE,
+	STREAM_PYTHON,
 	TOKEN_NODE,
 } from "../../lib/snippets";
 import {
@@ -130,6 +134,17 @@ const schema = [
 				<p>Full guide: <a href="/docs/alerts">Alerts from scripts and servers</a>.</p>
 			</>
 		)}
+
+		<h2>Read the stream from any app</h2>
+		<p><code>GET /v1/inbox/stream</code> is plain <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">Server-Sent Events</a>, so anything that can hold an HTTP connection open can listen: CLIs, daemons, desktop and mobile apps, chat bots. Mint an end-user token with your API key, send it as <code>Authorization: Bearer</code>, and read <code>notification</code> and <code>counts</code> events. Send the last <code>id</code> you saw as <code>Last-Event-ID</code> on reconnect and anything you missed is replayed first; dedupe by id.</p>
+		<CodeTabs
+			tabs={[
+				{ name: "curl", snippet: STREAM_CURL },
+				{ name: "Node.js", snippet: STREAM_NODE },
+				{ name: "Python", snippet: STREAM_PYTHON },
+			]}
+		/>
+		<p>In a browser, use the built-in <code>EventSource</code> with <code>?token=</code> instead, since it can't send headers.</p>
 
 		<h2>More ideas</h2>
 		<ul>

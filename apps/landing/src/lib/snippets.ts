@@ -227,3 +227,123 @@ createServer(async (req, res) => {
   res.end(page);
 }).listen(8080, "127.0.0.1", () => console.log("Alerts inbox on http://localhost:8080"));`,
 };
+
+// Reading the stream outside a browser (CLI, server, desktop, mobile)
+
+/** Mint a token and open the SSE stream: the raw protocol, readable anywhere. */
+export const STREAM_CURL: Snippet = {
+	label: "curl · watch the raw stream",
+	code: `TOKEN=$(curl -fsS -X POST ${API}/v1/end-user-tokens \\
+  -H "X-API-Key: $TINYPUSH_API_KEY" -H "Content-Type: application/json" \\
+  -d '{"userId":"ops"}' | jq -r .token)
+
+curl -N ${API}/v1/inbox/stream -H "Authorization: Bearer $TOKEN"
+# retry: 3000
+#
+# event: counts
+# data: {"unread":2,"unseen":1}
+#
+# id: 0193f1c2-...
+# event: notification
+# data: {"id":"0193f1c2-...","payload":{"title":"Deploy finished"},...}`,
+};
+
+export const STREAM_NODE: Snippet = {
+	label: "Node.js 18+ · no dependencies, reconnects",
+	code: `// Reads the SSE stream with fetch, so it works in Node, Bun, Deno,
+// Electron and React Native, where there's no EventSource.
+const API = "${API}";
+
+async function getToken(userId) {
+  const r = await fetch(\`\${API}/v1/end-user-tokens\`, {
+    method: "POST",
+    headers: { "X-API-Key": process.env.TINYPUSH_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ userId }),
+  });
+  return (await r.json()).token;
+}
+
+export async function listen(userId, onEvent) {
+  let lastId;
+  for (;;) {
+    try {
+      const res = await fetch(\`\${API}/v1/inbox/stream\`, {
+        headers: {
+          Authorization: \`Bearer \${await getToken(userId)}\`,
+          ...(lastId && { "Last-Event-ID": lastId }), // replay what we missed
+        },
+      });
+      if (!res.ok) throw new Error(\`stream \${res.status}\`);
+      const decoder = new TextDecoder();
+      let buf = "";
+      for await (const chunk of res.body) {
+        buf += decoder.decode(chunk, { stream: true });
+        let end;
+        while ((end = buf.indexOf("\\n\\n")) !== -1) {
+          const msg = { event: "message", data: "" };
+          for (const line of buf.slice(0, end).split("\\n")) {
+            const [field, ...rest] = line.split(":");
+            const value = rest.join(":").trimStart();
+            if (field === "event") msg.event = value;
+            else if (field === "data") msg.data += value;
+            else if (field === "id") lastId = value;
+          }
+          buf = buf.slice(end + 2);
+          if (msg.data) onEvent(msg.event, JSON.parse(msg.data));
+        }
+      }
+    } catch (err) {
+      console.error("tinypush stream:", err.message);
+    }
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+}
+
+listen("ops", (event, data) => {
+  if (event === "notification") console.log("🔔", data.payload.title);
+  if (event === "counts") console.log("unread:", data.unread);
+});`,
+};
+
+export const STREAM_PYTHON: Snippet = {
+	label: "Python · requests, reconnects",
+	code: `import json, os, time, requests
+
+API = "${API}"
+
+def token(user_id):
+    r = requests.post(f"{API}/v1/end-user-tokens", timeout=10,
+        headers={"X-API-Key": os.environ["TINYPUSH_API_KEY"]}, json={"userId": user_id})
+    r.raise_for_status()
+    return r.json()["token"]
+
+def listen(user_id):
+    last_id = None
+    while True:
+        try:
+            headers = {"Authorization": f"Bearer {token(user_id)}"}
+            if last_id:
+                headers["Last-Event-ID"] = last_id  # replay what we missed
+            with requests.get(f"{API}/v1/inbox/stream", headers=headers,
+                              stream=True, timeout=(10, 60)) as r:
+                r.raise_for_status()
+                event, data = "message", ""
+                for line in r.iter_lines(decode_unicode=True):
+                    if line == "":  # blank line ends an event
+                        if data:
+                            yield event, json.loads(data)
+                        event, data = "message", ""
+                    elif line.startswith("event:"):
+                        event = line[6:].strip()
+                    elif line.startswith("data:"):
+                        data += line[5:].strip()
+                    elif line.startswith("id:"):
+                        last_id = line[3:].strip()
+        except requests.RequestException as e:
+            print("tinypush stream:", e)
+        time.sleep(3)
+
+for event, data in listen("ops"):
+    if event == "notification":
+        print("🔔", data["payload"]["title"])`,
+};

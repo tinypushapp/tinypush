@@ -190,7 +190,7 @@
 	};
 
 	for (const pre of document.querySelectorAll<HTMLPreElement>(".tp-prose pre")) {
-		if (pre.parentElement?.classList.contains("tp-code-wrap")) continue;
+		if (pre.closest(".tp-code-wrap")) continue;
 
 		const wrap = document.createElement("div");
 		wrap.className = "tp-code-wrap";
