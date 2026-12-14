@@ -176,14 +176,14 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 
 These are estimates for the production setup in `DEPLOY.md`: one `t3.small` or `t4g.small` (2 vCPU, 2 GB) running the API, the worker, Postgres and Caddy. The API is capped at `MemoryMax=400M` with a 256 MB V8 heap and a Postgres pool of 10. **No load test has been run yet** (see Phase 5).
 
-| What | Estimate | What limits it |
-| --- | --- | --- |
-| Live SSE connections at once | ~3–5k comfortably, ~8–10k at most | API memory cap (each connection costs about 20–40 KB across Node, the kernel and Caddy) |
-| SSE heartbeats (every 15 s) | ~330 writes/s at 5k connections | Not a concern |
-| Send requests | ~300/s at peak | One commit with a disk flush per send (see Phase 5) |
-| Notifications sent in batches | thousands/s | Rows are cheap; live fan-out becomes the limit next |
-| Live deliveries | a few hundred to ~1k/s | One `pg_notify` plus a row load per recipient |
-| Inbox reads (list and counts) | a few hundred/s | CPU and the 10-connection pool |
+| What                          | Estimate                          | What limits it                                                                          |
+| ----------------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
+| Live SSE connections at once  | ~3–5k comfortably, ~8–10k at most | API memory cap (each connection costs about 20–40 KB across Node, the kernel and Caddy) |
+| SSE heartbeats (every 15 s)   | ~330 writes/s at 5k connections   | Not a concern                                                                           |
+| Send requests                 | ~300/s at peak                    | One commit with a disk flush per send (see Phase 5)                                     |
+| Notifications sent in batches | thousands/s                       | Rows are cheap; live fan-out becomes the limit next                                     |
+| Live deliveries               | a few hundred to ~1k/s            | One `pg_notify` plus a row load per recipient                                           |
+| Inbox reads (list and counts) | a few hundred/s                   | CPU and the 10-connection pool                                                          |
 
 Usually about 5–10% of an app's users are online at once, so one instance can serve roughly **50k–100k monthly active end-users** across all customers.
 
