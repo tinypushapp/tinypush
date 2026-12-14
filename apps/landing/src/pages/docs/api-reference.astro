@@ -1,8 +1,11 @@
 ---
 import Prose from "../../components/Prose.astro";
 import DocsLayout from "../../layouts/DocsLayout.astro";
+import { buildApiReferenceMarkdown } from "../../lib/docMarkdown";
 import { getEndpoints } from "../../lib/openapi";
 import { API_DOCS_URL, DASHBOARD_URL, EXAMPLE_API_URL } from "../../lib/site";
+
+const markdown = buildApiReferenceMarkdown(Astro.site?.origin);
 
 const endpoints = getEndpoints();
 const groups = [
@@ -27,6 +30,7 @@ const groups = [
 	title="API reference"
 	description="Every tinypush endpoint you integrate with: parameters, request bodies and auth. Generated from the OpenAPI spec the API is built from."
 	section="Reference"
+	markdown={markdown}
 >
 	<Prose>
 		<p>Base URL: <code>{EXAMPLE_API_URL}</code>. Get an API key from the <a href={DASHBOARD_URL}>dashboard</a>. Errors are JSON: <code>{`{ "error": "...", "issues"?: [...] }`}</code>.</p>

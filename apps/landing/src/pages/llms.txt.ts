@@ -25,9 +25,11 @@ Key facts:
 
 ## Pages
 
+- [Agent Skill (SKILL.md)](${url("/SKILL.md")}): complete copy-paste integration skill for Cursor, Claude Code, Codex, and Windsurf
 - [Home](${url("/")}): what tinypush does, integration examples, architecture and FAQ
 - [Docs](${url("/docs/")}): introduction and overview
 - [Quickstart](${url("/docs/quickstart/")}): API key, first notification, personal inbox
+- [AI coding agents](${url("/docs/ai-agents/")}): using SKILL.md and prompts with Cursor, Claude Code, and other AI tools
 - [Send notifications](${url("/docs/sending/")}): request fields, idempotency, batching
 - [Show notifications in your app](${url("/docs/inbox/")}): end-user tokens, inbox, live stream
 - [Web push](${url("/docs/web-push/")}): service worker and subscriptions

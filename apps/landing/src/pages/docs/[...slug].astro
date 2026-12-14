@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import Prose from "../../components/Prose.astro";
 import DocsLayout from "../../layouts/DocsLayout.astro";
+import { resolveDocMarkdown } from "../../lib/docMarkdown";
 
 export async function getStaticPaths() {
 	const docs = await getCollection("docs");
@@ -13,12 +14,20 @@ export async function getStaticPaths() {
 
 const { doc } = Astro.props;
 const { Content } = await render(doc);
+const markdown = resolveDocMarkdown({
+	title: doc.data.title,
+	description: doc.data.description,
+	body: doc.body ?? "",
+	siteOrigin: Astro.site?.origin,
+});
 ---
 
 <DocsLayout
 	title={doc.data.title}
 	description={doc.data.description}
 	section={doc.data.section}
+	markdown={markdown}
+	primaryAiCopyMode={doc.id === "ai-agents" ? "skill" : "page"}
 >
 	<Prose><Content /></Prose>
 </DocsLayout>

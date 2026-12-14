@@ -1,0 +1,236 @@
+---
+interface Props {
+	pageMarkdown: string;
+	skillMarkdown: string;
+	skillUrl?: string;
+	primaryMode?: "page" | "skill";
+}
+
+const {
+	pageMarkdown,
+	skillMarkdown,
+	skillUrl = "/SKILL.md",
+	primaryMode = "page",
+} = Astro.props;
+
+const primaryLabel = primaryMode === "skill" ? "Copy SKILL.md" : "Copy for AI";
+---
+
+<div class="tp-ai-copy" data-ai-copy data-primary-mode={primaryMode}>
+	<div class="tp-ai-copy-group">
+		<button type="button" class="tp-ai-copy-btn" data-ai-primary>
+			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<rect x="9" y="9" width="13" height="13" rx="2" />
+				<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+			</svg>
+			<span data-ai-label>{primaryLabel}</span>
+		</button>
+		<button
+			type="button"
+			class="tp-ai-copy-toggle"
+			data-ai-toggle
+			aria-expanded="false"
+			aria-haspopup="menu"
+			aria-label="More AI copy options"
+		>
+			<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="m6 9 6 6 6-6" />
+			</svg>
+		</button>
+	</div>
+
+	<div class="tp-ai-menu" role="menu" data-ai-menu hidden>
+		<button type="button" role="menuitem" class="tp-ai-menu-item" data-ai-copy-page>
+			<span>Copy page as Markdown</span>
+			<span class="tp-ai-menu-hint">This doc page</span>
+		</button>
+		<button type="button" role="menuitem" class="tp-ai-menu-item" data-ai-copy-skill>
+			<span>Copy SKILL.md</span>
+			<span class="tp-ai-menu-hint">Full integration guide</span>
+		</button>
+		<a role="menuitem" class="tp-ai-menu-item" href={skillUrl} target="_blank" rel="noopener">
+			<span>Open SKILL.md</span>
+			<span class="tp-ai-menu-hint">{skillUrl} ↗</span>
+		</a>
+	</div>
+
+	<script type="application/json" data-ai-payload set:html={JSON.stringify({ pageMarkdown, skillMarkdown }).replace(/</g, "\\u003c")} />
+</div>
+
+<style>
+	.tp-ai-copy {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.tp-ai-copy-group {
+		display: inline-flex;
+		align-items: stretch;
+		border: 1px solid var(--border-strong);
+		border-radius: 8px;
+		background: var(--surface-elevated);
+		overflow: hidden;
+	}
+
+	.tp-ai-copy-btn,
+	.tp-ai-copy-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		border: 0;
+		background: transparent;
+		color: var(--text-secondary);
+		font-family: var(--font-sans);
+		font-size: 13px;
+		font-weight: 500;
+		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+
+	.tp-ai-copy-btn {
+		padding: 6px 11px;
+		white-space: nowrap;
+	}
+
+	.tp-ai-copy-toggle {
+		padding: 6px 8px;
+		border-left: 1px solid var(--border);
+	}
+
+	.tp-ai-copy-btn:hover,
+	.tp-ai-copy-toggle:hover {
+		background: var(--surface);
+		color: var(--text);
+	}
+
+	.tp-ai-copy-btn[data-copied="true"] {
+		color: var(--success);
+	}
+
+	.tp-ai-menu {
+		position: absolute;
+		top: calc(100% + 6px);
+		right: 0;
+		z-index: 20;
+		min-width: 240px;
+		padding: 6px;
+		border: 1px solid var(--border-strong);
+		border-radius: 10px;
+		background: var(--bg);
+		box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.16);
+	}
+
+	@media (max-width: 639px) {
+		.tp-ai-menu {
+			left: 0;
+			right: auto;
+		}
+	}
+
+	.tp-ai-menu-item {
+		display: flex;
+		width: 100%;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+		padding: 8px 10px;
+		border: 0;
+		border-radius: 7px;
+		background: transparent;
+		text-align: left;
+		font-family: var(--font-sans);
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--text);
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.tp-ai-menu-item:hover {
+		background: var(--surface);
+	}
+
+	.tp-ai-menu-hint {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 400;
+		color: var(--text-muted);
+	}
+</style>
+
+<script>
+	document.querySelectorAll<HTMLElement>("[data-ai-copy]").forEach((root) => {
+		const primaryBtn = root.querySelector<HTMLButtonElement>("[data-ai-primary]");
+		const primaryLabel = root.querySelector<HTMLElement>("[data-ai-label]");
+		const toggleBtn = root.querySelector<HTMLButtonElement>("[data-ai-toggle]");
+		const menu = root.querySelector<HTMLElement>("[data-ai-menu]");
+		const copyPageBtn = root.querySelector<HTMLButtonElement>("[data-ai-copy-page]");
+		const copySkillBtn = root.querySelector<HTMLButtonElement>("[data-ai-copy-skill]");
+		const payloadEl = root.querySelector<HTMLScriptElement>("[data-ai-payload]");
+		if (!primaryBtn || !primaryLabel || !toggleBtn || !menu || !payloadEl) return;
+
+		const defaultLabel = primaryLabel.textContent ?? "Copy for AI";
+		const primaryMode = root.dataset.primaryMode ?? "page";
+		let payload: { pageMarkdown: string; skillMarkdown: string } = {
+			pageMarkdown: "",
+			skillMarkdown: "",
+		};
+		try {
+			payload = JSON.parse(payloadEl.textContent || "{}");
+		} catch {
+			// Ignore malformed payload
+		}
+
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const copyText = async (text: string, label: string) => {
+			await navigator.clipboard.writeText(text);
+			primaryBtn.dataset.copied = "true";
+			primaryLabel.textContent = label;
+			menu.hidden = true;
+			toggleBtn.setAttribute("aria-expanded", "false");
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				primaryBtn.dataset.copied = "false";
+				primaryLabel.textContent = defaultLabel;
+			}, 1800);
+		};
+
+		primaryBtn.addEventListener("click", () => {
+			const text =
+				primaryMode === "skill" ? payload.skillMarkdown : payload.pageMarkdown;
+			copyText(text, primaryMode === "skill" ? "Copied SKILL.md" : "Copied");
+		});
+
+		copyPageBtn?.addEventListener("click", () => {
+			copyText(payload.pageMarkdown, "Copied page");
+		});
+
+		copySkillBtn?.addEventListener("click", () => {
+			copyText(payload.skillMarkdown, "Copied SKILL.md");
+		});
+
+		toggleBtn.addEventListener("click", (e) => {
+			e.stopPropagation();
+			const nextOpen = menu.hidden;
+			menu.hidden = !nextOpen;
+			toggleBtn.setAttribute("aria-expanded", String(nextOpen));
+		});
+
+		document.addEventListener("click", (e) => {
+			if (!menu.hidden && !root.contains(e.target as Node)) {
+				menu.hidden = true;
+				toggleBtn.setAttribute("aria-expanded", "false");
+			}
+		});
+
+		document.addEventListener("keydown", (e) => {
+			if (e.key === "Escape" && !menu.hidden) {
+				menu.hidden = true;
+				toggleBtn.setAttribute("aria-expanded", "false");
+			}
+		});
+	});
+</script>

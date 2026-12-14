@@ -1,0 +1,53 @@
+---
+title: AI coding agents
+description: Add tinypush with Cursor, Claude Code, Codex, or Windsurf using SKILL.md, llms.txt, and copy-paste prompts.
+section: Get started
+order: 3
+---
+import CodeBlock from "../../components/CodeBlock.astro";
+import { buildSkillMarkdown } from "../../lib/skill";
+
+export const skillContent = buildSkillMarkdown();
+
+Every tinypush docs page includes a **Copy for AI** button at the top so you can copy clean Markdown directly into your AI assistant. For full end-to-end integration in one shot, use [`/SKILL.md`](/SKILL.md).
+
+## Install the skill file
+
+Save [`/SKILL.md`](/SKILL.md) into your project's agent skills folder so Cursor, Claude Code, Codex, or Windsurf automatically follows the exact API, `@tinypush/js` SDK, and Web Push rules:
+
+<CodeBlock
+	label="shell · install SKILL.md"
+	code={`# Claude Code
+mkdir -p .claude/skills/tinypush && curl -fsSL https://tinypush.app/SKILL.md -o .claude/skills/tinypush/SKILL.md
+
+# Cursor / generic agent skills
+mkdir -p .cursor/skills/tinypush && curl -fsSL https://tinypush.app/SKILL.md -o .cursor/skills/tinypush/SKILL.md`}
+/>
+
+Or point your agent directly to:
+- **Skill file:** [https://tinypush.app/SKILL.md](/SKILL.md)
+- **Site summary:** [https://tinypush.app/llms.txt](/llms.txt)
+
+## Starter prompts
+
+Paste one of these after installing `SKILL.md` (or click **Copy SKILL.md** at the top of this page and paste it above the prompt):
+
+<CodeBlock
+	label="Next.js App Router (inbox + live bell)"
+	code={`Read https://tinypush.app/SKILL.md and add TinyPush in-app notifications to this Next.js App Router app:
+1. Create a server helper using process.env.TINYPUSH_API_KEY to send notifications via POST /v1/notifications.
+2. Add an authenticated POST /api/tinypush-token route that calls POST /v1/end-user-tokens for the signed-in user.
+3. Install @tinypush/js and add a React NotificationBell component with live unread count and mark-read on click.`}
+/>
+
+<CodeBlock
+	label="Express + React (inbox + web push)"
+	code={`Read https://tinypush.app/SKILL.md and integrate TinyPush:
+1. Add POST /api/tinypush-token in Express using TINYPUSH_API_KEY.
+2. Add /public/tinypush-sw.js importing the @tinypush/js service worker.
+3. Wire @tinypush/js in React with a live inbox list and an "Enable push notifications" button.`}
+/>
+
+## Full `SKILL.md`
+
+<CodeBlock label="SKILL.md" code={skillContent} />

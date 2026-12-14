@@ -1,22 +1,35 @@
 ---
+import CopyForAi from "../components/CopyForAi.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { getDocsNav } from "../lib/docsNav";
+import { buildSkillMarkdown } from "../lib/skill";
 import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
 	title: string;
 	description: string;
 	section: string;
+	markdown?: string;
+	primaryAiCopyMode?: "page" | "skill";
 	schema?: Record<string, unknown>[];
 }
 
-const { title, description, section, schema } = Astro.props;
+const {
+	title,
+	description,
+	section,
+	markdown,
+	primaryAiCopyMode = "page",
+	schema,
+} = Astro.props;
 const { groups, flat } = await getDocsNav();
 const path = Astro.url.pathname.replace(/\/$/, "") || "/docs";
 const index = flat.findIndex((l) => l.href === path);
 const prev = index > 0 ? flat[index - 1] : undefined;
 const next = index >= 0 ? flat[index + 1] : undefined;
+const skillMarkdown = buildSkillMarkdown(Astro.site);
+const pageMarkdown = markdown ?? `# ${title}\n\n> ${description}\n`;
 ---
 
 <BaseLayout title={`${title} | tinypush docs`} description={description} schema={schema}>
@@ -44,13 +57,22 @@ const next = index >= 0 ? flat[index + 1] : undefined;
 			<div class="tp-docs-nav-group">
 				<span class="tp-docs-nav-title">More</span>
 				<ul>
+					<li><a href="/SKILL.md" target="_blank" rel="noopener">SKILL.md ↗</a></li>
+					<li><a href="/llms.txt" target="_blank" rel="noopener">llms.txt ↗</a></li>
 					<li><a href="/use-cases">Use cases</a></li>
 					<li><a href="/changelog">Changelog</a></li>
 				</ul>
 			</div>
 		</nav>
 		<article class="tp-docs-main">
-			<span class="tp-eyebrow">{section}</span>
+			<div class="tp-docs-head">
+				<span class="tp-eyebrow">{section}</span>
+				<CopyForAi
+					pageMarkdown={pageMarkdown}
+					skillMarkdown={skillMarkdown}
+					primaryMode={primaryAiCopyMode}
+				/>
+			</div>
 			<h1 class="tp-docs-title">{title}</h1>
 			<p class="tp-docs-lede">{description}</p>
 			<slot />
@@ -83,6 +105,12 @@ const next = index >= 0 ? flat[index + 1] : undefined;
 			align-self: start;
 			max-height: calc(100vh - 120px);
 			overflow-y: auto;
+			scrollbar-width: none;
+			-ms-overflow-style: none;
+		}
+
+		.tp-docs-nav::-webkit-scrollbar {
+			display: none;
 		}
 	}
 
@@ -129,6 +157,14 @@ const next = index >= 0 ? flat[index + 1] : undefined;
 	.tp-docs-main {
 		min-width: 0;
 		max-width: 760px;
+	}
+
+	.tp-docs-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
 	}
 
 	.tp-docs-title {
