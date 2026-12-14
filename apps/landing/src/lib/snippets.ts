@@ -46,6 +46,7 @@ export const SEND_NODE: Snippet = {
       payload, // { title, body?, url? }
       category: opts.category,
       metadata: opts.metadata,
+      webPush: opts.webPush, // true: also send as web push to subscribed browsers
     }),
   });
   if (!res.ok) throw new Error(\`tinypush \${res.status}: \${await res.text()}\`);
@@ -57,13 +58,15 @@ export const SEND_PYTHON: Snippet = {
 	label: "Python · requests",
 	code: `import os, requests
 
-def notify(user_ids, payload, category=None, metadata=None, idempotency_key=None):
+def notify(user_ids, payload, category=None, metadata=None, idempotency_key=None,
+           web_push=False):
     headers = {"X-API-Key": os.environ["TINYPUSH_API_KEY"]}
     if idempotency_key:
         headers["Idempotency-Key"] = idempotency_key
     r = requests.post("${API}/v1/notifications", headers=headers, timeout=10,
         json={"userIds": user_ids, "payload": payload,
-              "category": category, "metadata": metadata or {}})
+              "category": category, "metadata": metadata or {},
+              "webPush": web_push})
     r.raise_for_status()
     return r.json()`,
 };
@@ -73,7 +76,7 @@ export const SEND_BASH: Snippet = {
 	code: `#!/usr/bin/env bash
 # Usage: tinypush "<title>" ["<body>"] [category]
 jq -n --arg t "$1" --arg b "\${2:-}" --arg c "\${3:-alert}" \\
-  '{userIds:["ops"], category:$c, payload:{title:$t, body:$b}}' |
+  '{userIds:["ops"], webPush:true, category:$c, payload:{title:$t, body:$b}}' |
 curl -fsS -X POST ${API}/v1/notifications \\
   -H "X-API-Key: $TINYPUSH_API_KEY" \\
   -H "Content-Type: application/json" \\

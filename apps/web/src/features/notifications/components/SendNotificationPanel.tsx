@@ -54,6 +54,7 @@ export function SendNotificationPanel({
 		PRESETS[0].label,
 	);
 	const [category, setCategory] = useState("comment");
+	const [isWebPush, setIsWebPush] = useState(false);
 	const [payloadText, setPayloadText] = useState(
 		JSON.stringify(PRESETS[0].payload, null, 2),
 	);
@@ -121,6 +122,7 @@ export function SendNotificationPanel({
 				payload,
 				...(metadata && { metadata }),
 				...(category.trim() && { category: category.trim() }),
+				webPush: isWebPush,
 			},
 			{
 				onSuccess: (res) => onDone(res.data.length),
@@ -242,7 +244,7 @@ export function SendNotificationPanel({
 
 			<ErrorBanner error={send.error} />
 
-			<div>
+			<div className="tp-send-actions">
 				<button
 					type="submit"
 					className="tp-btn tp-btn-accent"
@@ -250,6 +252,15 @@ export function SendNotificationPanel({
 				>
 					{send.isPending ? "Sending..." : "Send notification"}
 				</button>
+				<label className="tp-send-check">
+					<input
+						type="checkbox"
+						name="webPush"
+						checked={isWebPush}
+						onChange={(e) => setIsWebPush(e.target.checked)}
+					/>
+					Also send as web push to subscribed browsers
+				</label>
 			</div>
 		</form>
 	);

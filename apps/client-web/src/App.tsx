@@ -134,6 +134,7 @@ function TestPanel({
 						userIds: [session.userId],
 						payload: { title: body.title, body: body.body },
 						...(body.category && { category: body.category }),
+						webPush: true,
 					},
 				}),
 			),

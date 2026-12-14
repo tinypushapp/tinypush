@@ -7,7 +7,11 @@ order: 12
 import CodeBlock from "../../components/CodeBlock.astro";
 import { BROWSER_PUSH, SERVICE_WORKER } from "../../lib/snippets";
 
-Once a browser subscribes, every notification sent to that user is also delivered as a native push. You don't change how you send.
+Web push is opt-in for each send. Add `"webPush": true` to `POST /v1/notifications` and every recipient with a subscribed browser also gets a native push. Without it, the notification is stored and delivered over the live stream only.
+
+```json
+{ "userIds": ["ops"], "webPush": true, "payload": { "title": "Site is down" } }
+```
 
 ## 1. Serve a service worker
 
