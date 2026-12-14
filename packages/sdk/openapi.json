@@ -1607,6 +1607,11 @@
                     "description": "Context for filtering and bulk updates, e.g. { postId }.",
                     "type": "object",
                     "additionalProperties": {}
+                  },
+                  "webPush": {
+                    "default": false,
+                    "description": "Also deliver as web push to recipients with a push subscription. Off unless set to true; the notification is always stored and sent over SSE.",
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -2034,6 +2039,11 @@
                     "description": "Context for filtering and bulk updates, e.g. { postId }.",
                     "type": "object",
                     "additionalProperties": {}
+                  },
+                  "webPush": {
+                    "default": false,
+                    "description": "Also deliver as web push to recipients with a push subscription. Off unless set to true; the notification is always stored and sent over SSE.",
+                    "type": "boolean"
                   }
                 },
                 "required": [

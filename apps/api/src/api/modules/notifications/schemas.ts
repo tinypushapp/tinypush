@@ -25,6 +25,12 @@ export const sendBody = z.object({
 	metadata: jsonObject
 		.default({})
 		.describe("Context for filtering and bulk updates, e.g. { postId }."),
+	webPush: z
+		.boolean()
+		.default(false)
+		.describe(
+			"Also deliver as web push to recipients with a push subscription. Off unless set to true; the notification is always stored and sent over SSE.",
+		),
 });
 
 export const sendHeaders = z.object({

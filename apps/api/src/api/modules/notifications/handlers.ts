@@ -101,6 +101,7 @@ async function send(
 		await enqueue(tx, "deliver_notifications", {
 			projectId,
 			notificationIds: data.map((row) => row.id),
+			webPush: body.webPush,
 		});
 
 		const response = { data };

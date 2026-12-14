@@ -707,6 +707,10 @@ export type SendNotificationData = {
         metadata?: {
             [key: string]: unknown;
         };
+        /**
+         * Also deliver as web push to recipients with a push subscription. Off unless set to true; the notification is always stored and sent over SSE.
+         */
+        webPush?: boolean;
     };
     path?: never;
     query?: never;
@@ -877,6 +881,10 @@ export type SendProjectNotificationData = {
         metadata?: {
             [key: string]: unknown;
         };
+        /**
+         * Also deliver as web push to recipients with a push subscription. Off unless set to true; the notification is always stored and sent over SSE.
+         */
+        webPush?: boolean;
     };
     path: {
         projectId: string;

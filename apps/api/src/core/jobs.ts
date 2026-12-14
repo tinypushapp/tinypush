@@ -9,7 +9,13 @@ const notificationBatch = z.object({
 });
 
 export const jobs = {
-	deliver_notifications: notificationBatch,
+	deliver_notifications: notificationBatch.extend({
+		/**
+		 * Set from the send's opt-in flag. Defaults to true only for jobs queued
+		 * before the flag existed, which were always pushed.
+		 */
+		webPush: z.boolean().default(true),
+	}),
 	/** Enqueued by deliver_notifications when web push is on. */
 	send_web_push: notificationBatch,
 } as const;
