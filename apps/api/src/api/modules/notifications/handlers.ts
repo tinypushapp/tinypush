@@ -1,8 +1,10 @@
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, lt, sql } from "drizzle-orm";
 import type { Response } from "express";
 import type { z } from "zod";
 import { type Db, db, schema } from "../../../core/db/index.js";
+import { publish } from "../../../core/events.js";
 import { enqueue } from "../../../core/jobs.js";
+import { PRESENCE_STALE_SECONDS } from "../../../core/presence.js";
 import {
 	type ApiKeyAuth,
 	first,
@@ -14,6 +16,8 @@ import type { projectParams } from "../projects/schemas.js";
 import { filterNotifications } from "./filters.js";
 import { claimIdempotencyKey, saveIdempotentResponse } from "./idempotency.js";
 import type {
+	broadcastBody,
+	broadcastResponse,
 	listQuery,
 	notificationParams,
 	projectNotificationParams,
@@ -37,6 +41,7 @@ const cols = {
 };
 type ListQuery = z.output<typeof listQuery>;
 type SendResponse = z.input<typeof sendResponse>;
+type BroadcastResponse = z.input<typeof broadcastResponse>;
 
 // ---------- shared queries (always scoped to one project)
 
@@ -108,6 +113,98 @@ async function send(
 		if (key) await saveIdempotentResponse(tx, projectId, key, response);
 		return { response, replayed: false };
 	});
+}
+
+/**
+ * Sends one notification to every user the project knows right now: anyone
+ * who was sent a notification before, has a push subscription, or has an open
+ * stream. Users who show up later don't get a copy.
+ *
+ * Delivered over SSE only, never web push, with one realtime event for the
+ * whole project instead of one per user: each API process pushes to its own
+ * connected users, and everyone else reads their copy from the inbox later.
+ */
+async function broadcast(
+	{ projectId, organizationId }: { projectId: string; organizationId: string },
+	body: z.output<typeof broadcastBody>,
+	key?: string,
+): Promise<{ response: BroadcastResponse; replayed: boolean }> {
+	return db.transaction(async (txn) => {
+		const tx = txn as unknown as Db;
+		if (key) {
+			const claim = await claimIdempotencyKey<BroadcastResponse>(
+				tx,
+				projectId,
+				key,
+				{ broadcast: body },
+			);
+			if (claim.kind === "replay")
+				return { response: claim.response, replayed: true };
+		}
+
+		const [sent] = (await tx.execute(sql`
+			with inserted as (
+				insert into notifications (organization_id, project_id, user_id, category, payload, metadata)
+				select ${organizationId}::uuid, ${projectId}::uuid, audience.user_id,
+					${body.category ?? null}, ${JSON.stringify(body.payload)}::jsonb, ${JSON.stringify(body.metadata)}::jsonb
+				from (
+					select user_id from notifications where project_id = ${projectId}
+					union
+					select user_id from push_subscriptions where project_id = ${projectId}
+					union
+					select user_id from presence where project_id = ${projectId}
+						and last_seen_at > now() - make_interval(secs => ${PRESENCE_STALE_SECONDS})
+				) audience
+				returning id, created_at
+			)
+			-- uuid has no min/max; its text form sorts the same way.
+			select count(*)::int as recipients,
+				min(id::text) as from_id, max(id::text) as to_id,
+				-- text keeps the microseconds a JS Date would drop
+				min(created_at)::text as created_at
+			from inserted
+		`)) as unknown as {
+			recipients: number;
+			from_id: string | null;
+			to_id: string | null;
+			created_at: string | null;
+		}[];
+
+		const recipients = sent?.recipients ?? 0;
+		if (sent?.from_id && sent.to_id && sent.created_at) {
+			await publish(tx, {
+				type: "broadcast.created",
+				projectId,
+				fromId: sent.from_id,
+				toId: sent.to_id,
+				createdAt: sent.created_at,
+			});
+		}
+
+		const response = { recipients };
+		if (key) await saveIdempotentResponse(tx, projectId, key, response);
+		return { response, replayed: false };
+	});
+}
+
+export async function broadcastNotification({
+	auth,
+	body,
+	headers,
+	res,
+}: {
+	res: Response;
+	auth: ApiKeyAuth;
+	body: z.output<typeof broadcastBody>;
+	headers: z.output<typeof sendHeaders>;
+}) {
+	const { response, replayed } = await broadcast(
+		auth,
+		body,
+		headers["idempotency-key"],
+	);
+	if (replayed) res.setHeader("Idempotent-Replayed", "true");
+	return response;
 }
 
 export async function sendNotification({

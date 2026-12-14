@@ -1,6 +1,7 @@
 import { route } from "../../http/route.js";
 import { projectParams } from "../projects/schemas.js";
 import {
+	broadcastNotification,
 	deleteNotification,
 	getNotification,
 	getProjectNotification,
@@ -10,6 +11,8 @@ import {
 	sendProjectNotification,
 } from "./handlers.js";
 import {
+	broadcastBody,
+	broadcastResponse,
 	listQuery,
 	notification,
 	notificationPage,
@@ -35,6 +38,18 @@ export const notificationRoutes = [
 		response: sendResponse,
 		status: 201,
 		handler: sendNotification,
+	}),
+	route({
+		method: "post",
+		path: "/v1/notifications/broadcast",
+		summary: "Broadcast to every known user (stored + SSE, no web push)",
+		tags,
+		auth: "apiKey",
+		headers: sendHeaders,
+		body: broadcastBody,
+		response: broadcastResponse,
+		status: 201,
+		handler: broadcastNotification,
 	}),
 	route({
 		method: "get",

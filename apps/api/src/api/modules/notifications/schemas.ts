@@ -33,6 +33,15 @@ export const sendBody = z.object({
 		),
 });
 
+export const broadcastBody = sendBody.omit({ userIds: true, webPush: true });
+
+export const broadcastResponse = z.object({
+	recipients: z
+		.number()
+		.int()
+		.describe("How many users received a copy of the notification."),
+});
+
 export const sendHeaders = z.object({
 	"idempotency-key": z
 		.string()

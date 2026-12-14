@@ -1843,6 +1843,85 @@
         }
       }
     },
+    "/v1/notifications/broadcast": {
+      "post": {
+        "operationId": "broadcastNotification",
+        "summary": "Broadcast to every known user (stored + SSE, no web push)",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "payload": {
+                    "type": "object",
+                    "additionalProperties": {},
+                    "description": "Rendered content (title, body, icon...). Stored as-is."
+                  },
+                  "metadata": {
+                    "default": {},
+                    "description": "Context for filtering and bulk updates, e.g. { postId }.",
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "payload"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recipients": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "How many users received a copy of the notification."
+                    }
+                  },
+                  "required": [
+                    "recipients"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/notifications/{notificationId}": {
       "get": {
         "operationId": "getNotification",

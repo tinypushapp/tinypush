@@ -43,6 +43,7 @@ The full spec is served at `/openapi.json`, with interactive docs at `/docs`.
 | Presence        | `GET /v1/projects/:projectId/presence` (who is connected to the live stream right now)                               | dashboard JWT                        | ✓      |
 | Dashboard reads | `GET /v1/projects/:projectId/notifications[/:id]`                                                                    | dashboard JWT                        | ✓      |
 | Send and manage | `POST`, `GET /v1/notifications`, `GET`, `DELETE /v1/notifications/:id`                                               | project API key                      | ✓      |
+| Broadcast       | `POST /v1/notifications/broadcast` (one stored copy per known user, SSE only, no web push)                           | project API key                      | ✓      |
 | End-user tokens | `POST /v1/end-user-tokens` (your backend issues a short-lived token for one user)                                    | project API key                      | ✓      |
 | End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all` | end-user token                       | ✓      |
 | Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification` and `counts` events, Last-Event-ID catch-up)              | end-user token (header or `?token=`) | ✓      |

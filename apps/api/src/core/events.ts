@@ -18,6 +18,18 @@ export const realtimeEvent = z.discriminatedUnion("type", [
 		...recipient,
 		notificationIds: z.array(z.uuid()).min(1),
 	}),
+	/**
+	 * A broadcast was stored: one row per known user, all created at
+	 * `createdAt` with ids in [fromId, toId]. One event for the whole project;
+	 * each API process loads the rows of its own connected users.
+	 */
+	z.object({
+		type: z.literal("broadcast.created"),
+		projectId: z.uuid(),
+		fromId: z.uuid(),
+		toId: z.uuid(),
+		createdAt: z.string(),
+	}),
 	/** Read / seen / archived state changed (published by the inbox API), so other tabs re-sync. */
 	z.object({ type: z.literal("inbox.changed"), ...recipient }),
 ]);
