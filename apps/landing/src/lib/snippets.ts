@@ -131,12 +131,12 @@ export const BROWSER_PUSH: Snippet = {
 	code: `async function enablePush(token) {
   const auth = { Authorization: \`Bearer \${token}\` };
   if ((await Notification.requestPermission()) !== "granted") return;
-  const { publicKey } = await (await fetch(\`\${API}/v1/inbox/push/config\`, { headers: auth })).json();
+  const { publicKey } = await (await fetch("${API}/v1/inbox/push/config", { headers: auth })).json();
   await navigator.serviceWorker.register("/sw.js");
   const reg = await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) ??
     (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey }));
-  await fetch(\`\${API}/v1/inbox/push/subscriptions\`, {
+  await fetch("${API}/v1/inbox/push/subscriptions", {
     method: "POST",
     headers: { ...auth, "Content-Type": "application/json" },
     body: JSON.stringify(sub),
