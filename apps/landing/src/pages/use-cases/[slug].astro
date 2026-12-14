@@ -1,10 +1,10 @@
 ---
+import PostClosingCta from "../../components/blog/PostClosingCta.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import CodeTabs from "../../components/CodeTabs.astro";
-import GlowButton from "../../components/GlowButton.astro";
 import Prose from "../../components/Prose.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import { DASHBOARD_URL, SIGNUP_URL } from "../../lib/site";
+import { DASHBOARD_URL } from "../../lib/site";
 import {
 	BROWSER_INBOX,
 	ENV,
@@ -167,10 +167,9 @@ const schema = [
 		</ul>
 	</div>
 
-	<div class="tp-uc-cta">
-		<GlowButton href={SIGNUP_URL}>Get started free</GlowButton>
-		<a href="/use-cases">← All use cases</a>
-	</div>
+	<p class="tp-uc-back"><a href="/use-cases">← All use cases</a></p>
+
+	<PostClosingCta />
 
 	<h2 class="tp-uc-rel-heading">Related use cases</h2>
 	<ul class="tp-uc-rel">

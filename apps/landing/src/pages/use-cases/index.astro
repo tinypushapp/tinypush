@@ -1,7 +1,6 @@
 ---
-import GlowButton from "../../components/GlowButton.astro";
+import PostClosingCta from "../../components/blog/PostClosingCta.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import { SIGNUP_URL } from "../../lib/site";
 import {
 	USE_CASE_GROUPS,
 	USE_CASES,
@@ -69,10 +68,7 @@ const schema = [
 		</section>
 	))}
 
-	<div class="tp-uc-cta">
-		<p>Don't see yours? If your backend, a script or a webhook knows something a person should hear about, tinypush can deliver it.</p>
-		<GlowButton href={SIGNUP_URL}>Get started free</GlowButton>
-	</div>
+	<PostClosingCta />
 </PageLayout>
 
 <style>

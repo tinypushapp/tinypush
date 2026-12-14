@@ -30,36 +30,30 @@ const CUSTOMERS: Customer[] = [
 ];
 ---
 
-<section class="tp-section tp-customers" aria-labelledby="tp-customers-title">
-	<div class="tp-container tp-customers-inner">
-		<div class="tp-customers-head">
-			<span class="tp-eyebrow">Trusted in production</span>
-			<h2 id="tp-customers-title" class="tp-customers-title">
-				Real users get their notifications through tinypush every day.
-			</h2>
-		</div>
+<section class="tp-section tp-customers" aria-label="In production at">
+	<div class="tp-container tp-customers-bar">
+		<div class="tp-customers-label">In production at</div>
 
-		<ul class="tp-customers-grid">
+		<ul class="tp-customers-list">
 			{CUSTOMERS.map((customer) => (
 				<li>
-					<a class="tp-customer" href={customer.url} target="_blank" rel="noopener">
-						<div class="tp-customer-top">
-							<img class="tp-customer-logo" src={customer.logo} alt="" width="40" height="40" loading="lazy" />
-							<div class="tp-customer-id">
-								<span class="tp-customer-name">{customer.name}</span>
-								<span class="tp-customer-category">{customer.category}</span>
-							</div>
-							<span class="tp-customer-visit">
-								{customer.domain}
-								<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-									<path d="M7 17 17 7M8 7h9v9" />
-								</svg>
-							</span>
-						</div>
-						<span class="tp-customer-highlight">
-							<span class="tp-customer-live" aria-hidden="true"></span>
-							{customer.highlight}
-						</span>
+					<a
+						class="tp-customer"
+						href={customer.url}
+						target="_blank"
+						rel="noopener"
+						title={`${customer.name} — ${customer.highlight}`}
+					>
+						<img
+							class="tp-customer-logo"
+							src={customer.logo}
+							alt={customer.name}
+							width="28"
+							height="28"
+							loading="lazy"
+						/>
+						<span class="tp-customer-name">{customer.name}</span>
+						<span class="tp-customer-tag">{customer.category}</span>
 					</a>
 				</li>
 			))}
@@ -68,167 +62,123 @@ const CUSTOMERS: Customer[] = [
 </section>
 
 <style>
-	.tp-customers-inner {
-		display: grid;
-		gap: 20px;
-		padding: 28px 24px;
+	.tp-customers-bar {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
 	}
 
-	@media (min-width: 1024px) {
-		.tp-customers-inner {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-			align-items: center;
-			gap: 40px;
-			padding: 32px 24px;
+	@media (min-width: 640px) {
+		.tp-customers-bar {
+			flex-direction: row;
+			height: 80px;
 		}
 	}
 
-	.tp-customers-head {
+	@media (min-width: 1024px) {
+		.tp-customers-bar {
+			height: 112px;
+		}
+	}
+
+	.tp-customers-label {
 		display: flex;
-		flex-direction: column;
-		gap: 8px;
+		align-items: center;
+		justify-content: center;
+		padding: 12px 24px 8px;
+		font-size: 13px;
+		font-weight: 400;
+		color: rgb(0 0 0 / 0.45);
+		white-space: nowrap;
 	}
 
-	.tp-customers-title {
-		margin: 0;
-		max-width: 300px;
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 19px;
-		line-height: 1.25;
-		letter-spacing: -0.02em;
-		text-wrap: balance;
+	@media (min-width: 640px) {
+		.tp-customers-label {
+			justify-content: flex-start;
+			width: 144px;
+			flex-shrink: 0;
+			padding: 0 24px;
+			font-size: 14px;
+			border-right: 1px solid var(--border);
+		}
 	}
 
-	.tp-customers-grid {
-		display: grid;
-		gap: 12px;
+	.tp-customers-list {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 12px 0;
 		margin: 0;
-		padding: 0;
+		padding: 8px 0 16px;
 		list-style: none;
 	}
 
 	@media (min-width: 640px) {
-		.tp-customers-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+		.tp-customers-list {
+			justify-content: flex-start;
+			padding: 0;
 		}
 	}
 
-	.tp-customers-grid li {
-		display: flex;
+	.tp-customer {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		padding: 0 32px;
+		color: var(--text-muted);
+		text-decoration: none;
+		opacity: 0.65;
+		transition:
+			opacity 200ms ease,
+			color 200ms ease;
 	}
 
-	.tp-customer {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: 14px;
-		padding: 16px 18px;
-		border: 1px solid var(--border);
-		border-radius: 14px;
-		background: var(--surface-elevated);
-		transition:
-			border-color 200ms ease,
-			transform 300ms var(--ease),
-			box-shadow 300ms var(--ease);
+	@media (min-width: 640px) {
+		.tp-customer {
+			padding: 0 48px;
+		}
 	}
 
 	.tp-customer:hover {
-		border-color: var(--border-strong);
-		transform: translateY(-2px);
-		box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.18);
+		opacity: 1;
+		color: var(--text);
 	}
 
 	.tp-customer:focus-visible {
 		outline: 2px solid var(--accent);
-		outline-offset: 3px;
-	}
-
-	.tp-customer-top {
-		display: flex;
-		align-items: center;
-		gap: 12px;
+		outline-offset: 4px;
+		border-radius: 6px;
 	}
 
 	.tp-customer-logo {
-		flex-shrink: 0;
-		width: 40px;
-		height: 40px;
-		border-radius: 10px;
-		border: 1px solid var(--border);
-		object-fit: cover;
-		background: #fff;
+		width: 28px;
+		height: 28px;
+		object-fit: contain;
+		border-radius: 6px;
+		filter: grayscale(100%);
+		transition: filter 180ms ease;
 	}
 
-	.tp-customer-id {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-width: 0;
+	.tp-customer:hover .tp-customer-logo {
+		filter: grayscale(0%);
 	}
 
 	.tp-customer-name {
 		font-family: var(--font-display);
-		font-size: 16px;
+		font-size: 15px;
 		font-weight: 600;
 		letter-spacing: -0.02em;
 	}
 
-	.tp-customer-category {
-		font-size: 12px;
-		color: var(--text-muted);
-	}
-
-	.tp-customer-visit {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		padding: 4px 9px;
-		border: 1px solid var(--border);
-		border-radius: 999px;
+	.tp-customer-tag {
 		font-family: var(--font-mono);
 		font-size: 11px;
-		color: var(--text-secondary);
-		transition:
-			color 200ms ease,
-			border-color 200ms ease;
-	}
-
-	.tp-customer:hover .tp-customer-visit {
-		color: var(--accent);
-		border-color: var(--accent);
-	}
-
-	.tp-customer-highlight {
-		display: inline-flex;
-		align-items: center;
-		gap: 10px;
-		padding-top: 12px;
-		border-top: 1px solid var(--border);
-		font-size: 13px;
-		font-weight: 500;
-		color: var(--text);
-	}
-
-	.tp-customer-live {
-		flex-shrink: 0;
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: var(--success);
-		box-shadow: 0 0 0 3px rgb(47 125 77 / 0.15);
-		animation: tp-customer-pulse 2.4s ease-in-out infinite;
-	}
-
-	@keyframes tp-customer-pulse {
-		50% {
-			box-shadow: 0 0 0 6px rgb(47 125 77 / 0.05);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.tp-customer-live {
-			animation: none;
-		}
+		color: var(--text-muted);
+		padding: 2px 7px;
+		border: 1px solid var(--border);
+		border-radius: 999px;
 	}
 </style>
