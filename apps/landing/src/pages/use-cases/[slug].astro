@@ -9,6 +9,10 @@ import {
 	BROWSER_INBOX,
 	ENV,
 	PERSONAL_INBOX,
+	SEND_BASH,
+	SEND_NODE,
+	SEND_PYTHON,
+	type Snippet,
 	STREAM_CURL,
 	STREAM_NODE,
 	STREAM_PYTHON,
@@ -77,6 +81,35 @@ const schema = [
 		],
 	},
 ];
+
+interface Helper {
+	intro: string;
+	summary: string;
+	snippet: Snippet;
+}
+
+// The recipe above calls a one-time helper in its own language.
+const HELPERS: Record<string, Helper> = {
+	bash: {
+		intro:
+			"Save this script once as /usr/local/bin/tinypush and make it executable. It sends to user ops, also as web push, and needs curl and jq.",
+		summary: "tinypush (bash, 10 lines)",
+		snippet: SEND_BASH,
+	},
+	TypeScript: {
+		intro:
+			"Paste this function once. It wraps the API call so each send is just the notification itself.",
+		summary: "notify() for Node.js (12 lines)",
+		snippet: SEND_NODE,
+	},
+	Python: {
+		intro:
+			"Paste this function once. It wraps the API call so each send is one line.",
+		summary: "notify() for Python (15 lines)",
+		snippet: SEND_PYTHON,
+	},
+};
+const helper = HELPERS[useCase.code.label.split(" ")[0] ?? ""];
 ---
 
 <PageLayout
@@ -109,42 +142,64 @@ const schema = [
 			{useCase.steps.map((step) => <li>{step}</li>)}
 		</ol>
 
-		<h2>Integration in 3 steps</h2>
+		<h2>Integration</h2>
 
 		<h3>1. Get your API key</h3>
-		<p>Sign in to the <a href={DASHBOARD_URL}>tinypush dashboard</a>, open your project, go to <strong>API keys</strong> and create one. Keep it on servers and CI secrets, never in browser code.</p>
+		<p>In the <a href={DASHBOARD_URL}>tinypush dashboard</a>, open your project, go to <strong>API keys</strong> and create one. Keep it on servers and in CI secrets, never in browser code.</p>
 		<CodeBlock snippet={ENV} />
 
-		<h3>2. Send the notification</h3>
-		<CodeBlock snippet={useCase.code} />
-
-		<h3>3. Receive it</h3>
-		{isForYourUsers ? (
+		{helper ? (
 			<>
-				<p>Your backend gives the signed-in user a short-lived token:</p>
-				<CodeBlock snippet={TOKEN_NODE} />
-				<p>The browser lists the inbox, streams new notifications and marks them read:</p>
-				<CodeBlock snippet={BROWSER_INBOX} />
-				<p>Add native push for when your site is closed: see <a href="/docs/web-push">Web push</a>. Full guide: <a href="/docs/inbox">Show notifications in your app</a>.</p>
+				<h3>2. Add the send helper</h3>
+				<p>{helper.intro}</p>
+				<details>
+					<summary>{helper.summary}</summary>
+					<CodeBlock snippet={helper.snippet} />
+				</details>
 			</>
 		) : (
 			<>
-				<p>Alerts go to a user id you pick for yourself, like <code>ops</code>. This one file is a complete inbox for it, with live updates and desktop push. Run it with <code>node inbox.mjs</code> and open <code>http://localhost:8080</code>:</p>
-				<CodeBlock snippet={PERSONAL_INBOX} />
-				<p>Full guide: <a href="/docs/alerts">Alerts from scripts and servers</a>.</p>
+				<h3>2. Store the key as a secret</h3>
+				<p>In your repository settings, add the key as an Actions secret named <code>TINYPUSH_API_KEY</code>. The step below sends with <code>curl</code>, so there is nothing to install.</p>
+			</>
+		)}
+
+		<h3>3. Send the notification</h3>
+		<CodeBlock snippet={useCase.code} />
+
+		<h3>4. Receive it</h3>
+		{isForYourUsers ? (
+			<>
+				<p>Add a small endpoint to your backend that gives the signed-in user a short-lived token:</p>
+				<CodeBlock snippet={TOKEN_NODE} />
+				<p>Then add the bell to your page. It shows the inbox, updates live and marks notifications read:</p>
+				<CodeBlock snippet={BROWSER_INBOX} />
+				<p>For the full setup and your own UI, see <a href="/docs/inbox">Show notifications in your app</a>. For push with your site closed, see <a href="/docs/web-push">Web push</a>.</p>
+			</>
+		) : (
+			<>
+				<p>Alerts go to a user id you pick for yourself, like <code>ops</code>. The fastest way to see them is a small personal inbox. It is a single Node file with no dependencies: run <code>node inbox.mjs</code>, open <code>http://localhost:8080</code> and turn on desktop push.</p>
+				<details>
+					<summary>inbox.mjs</summary>
+					<CodeBlock snippet={PERSONAL_INBOX} />
+				</details>
+				<p>For more, see <a href="/docs/alerts">Alerts from scripts and servers</a>.</p>
 			</>
 		)}
 
 		<h2>Read the stream from any app</h2>
-		<p><code>GET /v1/inbox/stream</code> is plain <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">Server-Sent Events</a>, so anything that can hold an HTTP connection open can listen: CLIs, daemons, desktop and mobile apps, chat bots. Mint an end-user token with your API key, send it as <code>Authorization: Bearer</code>, and read <code>notification</code> and <code>counts</code> events. Send the last <code>id</code> you saw as <code>Last-Event-ID</code> on reconnect and anything you missed is replayed first; dedupe by id.</p>
-		<CodeTabs
-			tabs={[
-				{ name: "curl", snippet: STREAM_CURL },
-				{ name: "Node.js", snippet: STREAM_NODE },
-				{ name: "Python", snippet: STREAM_PYTHON },
-			]}
-		/>
-		<p>In a browser, use the built-in <code>EventSource</code> with <code>?token=</code> instead, since it can't send headers.</p>
+		<p><code>GET /v1/inbox/stream</code> is plain <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">Server-Sent Events</a>, so CLIs, daemons, desktop apps and chat bots can listen too. Two commands show it working:</p>
+		<CodeBlock snippet={STREAM_CURL} />
+		<p>To reconnect without losing anything, send the last event <code>id</code> as <code>Last-Event-ID</code>; missed notifications are replayed first.</p>
+		<details>
+			<summary>Full listeners with reconnects: Node.js and Python</summary>
+			<CodeTabs
+				tabs={[
+					{ name: "Node.js", snippet: STREAM_NODE },
+					{ name: "Python", snippet: STREAM_PYTHON },
+				]}
+			/>
+		</details>
 
 		<h2>More ideas</h2>
 		<ul>
@@ -272,7 +327,7 @@ const schema = [
 	}
 
 	.tp-uc-rel a:hover {
-		border-color: rgb(0 0 0 / 0.25);
+		border-color: rgb(var(--ink) / 0.25);
 	}
 
 	.tp-uc-rel img {

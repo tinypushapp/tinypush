@@ -15,6 +15,14 @@
 	--text-faint: rgb(0 0 0 / 0.35);
 	--border: rgb(0 0 0 / 0.08);
 	--border-strong: rgb(0 0 0 / 0.14);
+	/* Cards on top of the page, text on --dark fills, and the base for rgb(var(--ink) / a) tints. */
+	--card: #ffffff;
+	--on-dark: #fafafa;
+	--dark-hover: #333333;
+	--ink: 0 0 0;
+	/* Green backdrop behind the homepage's code and demo cards. */
+	--stage: var(--sage);
+	--stage-edge: rgb(255 255 255 / 0.6);
 
 	--font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 	--font-sans: "Inter", system-ui, -apple-system, sans-serif;
@@ -182,4 +190,61 @@ button {
 }
 .tok-call {
 	color: #1d6f8a;
+}
+
+/* Dark theme: set on <html> before first paint (BaseLayout), toggled in the header. */
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--bg: #0b0b0c;
+	--surface: #161618;
+	--surface-elevated: #111113;
+	--dark: #f5f5f4;
+	--accent-muted: #ff8a3d;
+	--accent-tint: rgb(255 103 0 / 0.12);
+	--success: #4ade80;
+	--text: rgb(255 255 255 / 0.92);
+	--text-secondary: rgb(255 255 255 / 0.7);
+	--text-muted: rgb(255 255 255 / 0.5);
+	--text-faint: rgb(255 255 255 / 0.35);
+	--border: rgb(255 255 255 / 0.09);
+	--border-strong: rgb(255 255 255 / 0.16);
+	--card: #161618;
+	--on-dark: #0b0b0c;
+	--dark-hover: #ffffff;
+	--ink: 255 255 255;
+	--stage: #18201b;
+	--stage-edge: rgb(255 255 255 / 0.1);
+}
+
+:root[data-theme="dark"] .tp-header,
+:root[data-theme="dark"] .tp-drawer {
+	background: rgb(11 11 12 / 0.9);
+}
+
+:root[data-theme="dark"] .tp-wordmark {
+	content: url("/brand/wordmark-dark.svg");
+}
+
+:root[data-theme="dark"] .tok-key {
+	color: #7aa7ff;
+}
+:root[data-theme="dark"] .tok-flag,
+:root[data-theme="dark"] .tok-variable {
+	color: #c792ea;
+}
+:root[data-theme="dark"] .tok-number {
+	color: #f5a35c;
+}
+:root[data-theme="dark"] .tok-call {
+	color: #5ccfe6;
+}
+
+/* Shiki renders both themes; pick one by data-theme. */
+.astro-code,
+.astro-code span {
+	color: var(--shiki-light);
+}
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+	color: var(--shiki-dark);
 }

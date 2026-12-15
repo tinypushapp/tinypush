@@ -1,38 +1,88 @@
 ---
 title: Web push
-description: Deliver tinypush notifications as native browser push on desktop, Android and iOS, even when your site is closed. Service worker and subscription code included.
+description: Deliver tinypush notifications as native browser push on desktop, Android and iOS, even when your site is closed. Opt-in on both sides, with an enable/disable button.
 section: Guides
 order: 12
 ---
-import CodeBlock from "../../components/CodeBlock.astro";
-import { BROWSER_PUSH, SERVICE_WORKER } from "../../lib/snippets";
 
-Web push is opt-in for each send. Add `"webPush": true` to `POST /v1/notifications` and every recipient with a subscribed browser also gets a native push. Without it, the notification is stored and delivered over the live stream only. Broadcasts are never sent as web push.
+Web push is opt-in on both sides:
 
-```json
-{ "userIds": ["ops"], "webPush": true, "payload": { "title": "Site is down" } }
+- **The user** turns it on with a button in your app. Nothing is registered before that.
+- **You** choose which sends go out as push by adding `"webPush": true`.
+
+This guide assumes you have a client from [Show notifications in your app](/docs/inbox).
+
+## 1. Add a service worker
+
+Browsers only accept a service worker from your own site. Create `/tinypush-sw.js` at your site root with one line:
+
+```js
+importScripts("https://cdn.jsdelivr.net/npm/@tinypush/js/dist/sw.js");
 ```
 
-## 1. Serve a service worker
+It shows the notification and opens `payload.url` when it is clicked.
 
-Put this at your site root as `/sw.js`.
+## 2. Tell the client where it is
 
-<CodeBlock snippet={SERVICE_WORKER} />
+```js
+const tp = createTinyPush({
+  apiUrl: "https://api.tinypush.app",
+  getToken,
+  serviceWorkerUrl: "/tinypush-sw.js",
+});
+```
 
-The push message is built from your payload: `title`, `body`, and `url`, which opens on click.
+## 3. Add an enable/disable button
 
-## 2. Subscribe the browser
+Call `enable()` from a click. Browsers only show the permission prompt after a user action.
 
-Call this from a button click (browsers block permission prompts that aren't triggered by the user). `token` is the end-user token from [your token endpoint](/docs/inbox).
+```js
+await tp.push.enable(); // asks for permission and subscribes this browser
+```
 
-<CodeBlock snippet={BROWSER_PUSH} />
+To turn push off for this browser:
+
+```js
+await tp.push.disable();
+```
+
+To decide which label to show, check the current state:
+
+```js
+const state = await tp.push.state();
+// { supported: true, permission: "granted", subscribed: true }
+```
+
+If push can't work here, `state.supported` is `false` and `state.reason` says why in plain words, ready to show.
+
+### In React
+
+`usePush` handles the state for you:
+
+```jsx
+const { isSubscribed, isPending, enable, disable } = usePush();
+
+<button disabled={isPending} onClick={isSubscribed ? disable : enable}>
+  {isSubscribed ? "Turn off notifications" : "Turn on notifications"}
+</button>
+```
+
+It also returns `isDenied` for users who blocked notifications. See [`usePush`](/docs/sdk/react#web-push).
+
+## 4. Send with web push
+
+Add `"webPush": true` when you send:
+
+```json
+{ "userIds": ["u_123"], "webPush": true, "payload": { "title": "Your order shipped", "url": "/orders/42" } }
+```
+
+Every recipient with a subscribed browser gets a native notification. Without `webPush`, the notification goes to the inbox and live stream only. Broadcasts are never sent as push.
 
 ## Where it works
 
 - **HTTPS only**, plus `localhost` for development.
-- **Chrome, Edge, Firefox, Safari** on desktop and Android.
-- **iPhone and iPad (iOS 16.4+)**: only after the user adds your site to the Home Screen and opens it from there. Your site needs a web app manifest.
+- **Chrome, Edge, Firefox and Safari** on desktop and Android.
+- **iPhone and iPad (iOS 16.4+)**, only after the user adds your site to the Home Screen and opens it from there. Your site also needs a web app manifest.
 
-## Unsubscribing
-
-Call `subscription.unsubscribe()` in the browser and `POST /v1/inbox/push/unsubscribe` with `{ "endpoint" }`. tinypush also removes subscriptions that the push service reports as expired.
+tinypush removes subscriptions that the push service reports as expired.

@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 }
 
 const { doc } = Astro.props;
-const { Content } = await render(doc);
+const { Content, headings } = await render(doc);
 const markdown = resolveDocMarkdown({
 	title: doc.data.title,
 	description: doc.data.description,
@@ -23,6 +23,7 @@ const markdown = resolveDocMarkdown({
 ---
 
 <DocsLayout
+	headings={headings}
 	title={doc.data.title}
 	description={doc.data.description}
 	section={doc.data.section}

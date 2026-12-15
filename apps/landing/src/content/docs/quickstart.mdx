@@ -1,37 +1,50 @@
 ---
 title: Quickstart
-description: Get an API key, send your first notification and watch it arrive live and as a desktop push, in under five minutes.
+description: Send your first tinypush notification in under five minutes. Get an API key, send with one curl command, then show it in your app.
 section: Get started
 order: 2
 ---
-import CodeBlock from "../../components/CodeBlock.astro";
 import { DASHBOARD_URL } from "../../lib/site";
-import { ENV, SEND_CURL, PERSONAL_INBOX } from "../../lib/snippets";
 
 ## 1. Get an API key
 
-Sign in to the <a href={DASHBOARD_URL}>tinypush dashboard</a>, open your project (one is created when you sign up), go to **API keys** and create a key. It is shown once, so copy it now.
+In the <a href={DASHBOARD_URL}>dashboard</a>, open your project, go to **API keys** and create a key. It is shown only once, so save it:
 
-<CodeBlock snippet={ENV} />
+```sh
+export TINYPUSH_API_KEY="tp_..."
+```
 
 Keep the key on servers, scripts and CI secrets. Never put it in browser code.
 
-## 2. Open an inbox to receive it
+## 2. Send a notification
 
-Save this file and run it with Node 18 or newer. It's a complete personal inbox: it trades your API key for a user token, lists notifications, streams new ones live and turns on desktop push. It needs no dependencies.
+One request with the recipients and what to show:
 
-<CodeBlock snippet={PERSONAL_INBOX} />
+```sh
+curl -X POST https://api.tinypush.app/v1/notifications \
+  -H "X-API-Key: $TINYPUSH_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "userIds": ["user_1"], "payload": { "title": "Hello from tinypush" } }'
+```
 
-Open [http://localhost:8080](http://localhost:8080) and click **Enable desktop notifications**. Push works on localhost because browsers treat it as a secure origin.
+`userIds` holds your own ids. tinypush has no user accounts to set up first.
 
-## 3. Send a notification
+## 3. Check that it arrived
 
-<CodeBlock snippet={SEND_CURL} />
+Open **Notifications** in the dashboard. The notification is listed there, and it is waiting in `user_1`'s inbox.
 
-It appears in the inbox at the top of the list right away. If the tab is in the background, you also get a desktop notification. The `userIds` value `"ops"` is just an id you choose; the inbox above reads the notifications for `"ops"`.
+## 4. Show it to your users
+
+Add a bell to your app. You need a token endpoint and a few lines of frontend code:
+
+```html
+<tinypush-inbox></tinypush-inbox>
+```
+
+Follow [Show notifications in your app](/docs/inbox) for the full setup.
 
 ## Next
 
-- Send from Node, Python or bash: [Send notifications](/docs/sending).
-- Wire up crons, uptime checks and job failures: [Alerts from scripts and servers](/docs/alerts).
-- Add a bell to your own app: [Show notifications in your app](/docs/inbox).
+- To send from Node, Python or bash, see [Send notifications](/docs/sending).
+- To alert yourself from crons and servers, see [Alerts from scripts and servers](/docs/alerts).
+- To reach users with your site closed, see [Web push](/docs/web-push).

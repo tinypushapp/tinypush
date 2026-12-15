@@ -1,0 +1,290 @@
+<div class="tp-docs-tools">
+	<button type="button" class="tp-search-btn" data-search-open aria-haspopup="dialog">
+		<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+		<span>Search</span>
+		<kbd data-search-kbd>⌘K</kbd>
+	</button>
+</div>
+
+<dialog class="tp-search" data-search-dialog aria-label="Search docs">
+	<div class="tp-search-box">
+		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+		<input
+			type="search"
+			placeholder="Search guides, SDKs and API…"
+			autocomplete="off"
+			spellcheck="false"
+			aria-controls="tp-search-results"
+			data-search-input
+		/>
+		<kbd>Esc</kbd>
+	</div>
+	<ul id="tp-search-results" class="tp-search-results" role="listbox" data-search-results></ul>
+	<p class="tp-search-empty" data-search-empty hidden>No results. Try another word.</p>
+</dialog>
+
+<script>
+	interface Entry {
+		href: string;
+		page: string;
+		heading: string;
+		text: string;
+	}
+
+	const dialog = document.querySelector<HTMLDialogElement>("[data-search-dialog]");
+	const input = document.querySelector<HTMLInputElement>("[data-search-input]");
+	const list = document.querySelector<HTMLUListElement>("[data-search-results]");
+	const empty = document.querySelector<HTMLElement>("[data-search-empty]");
+	const kbd = document.querySelector<HTMLElement>("[data-search-kbd]");
+
+	if (kbd && !/Mac|iPhone|iPad/.test(navigator.platform)) kbd.textContent = "Ctrl K";
+
+	let index: Promise<Entry[]> | null = null;
+	const loadIndex = () => {
+		index ??= fetch("/docs/search.json").then((r) => r.json() as Promise<Entry[]>);
+		return index;
+	};
+
+	const escapeHtml = (s: string) =>
+		s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+	const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+	function score(e: Entry, terms: string[]): number {
+		const page = e.page.toLowerCase();
+		const heading = e.heading.toLowerCase();
+		const text = e.text.toLowerCase();
+		let total = 0;
+		for (const t of terms) {
+			const s = (heading.includes(t) ? 10 : 0) + (page.includes(t) ? 6 : 0) + (text.includes(t) ? 1 : 0);
+			if (s === 0) return 0; // every word must match somewhere
+			total += s;
+		}
+		return total + (e.heading ? 0 : 1);
+	}
+
+	function excerpt(text: string, terms: string[]): string {
+		const lower = text.toLowerCase();
+		const at = Math.max(0, Math.min(...terms.map((t) => lower.indexOf(t)).filter((i) => i >= 0)) - 40);
+		const slice = (at > 0 ? "…" : "") + text.slice(at, at + 140) + (text.length > at + 140 ? "…" : "");
+		const re = new RegExp(`(${terms.map(escapeRe).join("|")})`, "gi");
+		return escapeHtml(slice).replace(re, "<mark>$1</mark>");
+	}
+
+	let active = 0;
+	const items = () => [...(list?.querySelectorAll<HTMLAnchorElement>("a") ?? [])];
+	function setActive(i: number) {
+		const links = items();
+		if (!links.length) return;
+		active = (i + links.length) % links.length;
+		links.forEach((a, n) => a.setAttribute("aria-selected", String(n === active)));
+		links[active]?.scrollIntoView({ block: "nearest" });
+	}
+
+	async function search() {
+		if (!list || !input || !empty) return;
+		const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+		if (!terms.length) {
+			list.innerHTML = "";
+			empty.hidden = true;
+			return;
+		}
+		const entries = await loadIndex();
+		const results = entries
+			.map((e) => ({ e, s: score(e, terms) }))
+			.filter((r) => r.s > 0)
+			.sort((a, b) => b.s - a.s)
+			.slice(0, 12);
+		empty.hidden = results.length > 0;
+		list.innerHTML = results
+			.map(
+				({ e }) => `<li><a href="${e.href}" role="option">
+					<span class="tp-r-title">${escapeHtml(e.heading || e.page)}</span>
+					${e.heading ? `<span class="tp-r-page">${escapeHtml(e.page)}</span>` : ""}
+					<span class="tp-r-text">${excerpt(e.text, terms)}</span>
+				</a></li>`,
+			)
+			.join("");
+		setActive(0);
+	}
+
+	function open() {
+		if (!dialog || dialog.open) return;
+		dialog.showModal();
+		input?.select();
+		loadIndex();
+	}
+
+	document.querySelector("[data-search-open]")?.addEventListener("click", open);
+	input?.addEventListener("input", search);
+	input?.addEventListener("keydown", (e) => {
+		if (e.key === "ArrowDown") (e.preventDefault(), setActive(active + 1));
+		else if (e.key === "ArrowUp") (e.preventDefault(), setActive(active - 1));
+		else if (e.key === "Enter") items()[active]?.click();
+	});
+	list?.addEventListener("click", () => dialog?.close());
+	dialog?.addEventListener("click", (e) => {
+		if (e.target === dialog) dialog.close(); // click on the backdrop
+	});
+	document.addEventListener("keydown", (e) => {
+		const typing = e.target instanceof HTMLElement && e.target.matches("input, textarea, [contenteditable]");
+		if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+			e.preventDefault();
+			open();
+		}
+	});
+
+</script>
+
+<style>
+	.tp-docs-tools {
+		display: flex;
+		gap: 8px;
+		margin-bottom: 24px;
+	}
+
+	.tp-search-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 34px;
+		border: 1px solid var(--border-strong);
+		border-radius: 8px;
+		background: var(--surface-elevated);
+		color: var(--text-muted);
+		font-size: 13px;
+		cursor: pointer;
+		transition: border-color 150ms ease, color 150ms ease;
+	}
+
+	.tp-search-btn {
+		flex: 1;
+		min-width: 0;
+		padding: 0 8px 0 10px;
+	}
+
+	.tp-search-btn span {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-align: left;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.tp-search-btn kbd {
+		flex: none;
+		white-space: nowrap;
+	}
+
+	.tp-search-btn:hover {
+		border-color: var(--text-faint);
+		color: var(--text);
+	}
+
+	kbd {
+		padding: 1px 6px;
+		border: 1px solid var(--border-strong);
+		border-radius: 4px;
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		color: var(--text-muted);
+	}
+
+	.tp-search {
+		width: min(620px, calc(100vw - 32px));
+		max-height: min(560px, calc(100vh - 120px));
+		margin: 12vh auto auto;
+		padding: 0;
+		border: 1px solid var(--border-strong);
+		border-radius: 14px;
+		background: var(--bg);
+		color: var(--text);
+		box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.35);
+		overflow: hidden;
+	}
+
+	.tp-search[open] {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.tp-search::backdrop {
+		background: rgb(0 0 0 / 0.4);
+		backdrop-filter: blur(2px);
+	}
+
+	.tp-search-box {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 0 16px;
+		border-bottom: 1px solid var(--border);
+		color: var(--text-muted);
+	}
+
+	.tp-search-box input {
+		flex: 1;
+		min-width: 0;
+		height: 52px;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--text);
+		font: inherit;
+		font-size: 16px;
+	}
+
+	.tp-search-results {
+		margin: 0;
+		padding: 8px;
+		list-style: none;
+		overflow-y: auto;
+	}
+
+	.tp-search-results:empty {
+		display: none;
+	}
+
+	.tp-search-results :global(a) {
+		display: grid;
+		gap: 2px;
+		padding: 10px 12px;
+		border-radius: 8px;
+		text-decoration: none;
+	}
+
+	.tp-search-results :global(a[aria-selected="true"]),
+	.tp-search-results :global(a:hover) {
+		background: var(--accent-tint);
+	}
+
+	.tp-search-results :global(.tp-r-title) {
+		font-weight: 500;
+		color: var(--text);
+	}
+
+	.tp-search-results :global(.tp-r-page) {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--accent-muted);
+	}
+
+	.tp-search-results :global(.tp-r-text) {
+		font-size: 13px;
+		line-height: 1.5;
+		color: var(--text-secondary);
+	}
+
+	.tp-search-results :global(mark) {
+		background: none;
+		color: var(--accent-muted);
+		font-weight: 600;
+	}
+
+	.tp-search-empty {
+		margin: 0;
+		padding: 24px;
+		text-align: center;
+		color: var(--text-muted);
+	}
+</style>

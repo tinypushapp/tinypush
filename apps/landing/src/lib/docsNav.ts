@@ -1,6 +1,13 @@
 import { getCollection } from "astro:content";
+import { SDK_PAGES } from "./sdkPages";
 
-const SECTIONS = ["Get started", "Guides", "Concepts", "Reference"] as const;
+const SECTIONS = [
+	"Get started",
+	"Guides",
+	"SDKs",
+	"Concepts",
+	"Reference",
+] as const;
 
 export interface DocLink {
 	href: string;
@@ -13,7 +20,10 @@ export async function getDocsNav() {
 		(a, b) => a.data.order - b.data.order,
 	);
 	const extra: Record<string, DocLink[]> = {
-		Reference: [{ href: "/docs/api-reference", title: "API reference" }],
+		SDKs: SDK_PAGES.map((p) => ({
+			href: `/docs/sdk/${p.slug}`,
+			title: p.title,
+		})),
 	};
 	const groups = SECTIONS.map((section) => ({
 		section,

@@ -166,7 +166,7 @@ const flowSteps = [
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
-		background-image: radial-gradient(rgb(0 0 0 / 0.14) 1px, transparent 1px);
+		background-image: radial-gradient(rgb(var(--ink) / 0.14) 1px, transparent 1px);
 		background-size: 16px 16px;
 		mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, transparent 25%, #000 95%);
 		-webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, transparent 25%, #000 95%);
@@ -299,7 +299,7 @@ const flowSteps = [
 		white-space: nowrap;
 		font-weight: 500;
 		color: var(--text);
-		background: #fff;
+		background: var(--card);
 		border: 1px solid var(--border-strong);
 		transition: background-color 150ms ease;
 	}
@@ -314,13 +314,13 @@ const flowSteps = [
 	}
 
 	.tp-group-btn.is-primary {
-		color: #fafafa;
+		color: var(--on-dark);
 		background: var(--dark);
 		border-color: var(--dark);
 	}
 
 	.tp-group-btn.is-primary:hover {
-		background: #333;
+		background: var(--dark-hover);
 	}
 
 	@media (max-width: 479px) {
@@ -377,7 +377,7 @@ const flowSteps = [
 		align-items: baseline;
 		gap: 8px;
 		padding: 6px 12px;
-		background: #fff;
+		background: var(--card);
 		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);

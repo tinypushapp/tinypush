@@ -185,7 +185,7 @@ const shareUrl = encodeURIComponent(postUrl);
 	}
 
 	.tp-share-btn:hover {
-		border-color: rgb(0 0 0 / 0.25);
+		border-color: rgb(var(--ink) / 0.25);
 		color: var(--text-primary);
 	}
 
@@ -201,7 +201,7 @@ const shareUrl = encodeURIComponent(postUrl);
 		padding: 20px;
 		border: 1px solid var(--border);
 		border-radius: 12px;
-		background: #ffffff;
+		background: var(--card);
 	}
 
 	.tp-cta-brand {
@@ -260,8 +260,8 @@ const shareUrl = encodeURIComponent(postUrl);
 	}
 
 	.tp-cta-btn-primary {
-		background: #0a0a0a;
-		color: #ffffff;
+		background: var(--dark);
+		color: var(--on-dark);
 	}
 
 	.tp-cta-btn-primary:hover {
@@ -275,6 +275,6 @@ const shareUrl = encodeURIComponent(postUrl);
 	}
 
 	.tp-cta-btn-secondary:hover {
-		border-color: rgb(0 0 0 / 0.25);
+		border-color: rgb(var(--ink) / 0.25);
 	}
 </style>

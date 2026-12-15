@@ -9,3 +9,5 @@ dist
 apps/api/logs/
 deploy/.deploy.env
 apps/web/.env.production
+
+apps/api/src/realtime_rs

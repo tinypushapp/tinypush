@@ -1,8 +1,15 @@
 # @tinypush/inbox
 
-A drop-in notification inbox: `<tinypush-inbox>`. It's a standard web component, so it works in plain HTML, React, Vue, Svelte or anything else. It is built on [`@tinypush/js`](../js).
+`<tinypush-inbox>` is a drop-in notification inbox for [tinypush](https://tinypush.app). It is a standard web component, so it works in plain HTML, React, Vue, Svelte or anything else. It is built on [`@tinypush/js`](https://tinypush.app/docs/sdk/js).
 
-You get a bell with an unread badge that opens a panel. The panel has Inbox, Unread and Archived tabs, live updates, mark read/unread, archive, mark all as read, and "load more". It handles loading, error (with retry) and empty states.
+You get a bell with an unread badge that opens a panel. The panel has:
+
+- Inbox, Unread and Archived tabs
+- live updates
+- mark read or unread, archive, mark all as read, and "load more"
+- loading, error (with retry) and empty states
+
+It renders in a shadow DOM, so your page's styles don't leak in. You theme it with CSS variables.
 
 ## Static site
 
@@ -12,7 +19,7 @@ You get a bell with an unread badge that opens a panel. The panel has Inbox, Unr
 <tinypush-inbox></tinypush-inbox>
 
 <script>
-  const tp = TinyPush.init({ apiUrl: "https://api.example.com", getToken: fetchToken });
+  const tp = TinyPush.init({ apiUrl: "https://api.tinypush.app", getToken: fetchToken });
   document.querySelector("tinypush-inbox").client = tp;
 </script>
 ```
@@ -21,17 +28,33 @@ This one file includes `@tinypush/js`, so `TinyPush.init` is available without a
 
 ## With a bundler
 
+```sh
+npm install @tinypush/inbox @tinypush/js
+```
+
 ```ts
 import { createTinyPush } from "@tinypush/js";
 import "@tinypush/inbox"; // registers <tinypush-inbox>
 
-const tp = createTinyPush({ apiUrl: "https://api.example.com", getToken });
+const tp = createTinyPush({ apiUrl: "https://api.tinypush.app", getToken });
 document.querySelector("tinypush-inbox")!.client = tp;
 ```
 
-In React 19, set it as a property: `<tinypush-inbox ref={(el) => { if (el) el.client = tp; }} />`.
+To register the element under another tag name, call `defineInbox("my-inbox")`.
 
-## Options
+### React
+
+In React 19, set `client` as a property through a ref:
+
+```tsx
+<tinypush-inbox
+	ref={(el) => {
+		if (el) el.client = tp;
+	}}
+/>;
+```
+
+## Attributes
 
 | Attribute  | Values              | Default         |
 | ---------- | ------------------- | --------------- |
@@ -41,7 +64,11 @@ In React 19, set it as a property: `<tinypush-inbox ref={(el) => { if (el) el.cl
 | `heading`  | panel title         | `Notifications` |
 | `align`    | `right`, `left`     | `right`         |
 
-Notifications use `payload.title`, `payload.body` and `payload.url`. Clicking one marks it read and follows `url` (http and https only). To handle the click yourself, cancel the `tinypush-select` event:
+`inline` renders the panel without the bell, for a full notifications page.
+
+## Clicks
+
+The element renders `payload.title`, `payload.body` and `payload.url`. Clicking a notification marks it read and follows `url` (only http and https links). To route the click yourself, cancel the `tinypush-select` event:
 
 ```js
 inbox.addEventListener("tinypush-select", (e) => {
@@ -62,6 +89,13 @@ tinypush-inbox {
 }
 ```
 
-Variables: `--tp-font`, `--tp-fg`, `--tp-muted`, `--tp-bg`, `--tp-border`, `--tp-accent`, `--tp-unread-bg`, `--tp-hover-bg`, `--tp-badge-bg`, `--tp-badge-fg`, `--tp-radius`, `--tp-width`, `--tp-max-height`, `--tp-shadow`.
+| Variable                                                      | Controls             |
+| ------------------------------------------------------------- | -------------------- |
+| `--tp-font`                                                   | Font family          |
+| `--tp-fg`, `--tp-muted`                                       | Text colors          |
+| `--tp-bg`, `--tp-border`, `--tp-hover-bg`, `--tp-unread-bg`   | Surfaces             |
+| `--tp-accent`                                                 | Links and active tab |
+| `--tp-badge-bg`, `--tp-badge-fg`                              | Unread badge         |
+| `--tp-radius`, `--tp-width`, `--tp-max-height`, `--tp-shadow` | Panel shape          |
 
-For anything else, style the parts: `::part(trigger)`, `badge`, `panel`, `header`, `list`, `item`, `empty`, `error`.
+For anything else, style these parts: `::part(trigger)`, `::part(badge)`, `::part(panel)`, `::part(header)`, `::part(list)`, `::part(item)`, `::part(empty)` and `::part(error)`.

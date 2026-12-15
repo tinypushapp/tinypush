@@ -4,39 +4,120 @@ description: Add a live notification bell and inbox to any web app. Issue an end
 section: Guides
 order: 11
 ---
-import CodeBlock from "../../components/CodeBlock.astro";
-import { TOKEN_NODE, BROWSER_INBOX } from "../../lib/snippets";
 
-The browser never sees your API key. Instead, your backend issues a **short-lived token for the signed-in user**, and the browser uses it to talk to tinypush directly.
+It takes three steps: issue a token on your server, create a client in the browser, then show the inbox. The browser never sees your API key.
 
-## 1. Add a token endpoint to your backend
+## 1. Issue a token from your backend
 
-<CodeBlock snippet={TOKEN_NODE} />
+Add an endpoint that swaps your API key for a short-lived token for the signed-in user:
 
-`userId` must be the same id you send notifications to. Tokens last one hour by default; pass `expiresIn` (60 to 86400 seconds) to change it.
+```js
+app.post("/api/tinypush-token", requireLogin, async (req, res) => {
+  const r = await fetch("https://api.tinypush.app/v1/end-user-tokens", {
+    method: "POST",
+    headers: { "X-API-Key": process.env.TINYPUSH_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ userId: req.user.id }),
+  });
+  const { token } = await r.json();
+  res.send(token);
+});
+```
 
-## 2. Read, stream and mark in the browser
+`userId` must be the same id you send notifications to. Tokens last one hour by default. To change that, pass `expiresIn` (60 to 86400 seconds).
 
-<CodeBlock snippet={BROWSER_INBOX} />
+## 2. Create a client in the browser
 
-`render` and `setBadge` are your own UI functions. Each notification has `id`, `category`, `payload`, `metadata`, `createdAt`, `seenAt`, `readAt` and `archivedAt`.
+Install the client:
+
+```sh
+npm install @tinypush/js
+```
+
+Then point it at your token endpoint:
+
+```js
+import { createTinyPush } from "@tinypush/js";
+
+const tp = createTinyPush({
+  apiUrl: "https://api.tinypush.app",
+  getToken: () => fetch("/api/tinypush-token", { method: "POST" }).then((r) => r.text()),
+});
+```
+
+When a token expires, the client calls `getToken` again. You never handle `401` yourself.
+
+## 3. Show the inbox
+
+Pick the option that fits your app.
+
+### Option A: the drop-in element
+
+A bell, badge and panel in two lines. It works with any framework:
+
+```js
+import "@tinypush/inbox";
+document.querySelector("tinypush-inbox").client = tp;
+```
+
+```html
+<tinypush-inbox></tinypush-inbox>
+```
+
+To theme it and handle clicks, see [`@tinypush/inbox`](/docs/sdk/inbox).
+
+### Option B: React hooks
+
+`useInboxCounts` gives you a live badge:
+
+```jsx
+const { unread } = useInboxCounts();
+```
+
+`useInbox` gives you a live list with loading and error states:
+
+```jsx
+const { items, isLoading, markRead } = useInbox({ status: "unread" });
+```
+
+See [`@tinypush/react`](/docs/sdk/react) for setup and every hook.
+
+### Option C: your own UI
+
+Load the first page:
+
+```js
+const { data } = await tp.inbox.list({ limit: 20 });
+```
+
+Listen for new notifications and count changes:
+
+```js
+tp.onNotification((item) => render(item));
+tp.onCounts(({ unread }) => setBadge(unread));
+```
+
+Mark a notification read when the user clicks it:
+
+```js
+await tp.inbox.markRead(item.id);
+```
+
+`render` and `setBadge` are your own functions. See [`@tinypush/js`](/docs/sdk/js) for the full API.
 
 ## Seen, read and archived
 
-- **Seen**: the user saw it in the list. Mark everything seen when the bell opens to clear the badge.
-- **Read**: the user opened it. Mark it read on click.
-- **Archived**: hidden from the inbox and the counts.
+Each notification has three states, and each one can be undone:
 
-Every state can be undone by sending `false`. To update many at once, `POST /v1/inbox/mark-all` with `{ "action": "read" }`, optionally limited to one `category`.
+- **Seen:** the user saw it in the list. Mark everything seen when the bell opens, to clear the badge.
+- **Read:** the user opened it. Mark it read on click.
+- **Archived:** hidden from the inbox and the counts.
 
-## Counts
+To update everything at once, use `tp.inbox.markAll("read")`. You can limit it to one category.
 
-`GET /v1/inbox/count` returns `{ unread, unseen }`. The stream also sends a `counts` event whenever they change, so a live badge needs no polling.
+## Reconnects
 
-## Reconnects and expired tokens
-
-`EventSource` reconnects by itself and tinypush replays anything missed in between. When the token expires the stream closes: fetch a new token from your endpoint and open the stream again. API calls return `401` in that case.
+The live connection reconnects by itself, and tinypush replays anything missed in between. All open tabs share one connection.
 
 ## Next
 
-Reach users when your app isn't open: [Web push](/docs/web-push).
+To reach users when your app isn't open, add [web push](/docs/web-push).

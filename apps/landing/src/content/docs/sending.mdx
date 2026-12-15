@@ -14,11 +14,25 @@ All sending goes through `POST /v1/notifications` with your project's API key in
 
 ## Copy-paste helpers
 
-These are complete; drop them into your codebase.
+Each helper is a small, complete function with no dependencies. Open the one for your language and paste it into your codebase.
+
+<details>
+<summary>Node.js</summary>
 
 <CodeBlock snippet={SEND_NODE} />
+</details>
+
+<details>
+<summary>Python</summary>
+
 <CodeBlock snippet={SEND_PYTHON} />
+</details>
+
+<details>
+<summary>Bash</summary>
+
 <CodeBlock snippet={SEND_BASH} />
+</details>
 
 ## The request
 
@@ -56,4 +70,4 @@ Broadcasts are delivered over the live stream only and are never sent as web pus
 
 ## Reading back what you sent
 
-`GET /v1/notifications` lists notifications in the project, filtered by `userId`, `category`, `from` and `to`, with cursor pagination. `DELETE /v1/notifications/:id` removes one. See the [API reference](/docs/api-reference#server).
+`GET /v1/notifications` lists notifications in the project, filtered by `userId`, `category`, `from` and `to`, with cursor pagination. `DELETE /v1/notifications/:id` removes one. See the [API reference](https://api.tinypush.app/docs).

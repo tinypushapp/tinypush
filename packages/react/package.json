@@ -3,6 +3,21 @@
 	"version": "0.1.0-beta.0",
 	"description": "React hooks for the TinyPush inbox, live updates and web push.",
 	"license": "MIT",
+	"homepage": "https://tinypush.app/docs/sdk/react",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/tinypushapp/tinypush.git",
+		"directory": "packages/react"
+	},
+	"bugs": "https://github.com/tinypushapp/tinypush/issues",
+	"keywords": [
+		"tinypush",
+		"react",
+		"hooks",
+		"notifications",
+		"inbox",
+		"web-push"
+	],
 	"type": "module",
 	"sideEffects": false,
 	"main": "./dist/index.js",
@@ -15,7 +30,8 @@
 		}
 	},
 	"files": [
-		"dist"
+		"dist",
+		"README.md"
 	],
 	"scripts": {
 		"build": "tsc --noEmit && vite build && tsc -p tsconfig.build.json",

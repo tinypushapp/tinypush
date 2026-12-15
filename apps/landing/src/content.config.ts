@@ -33,4 +33,9 @@ const docs = defineCollection({
 	}),
 });
 
-export const collections = { changelog, blog, docs };
+// Package READMEs are the single source for the SDK reference pages.
+const sdk = defineCollection({
+	loader: glob({ pattern: "*/README.md", base: "../../packages" }),
+});
+
+export const collections = { changelog, blog, docs, sdk };
