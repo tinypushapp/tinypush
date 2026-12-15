@@ -5,10 +5,14 @@ export type {
 	InboxList,
 	InboxListState,
 	ListOptions,
+	NotificationPayload,
+	PushMessage,
 	PushState,
 	TinyPush,
+	TokenResult,
 } from "@tinypush/js";
 export { TinyPushProvider, useTinyPush } from "./context";
+export { Inbox, type InboxProps } from "./Inbox";
 export {
 	useConnectionStatus,
 	useInboxCounts,

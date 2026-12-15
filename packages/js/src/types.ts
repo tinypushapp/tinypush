@@ -1,13 +1,17 @@
 export interface TinyPushConfig {
-	/** API origin, e.g. "https://api.example.com". Required; there is no default. */
+	/**
+	 * API origin, e.g. "https://api.tinypush.app". Required; there is no default.
+	 * A relative URL such as "/" means this site (behind a proxy).
+	 */
 	apiUrl: string;
 	/** End-user token issued by your backend (POST /v1/end-user-tokens). */
 	token?: string;
 	/**
 	 * Returns a fresh end-user token. Called when no `token` is given, and again
 	 * whenever the API answers 401, so expired tokens are renewed transparently.
+	 * It may return the token itself or the JSON from POST /v1/end-user-tokens.
 	 */
-	getToken?: () => string | Promise<string>;
+	getToken?: () => TokenResult | Promise<TokenResult>;
 	/**
 	 * Scopes the live connection shared between tabs. Pass your user id when one
 	 * browser can be signed in as different users.
@@ -17,10 +21,26 @@ export interface TinyPushConfig {
 	serviceWorkerUrl?: string;
 }
 
-export interface InboxItem {
+/** A token, or the response of POST /v1/end-user-tokens ({ token, expiresAt }). */
+export type TokenResult = string | { token: string };
+
+/**
+ * The payload shape the prebuilt inbox and service worker render. Payloads are
+ * whatever JSON you send; for your own shape, use createTinyPush<YourPayload>().
+ * Nothing checks these types at runtime, so send them as strings.
+ */
+export interface NotificationPayload {
+	title?: string;
+	body?: string;
+	/** Opened on click; http(s) only. */
+	url?: string;
+	[key: string]: unknown;
+}
+
+export interface InboxItem<P = NotificationPayload> {
 	id: string;
 	category: string | null;
-	payload: unknown;
+	payload: P;
 	metadata: unknown;
 	createdAt: string;
 	seenAt: string | null;
@@ -28,8 +48,8 @@ export interface InboxItem {
 	archivedAt: string | null;
 }
 
-export interface InboxPage {
-	data: InboxItem[];
+export interface InboxPage<P = NotificationPayload> {
+	data: InboxItem<P>[];
 	nextCursor: string | null;
 }
 

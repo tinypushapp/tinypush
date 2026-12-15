@@ -1,8 +1,14 @@
 import type { Http } from "./http";
-import type { ConnectionStatus, InboxCounts, InboxItem } from "./types";
+import type {
+	ConnectionStatus,
+	InboxCounts,
+	InboxItem,
+	NotificationPayload,
+} from "./types";
 
 export type StreamEvent =
-	| { type: "notification"; item: InboxItem }
+	// The stream doesn't know the app's payload type; the client narrows it.
+	| { type: "notification"; item: InboxItem<NotificationPayload> }
 	| { type: "counts"; counts: InboxCounts }
 	| { type: "status"; status: ConnectionStatus };
 
@@ -128,16 +134,21 @@ export function createStream(http: Http, scope: string) {
 		channel.postMessage({ type: "sync" });
 		deliver({ type: "status", status: "connecting" });
 
-		abort = new AbortController();
+		const controller = new AbortController();
+		abort = controller;
 		navigator.locks
-			.request(name, { signal: abort.signal }, () => {
+			.request(name, { signal: controller.signal }, () => {
 				stopLeader = connect();
 				// Hold the lock until stop() runs or the tab goes away.
 				return new Promise<void>((resolve) => {
-					abort?.signal.addEventListener("abort", () => resolve());
+					controller.signal.addEventListener("abort", () => resolve());
 				});
 			})
-			.catch(() => {}); // AbortError when stopped while waiting for the lock
+			.catch(() => {
+				// Aborted by stop(): nothing to do. Anything else (e.g. a
+				// SecurityError in a sandboxed iframe): connect from this tab alone.
+				if (!controller.signal.aborted && !stopLeader) stopLeader = connect();
+			});
 	}
 
 	function stop() {
@@ -151,6 +162,11 @@ export function createStream(http: Http, scope: string) {
 	}
 
 	return {
+		/** Closes the connection now and drops every listener. */
+		close() {
+			listeners.clear();
+			stop();
+		},
 		/** Starts the connection on the first listener and stops it after the last one leaves. */
 		subscribe(listener: Listener): () => void {
 			listeners.add(listener);

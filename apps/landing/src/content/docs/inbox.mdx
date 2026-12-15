@@ -52,16 +52,16 @@ Pick the option that fits your app.
 
 ### Option A: the drop-in element
 
-A bell, badge and panel in two lines. It works with any framework:
-
-```js
-import "@tinypush/inbox";
-document.querySelector("tinypush-inbox").client = tp;
-```
+A bell, badge and panel. On any website, two lines of HTML are enough, with no JavaScript:
 
 ```html
-<tinypush-inbox></tinypush-inbox>
+<script src="https://cdn.jsdelivr.net/npm/@tinypush/inbox/dist/tinypush-inbox.js"></script>
+<tinypush-inbox api-url="https://api.tinypush.app" token-url="/api/tinypush-token"></tinypush-inbox>
 ```
+
+`token-url` is the endpoint from step 1. In React, render [`<Inbox />`](/docs/sdk/react#prebuilt-inbox) instead. If you already created a client in step 2, pass it instead of the attributes: `document.querySelector("tinypush-inbox").client = tp`.
+
+![The tinypush inbox: a bell with an unread badge, opened to a list of notifications](/screenshots/inbox-popover-light.png)
 
 To theme it and handle clicks, see [`@tinypush/inbox`](/docs/sdk/inbox).
 

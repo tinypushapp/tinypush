@@ -5,12 +5,19 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "tsc --noEmit && vite build",
-		"preview": "vite preview"
+		"preview": "vite preview",
+		"predev": "npm run -s build -w @tinypush/js",
+		"prebuild": "npm run -s build -w @tinypush/js"
 	},
 	"devDependencies": {
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.3.1",
 		"vite": "^8.4.2"
+	},
+	"dependencies": {
+		"@tinypush/inbox": "*",
+		"@tinypush/js": "*",
+		"@tinypush/react": "*"
 	}
 }

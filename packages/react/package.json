@@ -1,7 +1,7 @@
 {
 	"name": "@tinypush/react",
-	"version": "0.1.0-beta.0",
-	"description": "React hooks for the TinyPush inbox, live updates and web push.",
+	"version": "0.1.0",
+	"description": "React hooks and a prebuilt inbox component for TinyPush: live updates and web push.",
 	"license": "MIT",
 	"homepage": "https://tinypush.app/docs/sdk/react",
 	"repository": {
@@ -38,7 +38,8 @@
 		"prepublishOnly": "npm run build"
 	},
 	"dependencies": {
-		"@tinypush/js": "^0.1.0-beta.0"
+		"@tinypush/js": "^0.1.0",
+		"@tinypush/inbox": "^0.1.0"
 	},
 	"peerDependencies": {
 		"react": ">=18"

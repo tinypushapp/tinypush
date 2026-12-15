@@ -1,20 +1,15 @@
-import { configure, createEndUserToken } from "@tinypush/sdk";
+// Stands in for YOUR backend. In a real app these calls hold the project API
+// key on the server; the browser only ever sees end-user tokens. Everything
+// the end user's browser does goes through @tinypush/js and @tinypush/react.
+import { configure, createEndUserToken, sendNotification } from "@tinypush/sdk";
 import { loadSession, type Session, saveSession } from "./session.ts";
+
+export const API_URL = import.meta.env.VITE_API_URL ?? location.origin;
 
 configure({
 	baseUrl: import.meta.env.VITE_API_URL ?? "",
-	token: () => loadSession()?.token,
 	apiKey: () => loadSession()?.apiKey,
 });
-
-export class ApiError extends Error {
-	constructor(
-		public status: number,
-		public code: string,
-	) {
-		super(code);
-	}
-}
 
 interface Result<T> {
 	data?: T;
@@ -22,21 +17,21 @@ interface Result<T> {
 	response?: Response;
 }
 
-export async function unwrap<T>(promise: Promise<Result<T>>): Promise<T> {
+async function unwrap<T>(promise: Promise<Result<T>>): Promise<T> {
 	const { data, error, response } = await promise;
 	if (error !== undefined || !response?.ok) {
 		const code =
 			(error as { error?: string } | undefined)?.error ?? "request_failed";
-		throw new ApiError(response?.status ?? 0, code);
+		throw new Error(`${code} (${response?.status ?? "network error"})`);
 	}
 	return data as T;
 }
 
-/** Stands in for your backend: trades the API key for an end-user token. */
-export async function connect(
+/** Your token endpoint: trades the API key for an end-user token. */
+export async function issueToken(
 	apiKey: string,
 	userId: string,
-): Promise<Session> {
+): Promise<string> {
 	const { token } = await unwrap(
 		createEndUserToken({
 			body: { userId },
@@ -44,19 +39,42 @@ export async function connect(
 			headers: { "X-API-Key": apiKey },
 		}),
 	);
-	const session = { apiKey, userId, token };
+	return token;
+}
+
+/** Checks the key by issuing a first token, then remembers the session. */
+export async function connect(
+	apiKey: string,
+	userId: string,
+): Promise<Session> {
+	await issueToken(apiKey, userId);
+	const session = { apiKey, userId };
 	saveSession(session);
 	return session;
 }
 
-/** Re-issues the token when it expires (401), then retries once. */
-export async function withFreshToken<T>(call: () => Promise<T>): Promise<T> {
-	try {
-		return await call();
-	} catch (e) {
-		const s = loadSession();
-		if (!(e instanceof ApiError && e.status === 401 && s)) throw e;
-		await connect(s.apiKey, s.userId);
-		return call();
-	}
+export interface TestNotification {
+	userId: string;
+	title: string;
+	body: string;
+	category: string;
+	url: string;
+}
+
+/** Your backend sending a notification (POST /v1/notifications). */
+export function sendTest(n: TestNotification) {
+	return unwrap(
+		sendNotification({
+			body: {
+				userIds: [n.userId],
+				payload: {
+					title: n.title,
+					...(n.body && { body: n.body }),
+					...(n.url && { url: n.url }),
+				},
+				...(n.category && { category: n.category }),
+				webPush: true,
+			},
+		}),
+	);
 }

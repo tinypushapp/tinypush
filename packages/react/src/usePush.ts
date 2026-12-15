@@ -1,6 +1,7 @@
 import type { PushState } from "@tinypush/js";
 import { useCallback, useEffect, useState } from "react";
 import { useTinyPush } from "./context";
+import { toError } from "./errors";
 
 /**
  * Web push for this browser: its state, plus enable/disable. Call `enable`
@@ -10,12 +11,12 @@ export function usePush() {
 	const tp = useTinyPush();
 	const [state, setState] = useState<PushState | null>(null);
 	const [isPending, setIsPending] = useState(false);
-	const [error, setError] = useState<unknown>(null);
+	const [error, setError] = useState<Error | null>(null);
 
 	const refresh = useCallback(
 		() =>
 			tp.push.state().then(setState, (e: unknown) => {
-				setError(e);
+				setError(toError(e));
 			}),
 		[tp],
 	);
@@ -31,7 +32,7 @@ export function usePush() {
 			try {
 				return await action();
 			} catch (e) {
-				setError(e);
+				setError(toError(e));
 				return undefined;
 			} finally {
 				setIsPending(false);

@@ -1,29 +1,27 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { createTinyPush } from "@tinypush/js";
 import {
-	deletePushSubscription,
-	getPushConfig,
-	savePushSubscription,
-	sendNotification,
-} from "@tinypush/sdk";
-import { type FormEvent, type ReactNode, useEffect, useState } from "react";
-import { connect, unwrap, withFreshToken } from "./api.ts";
-import { Bell } from "./Bell.tsx";
-import {
-	currentPushSubscription,
-	onPush,
+	Inbox,
+	type InboxItem,
 	type PushMessage,
-	pushSupported,
-	pushUnsupportedReason,
-	registerPush,
-	unregisterPush,
-} from "./push.ts";
+	TinyPushProvider,
+	useConnectionStatus,
+	useInboxCounts,
+	useNotificationEvents,
+	usePush,
+	useTinyPush,
+} from "@tinypush/react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { API_URL, connect, issueToken, sendTest } from "./api.ts";
 import { clearSession, loadSession, type Session } from "./session.ts";
 
 export function App() {
 	const [session, setSession] = useState(loadSession());
 	if (!session) return <Connect onConnect={setSession} />;
 	return (
-		<Shell
+		<Demo
+			// A new user gets a fresh client (and live connection).
+			key={`${session.apiKey}:${session.userId}`}
 			session={session}
 			onDisconnect={() => {
 				clearSession();
@@ -38,12 +36,11 @@ const field = (form: HTMLFormElement, name: string) =>
 
 function Connect({ onConnect }: { onConnect: (s: Session) => void }) {
 	const login = useMutation({
-		mutationFn: ({ apiKey, userId }: { apiKey: string; userId: string }) =>
-			connect(apiKey, userId),
+		mutationFn: ({ apiKey, userId }: Session) => connect(apiKey, userId),
 		onSuccess: onConnect,
 	});
 
-	function onSubmit(e: FormEvent<HTMLFormElement>) {
+	function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
 		login.mutate({
 			apiKey: field(e.currentTarget, "apiKey"),
@@ -55,12 +52,12 @@ function Connect({ onConnect }: { onConnect: (s: Session) => void }) {
 		<main className="connect">
 			<h1>tinypush client demo</h1>
 			<p className="muted">
-				Acts as one of your end users. Paste a project API key from the
-				dashboard and pick any user id. The key is only used to issue an inbox
-				token and to send test notifications. In a real app it stays on your
-				backend.
+				Acts as one of your end users, using <code>@tinypush/react</code>. Paste
+				a project API key from the dashboard and pick any user id. The key is
+				only used to issue inbox tokens and send test notifications. In a real
+				app it stays on your backend.
 			</p>
-			<form onSubmit={onSubmit}>
+			<form onSubmit={handleSubmit}>
 				<label>
 					Project API key
 					<input
@@ -85,19 +82,32 @@ function Connect({ onConnect }: { onConnect: (s: Session) => void }) {
 	);
 }
 
-function Shell({
+function Demo({
 	session,
 	onDisconnect,
 }: {
 	session: Session;
 	onDisconnect: () => void;
 }) {
+	// Exactly what an app does: one client, with a getToken that calls your
+	// backend. It is called again whenever a token expires.
+	const client = useMemo(
+		() =>
+			createTinyPush({
+				apiUrl: API_URL,
+				getToken: () => issueToken(session.apiKey, session.userId),
+				userId: session.userId,
+				serviceWorkerUrl: "/tinypush-sw.js",
+			}),
+		[session.apiKey, session.userId],
+	);
+
 	return (
-		<>
+		<TinyPushProvider client={client}>
 			<header className="appbar">
 				<strong>Acme App</strong>
 				<span className="spacer" />
-				<Bell />
+				<Inbox />
 				<span className="avatar" title={session.userId}>
 					{session.userId.slice(0, 2).toUpperCase()}
 				</span>
@@ -106,48 +116,51 @@ function Shell({
 				<section className="hero">
 					<h1>Welcome back, {session.userId}</h1>
 					<p className="muted">
-						This stands in for your product. The bell in the top bar is the
-						notification inbox. It updates live over Server-Sent Events (the dot
-						in its header is green while connected).
+						This stands in for your product. The bell is{" "}
+						<code>&lt;Inbox /&gt;</code> from <code>@tinypush/react</code>. Send
+						yourself a notification below and watch it arrive live.
 					</p>
+					<LiveStatus />
 				</section>
-				<TestPanel session={session} onDisconnect={onDisconnect} />
+				<TestPanel userId={session.userId} onDisconnect={onDisconnect} />
 				<WebPushPanel userId={session.userId} />
 			</main>
-		</>
+			<Toasts />
+		</TinyPushProvider>
+	);
+}
+
+/** useConnectionStatus + useInboxCounts, as you'd use them in your own UI. */
+function LiveStatus() {
+	const status = useConnectionStatus();
+	const { unread, unseen, error } = useInboxCounts();
+	return (
+		<p className="small muted">
+			<span className={`status ${status}`} />
+			Live connection: {status} · {unread} unread · {unseen} unseen
+			{error && <span className="error"> · counts failed to load</span>}
+		</p>
 	);
 }
 
 function TestPanel({
-	session,
+	userId,
 	onDisconnect,
 }: {
-	session: Session;
+	userId: string;
 	onDisconnect: () => void;
 }) {
-	const qc = useQueryClient();
-	const send = useMutation({
-		mutationFn: (body: { title: string; body: string; category: string }) =>
-			unwrap(
-				sendNotification({
-					body: {
-						userIds: [session.userId],
-						payload: { title: body.title, body: body.body },
-						...(body.category && { category: body.category }),
-						webPush: true,
-					},
-				}),
-			),
-		onSuccess: () => qc.invalidateQueries({ queryKey: ["inbox"] }),
-	});
+	const send = useMutation({ mutationFn: sendTest });
 
-	function onSubmit(e: FormEvent<HTMLFormElement>) {
+	function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
 		const f = e.currentTarget;
 		send.mutate({
+			userId,
 			title: field(f, "title"),
 			body: field(f, "body"),
 			category: field(f, "category"),
+			url: field(f, "url"),
 		});
 	}
 
@@ -160,11 +173,12 @@ function TestPanel({
 				</button>
 			</div>
 			<p className="muted small">
-				Sends to <code>{session.userId}</code> through{" "}
+				Sends to <code>{userId}</code> through{" "}
 				<code>POST /v1/notifications</code> (normally your backend does this).
-				You can also send from the dashboard's Users tab.
+				Add a URL to get an <strong>Open</strong> button when the notification
+				is expanded.
 			</p>
-			<form onSubmit={onSubmit}>
+			<form onSubmit={handleSubmit}>
 				<input
 					name="title"
 					placeholder="Title"
@@ -181,6 +195,7 @@ function TestPanel({
 					placeholder="Category (optional)"
 					defaultValue="comment"
 				/>
+				<input name="url" placeholder="URL (optional)" type="url" />
 				<button type="submit" disabled={send.isPending}>
 					Send to myself
 				</button>
@@ -193,112 +208,100 @@ function TestPanel({
 	);
 }
 
-type PushBody = { endpoint: string; keys: { p256dh: string; auth: string } };
-/** PushSubscriptionJSON types every field optional; a live subscription has them all. */
-const asBody = (sub: PushSubscriptionJSON) => sub as PushBody;
-const savePush = (sub: PushSubscriptionJSON) =>
-	withFreshToken(() => unwrap(savePushSubscription({ body: asBody(sub) })));
+/** Toasts for notifications arriving live, via useNotificationEvents. */
+function Toasts() {
+	const [toasts, setToasts] = useState<InboxItem[]>([]);
+	const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+
+	useEffect(() => {
+		const pending = timers.current;
+		return () => {
+			for (const t of pending) clearTimeout(t);
+		};
+	}, []);
+
+	useNotificationEvents((item) => {
+		setToasts((list) => [item, ...list].slice(0, 3));
+		const timer = setTimeout(() => {
+			timers.current.delete(timer);
+			setToasts((list) => list.filter((t) => t.id !== item.id));
+		}, 5000);
+		timers.current.add(timer);
+	});
+
+	const handleDismiss = (id: string) =>
+		setToasts((list) => list.filter((t) => t.id !== id));
+
+	return (
+		<div className="toasts" aria-live="polite">
+			{toasts.map((item) => (
+				<button
+					key={item.id}
+					type="button"
+					className="toast"
+					onClick={() => handleDismiss(item.id)}
+				>
+					<strong>{item.payload.title ?? "New notification"}</strong>
+					{item.payload.body && <span>{item.payload.body}</span>}
+				</button>
+			))}
+		</div>
+	);
+}
 
 function WebPushPanel({ userId }: { userId: string }) {
-	const qc = useQueryClient();
+	const tp = useTinyPush();
+	const push = usePush();
 	const [lastPush, setLastPush] = useState<PushMessage | null>(null);
-	useEffect(() => onPush(setLastPush), []);
+	useEffect(() => tp.push.onMessage(setLastPush), [tp]);
 
-	const config = useQuery({
-		queryKey: ["push-config"],
-		queryFn: () => withFreshToken(() => unwrap(getPushConfig())),
-	});
-	const publicKey = config.data?.publicKey;
-
-	const status = useQuery({
-		queryKey: ["push-status", userId],
-		enabled: config.isSuccess,
-		queryFn: async () => {
-			const sub = await currentPushSubscription();
-			console.log(sub);
-			// Re-save on load, so this browser's pushes follow the current user.
-			if (sub && publicKey) await savePush(sub);
-			return { subscribed: sub !== null };
-		},
-	});
-	const refresh = () => qc.invalidateQueries({ queryKey: ["push-status"] });
-
-	const enable = useMutation({
-		mutationFn: async () => {
-			if (!publicKey) throw new Error("push config not loaded yet");
-			const sub = await registerPush(publicKey);
-			if (!sub) throw new Error("notification permission was not granted");
-			await savePush(sub);
-		},
-		onSettled: refresh,
-	});
-	const disable = useMutation({
-		mutationFn: async () => {
-			const endpoint = await unregisterPush();
-			if (endpoint)
-				await withFreshToken(() =>
-					unwrap(deletePushSubscription({ body: { endpoint } })),
-				);
-		},
-		onSettled: refresh,
-	});
-	const error = config.error ?? status.error ?? enable.error ?? disable.error;
-
-	let state: ReactNode;
-	const unsupported = pushUnsupportedReason();
-	if (unsupported) {
-		state = unsupported;
-	} else if (Notification.permission === "denied") {
-		state =
+	let description: string;
+	if (!push.state) description = "Checking…";
+	else if (!push.state.supported) description = push.state.reason;
+	else if (push.isDenied)
+		description =
 			"Notifications are blocked for this site. Allow them in the browser's site settings.";
-	} else if (status.data?.subscribed) {
-		state = (
-			<>
-				This browser gets push notifications for <code>{userId}</code>, even
-				when the tab is closed.
-			</>
-		);
-	} else {
-		state =
+	else if (push.isSubscribed)
+		description = `This browser gets push notifications for ${userId}, even when the tab is closed.`;
+	else
+		description =
 			"Get system notifications on this device, even when the tab is closed.";
-	}
 
-	const busy = enable.isPending || disable.isPending || status.isFetching;
+	const canToggle = push.isSupported && !push.isDenied;
 	return (
 		<section className="panel">
 			<div className="panel-head">
 				<h2>Web push</h2>
-				{publicKey &&
-					pushSupported() &&
-					Notification.permission !== "denied" &&
-					status.isSuccess &&
-					(status.data.subscribed ? (
+				{canToggle &&
+					(push.isSubscribed ? (
 						<button
 							type="button"
 							className="ghost"
-							disabled={busy}
-							onClick={() => disable.mutate()}
+							disabled={push.isPending}
+							onClick={push.disable}
 						>
 							Turn off
 						</button>
 					) : (
 						<button
 							type="button"
-							disabled={busy}
-							onClick={() => enable.mutate()}
+							disabled={push.isPending}
+							onClick={push.enable}
 						>
 							Turn on
 						</button>
 					))}
 			</div>
-			<p className="muted small">{state}</p>
+			<p className="muted small">
+				<code>usePush()</code>. {description}
+			</p>
 			{lastPush && (
 				<p className="small">
 					Last push: <strong>{lastPush.title}</strong>
 					{lastPush.body && <> &middot; {lastPush.body}</>}
 				</p>
 			)}
-			{error && <p className="error small">{error.message}</p>}
+			{push.error && <p className="error small">{push.error.message}</p>}
 		</section>
 	);
 }

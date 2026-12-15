@@ -15,11 +15,19 @@ export async function getStaticPaths() {
 }
 
 const { page, entry } = Astro.props;
-const { Content, headings } = await render(entry);
-// The README's own H1 duplicates the page title.
+const { headings } = await render(entry);
+// READMEs link images as https://tinypush.app/... so they show on npm. Here,
+// serve them from this site, so they also work in dev and before a deploy.
+const html = (entry.rendered?.html ?? "").replaceAll(
+	`src="${Astro.site?.origin}/`,
+	'src="/',
+);
+// The README's own H1 duplicates the page title; its links line is for npm.
 const sourceUrl = `${GITHUB_URL}/tree/main/packages/${page.slug}`;
 const npmUrl = `https://www.npmjs.com/package/${page.title}`;
-const body = (entry.body ?? "").replace(/^# .*\n+/, "");
+const body = (entry.body ?? "")
+	.replace(/^# .*\n+/, "")
+	.replace(/^\*\*\[Documentation\].*\n+/, "");
 ---
 
 <DocsLayout
@@ -36,7 +44,7 @@ const body = (entry.body ?? "").replace(/^# .*\n+/, "");
 		</a>
 		<a href={npmUrl} target="_blank" rel="noopener">npm ↗</a>
 	</div>
-	<Prose class="tp-sdk"><Content /></Prose>
+	<Prose class="tp-sdk"><Fragment set:html={html} /></Prose>
 </DocsLayout>
 
 <style>
@@ -64,8 +72,11 @@ const body = (entry.body ?? "").replace(/^# .*\n+/, "");
 		border-color: var(--text-faint);
 	}
 
+	/* The README's H1, its links line (for npm; this page has its own) and its
+	   intro, which the page title and description already cover. */
 	:global(.tp-sdk > h1:first-child),
-	:global(.tp-sdk > h1:first-child + p) {
+	:global(.tp-sdk > h1:first-child + p),
+	:global(.tp-sdk > h1:first-child + p + p) {
 		display: none;
 	}
 </style>

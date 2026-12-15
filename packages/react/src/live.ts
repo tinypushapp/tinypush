@@ -1,6 +1,12 @@
-import type { ConnectionStatus, InboxCounts, InboxItem } from "@tinypush/js";
+import type {
+	ConnectionStatus,
+	InboxCounts,
+	InboxItem,
+	NotificationPayload,
+} from "@tinypush/js";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTinyPush } from "./context";
+import { toError } from "./errors";
 
 /** Live connection status: idle | connecting | live | reconnecting. */
 export function useConnectionStatus(): ConnectionStatus {
@@ -12,55 +18,49 @@ export function useConnectionStatus(): ConnectionStatus {
 	);
 }
 
-interface CountsState {
-	counts: InboxCounts | null;
-	error: unknown;
-}
-
 /**
- * Unread and unseen counts. Loaded once over HTTP, then kept current by the
- * live connection (which the hook keeps open while mounted).
+ * Unread and unseen counts. Loaded over HTTP, then kept current by the live
+ * connection (kept open while mounted) and by optimistic updates from
+ * useInbox and <Inbox />, which change them the moment an item is read.
  */
-export function useInboxCounts(): CountsState & {
+export function useInboxCounts(): {
+	counts: InboxCounts | null;
+	error: Error | null;
 	unread: number;
 	unseen: number;
 } {
 	const tp = useTinyPush();
-	const live = useSyncExternalStore(
+	const counts = useSyncExternalStore(
 		tp.onCounts,
 		() => tp.counts,
 		() => null,
 	);
-	const [initial, setInitial] = useState<CountsState>({
-		counts: null,
-		error: null,
-	});
+	const [error, setError] = useState<Error | null>(null);
 
 	useEffect(() => {
 		let active = true;
 		tp.inbox.counts().then(
-			(counts) => active && setInitial({ counts, error: null }),
-			(error: unknown) => active && setInitial({ counts: null, error }),
+			() => active && setError(null),
+			(e: unknown) => active && setError(toError(e)),
 		);
 		return () => {
 			active = false;
 		};
 	}, [tp]);
 
-	const counts = live ?? initial.counts;
 	return {
 		counts,
-		error: counts ? null : initial.error,
+		error: counts ? null : error,
 		unread: counts?.unread ?? 0,
 		unseen: counts?.unseen ?? 0,
 	};
 }
 
 /** Calls `handler` for each new notification while mounted (once per browser tab). */
-export function useNotificationEvents(
-	handler: (item: InboxItem) => void,
+export function useNotificationEvents<P = NotificationPayload>(
+	handler: (item: InboxItem<P>) => void,
 ): void {
-	const tp = useTinyPush();
+	const tp = useTinyPush<P>();
 	const ref = useRef(handler);
 	ref.current = handler;
 	useEffect(() => tp.onNotification((item) => ref.current(item)), [tp]);

@@ -1,9 +1,21 @@
-// TinyPush service worker. A service worker must be served from your own
-// origin, so add a file such as /tinypush-sw.js containing:
+// TinyPush service worker, shipped as dist/sw.js.
 //
-//   importScripts("https://cdn.jsdelivr.net/npm/@tinypush/js/dist/sw.js");
+// Browsers only run a service worker served from your own origin, so apps add
+// a one-line file such as /tinypush-sw.js:
 //
-// Push payload: { title: string, body?: string, data?: { notificationId, category, url } }
+//   importScripts("https://cdn.jsdelivr.net/npm/@tinypush/js@<version>/dist/sw.js");
+//
+// (or copy dist/sw.js next to it and importScripts the local copy). An app
+// that already has a service worker adds that line to its own worker instead
+// of registering a second one: one scope holds only one worker.
+//
+// What it does:
+// - push: shows the notification and forwards it to open tabs
+//   (tp.push.onMessage). Payload: { title, body?, data?: { notificationId, category, url } }
+// - notificationclick: focuses the tab already showing data.url, else opens it
+//   (or focuses any tab of the site when there is no url).
+//
+// It adds only these two listeners, so it is safe to combine with other code.
 
 declare const self: ServiceWorkerGlobalScope;
 

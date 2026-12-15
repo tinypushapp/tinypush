@@ -9,7 +9,13 @@
 		"noEmit": true,
 		"skipLibCheck": true,
 		"allowImportingTsExtensions": true,
-		"types": ["vite/client"]
+		"types": ["vite/client"],
+		// Type-check against the packages' source, like the Vite aliases below.
+		"paths": {
+			"@tinypush/js": ["../../packages/js/src/index.ts"],
+			"@tinypush/react": ["../../packages/react/src/index.ts"],
+			"@tinypush/inbox": ["../../packages/inbox/src/index.ts"]
+		}
 	},
 	"include": ["src", "../../packages/sdk/src"]
 }

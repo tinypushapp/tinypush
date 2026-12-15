@@ -1,5 +1,7 @@
 # @tinypush/react
 
+**[Documentation](https://tinypush.app/docs/sdk/react)** · [Guide: show notifications in your app](https://tinypush.app/docs/inbox) · [GitHub](https://github.com/tinypushapp/tinypush/tree/main/packages/react)
+
 React hooks for [tinypush](https://tinypush.app): the notification inbox, live counts, toasts and web push. The package is built on [`@tinypush/js`](https://tinypush.app/docs/sdk/js) and works with React 18 and 19.
 
 ## Install
@@ -10,7 +12,7 @@ npm install @tinypush/react @tinypush/js
 
 ## Setup
 
-Create the client once, outside render, and provide it to your app:
+Create the client and provide it to your app. If every visitor is the same signed-in user when the page loads, create it once, outside render:
 
 ```tsx
 import { createTinyPush } from "@tinypush/js";
@@ -18,7 +20,8 @@ import { TinyPushProvider } from "@tinypush/react";
 
 const tp = createTinyPush({
 	apiUrl: import.meta.env.VITE_TINYPUSH_API_URL,
-	getToken: () => fetch("/api/tinypush-token").then((r) => r.text()),
+	getToken: () =>
+		fetch("/api/tinypush-token", { method: "POST" }).then((r) => r.text()),
 	serviceWorkerUrl: "/tinypush-sw.js", // only needed for web push
 });
 
@@ -30,6 +33,33 @@ export function App() {
 	);
 }
 ```
+
+### Sign-in, sign-out and switching users
+
+A client belongs to one user. When users sign in and out within the app, create it from the current user with `useMemo`, and render the provider only while someone is signed in:
+
+```tsx
+function NotificationsProvider({ user, children }) {
+	const client = useMemo(
+		() =>
+			createTinyPush({
+				apiUrl: "https://api.tinypush.app",
+				getToken: fetchTinyPushToken,
+				userId: user.id,
+				serviceWorkerUrl: "/tinypush-sw.js",
+			}),
+		[user.id],
+	);
+	return <TinyPushProvider client={client}>{children}</TinyPushProvider>;
+}
+```
+
+- When the client changes, every hook and `<Inbox />` switches to it, and the old live connection closes. You don't need to call `close()` or remount anything.
+- Web push follows the signed-in user: an already subscribed browser moves to the new user automatically. On shared devices, call `tp.push.disable()` on sign-out.
+
+### Your payload type
+
+`item.payload` is typed as `NotificationPayload` (`title`, `body`, `url` and any other keys). If you send your own shape, pass it to the hooks: `useInbox<OrderPayload>()`, `useNotificationEvents<OrderPayload>(...)`, `useTinyPush<OrderPayload>()`. See [TypeScript](https://tinypush.app/docs/sdk/js#typescript).
 
 For every client option, see [`@tinypush/js`](https://tinypush.app/docs/sdk/js#create-a-client).
 
@@ -63,7 +93,7 @@ function Inbox() {
 			<ul>
 				{items.map((n) => (
 					<li key={n.id} onClick={() => markRead(n.id)}>
-						{(n.payload as { title: string }).title}
+						{n.payload.title}
 					</li>
 				))}
 			</ul>
@@ -91,6 +121,66 @@ function Inbox() {
 | `update(id, changes)`                     | Sets `seen`, `read` or `archived` on one item.  |
 | `markAllRead()` / `markAllSeen()`         | Bulk updates for this list's category.          |
 
+### Prebuilt inbox
+
+Don't want to build the list yourself? Render `<Inbox />` anywhere inside `<TinyPushProvider>`:
+
+```tsx
+import { Inbox } from "@tinypush/react";
+
+export function Header() {
+	return (
+		<nav>
+			<Logo />
+			<Inbox />
+		</nav>
+	);
+}
+```
+
+![The prebuilt inbox: a bell with an unread badge, opened to a list of notifications](https://tinypush.app/screenshots/inbox-popover-light.png)
+
+It has Inbox, Unread and Archived tabs, live updates, mark read or unread, archive, mark all as read, and "load more". It works with server rendering (Next.js, Remix): the UI loads in the browser only.
+
+| Prop                 | Type                        | Default              |
+| -------------------- | --------------------------- | -------------------- |
+| `mode`               | `"popover"` or `"inline"`   | `"popover"`          |
+| `category`           | `string`                    | all categories       |
+| `limit`              | `number`                    | server default       |
+| `heading`            | `string`                    | `"Notifications"`    |
+| `align`              | `"left"` or `"right"`       | `"right"`            |
+| `onSelect`           | `(item: InboxItem) => void` | follow `payload.url` |
+| `className`, `style` |                             |                      |
+
+Clicking a notification expands it to its full text and marks it read. If it has a `payload.url`, the expanded view has an **Open** button:
+
+![An expanded notification showing its full title and body, with an Open button](https://tinypush.app/screenshots/inbox-expanded-light.png)
+
+**Open** follows the url. To route it with your router instead of a full page load, pass `onSelect`:
+
+```tsx
+<Inbox onSelect={(n) => n.payload.url && navigate(n.payload.url)} />;
+```
+
+`mode="inline"` renders the panel without the bell, for a notifications page:
+
+![The inbox in inline mode](https://tinypush.app/screenshots/inbox-inline-light.png)
+
+Theme it with CSS variables, for your brand color or a dark page:
+
+```css
+tinypush-inbox {
+	--tp-accent: #7c3aed;
+	--tp-radius: 16px;
+}
+```
+
+![The inbox with a purple accent](https://tinypush.app/screenshots/inbox-popover-brand.png)
+
+![The inbox themed for a dark page](https://tinypush.app/screenshots/inbox-popover-dark.png)
+
+For every variable, see [Theming](https://tinypush.app/docs/sdk/inbox#theming). Underneath, the component is [`<tinypush-inbox>`](https://tinypush.app/docs/sdk/inbox).
+
 ## Badge and toasts
 
 ```tsx
@@ -107,7 +197,7 @@ function Bell() {
 
 function Toasts() {
 	useNotificationEvents((item) =>
-		toast((item.payload as { title: string }).title),
+		toast(item.payload.title ?? "New notification"),
 	);
 	return null;
 }
@@ -141,7 +231,7 @@ function PushToggle() {
 			<button disabled={isPending} onClick={isSubscribed ? disable : enable}>
 				{isSubscribed ? "Turn off notifications" : "Turn on notifications"}
 			</button>
-			{error != null && <p role="alert">Couldn't update notifications.</p>}
+			{error && <p role="alert">{error.message}</p>}
 		</>
 	);
 }
@@ -154,7 +244,7 @@ function PushToggle() {
 | `isSubscribed` | This browser is subscribed.                                                                                 |
 | `isDenied`     | The user blocked notifications. Only they can undo it, in browser settings.                                 |
 | `isPending`    | `enable` or `disable` is running.                                                                           |
-| `error`        | The last error, or `null`.                                                                                  |
+| `error`        | The last error (an `Error`), or `null`.                                                                     |
 | `enable()`     | Call it from a click. Resolves `true` once subscribed.                                                      |
 | `disable()`    | Unsubscribes this browser.                                                                                  |
 

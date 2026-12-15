@@ -38,7 +38,8 @@ Open **Notifications** in the dashboard. The notification is listed there, and i
 Add a bell to your app. You need a token endpoint and a few lines of frontend code:
 
 ```html
-<tinypush-inbox></tinypush-inbox>
+<script src="https://cdn.jsdelivr.net/npm/@tinypush/inbox/dist/tinypush-inbox.js"></script>
+<tinypush-inbox api-url="https://api.tinypush.app" token-url="/api/tinypush-token"></tinypush-inbox>
 ```
 
 Follow [Show notifications in your app](/docs/inbox) for the full setup.

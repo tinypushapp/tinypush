@@ -9,7 +9,10 @@
 		"noEmit": true,
 		"skipLibCheck": true,
 		"isolatedModules": true,
-		"paths": { "@tinypush/js": ["../js/src/index.ts"] }
+		"paths": {
+			"@tinypush/js": ["../js/src/index.ts"],
+			"@tinypush/inbox": ["../inbox/src/index.ts"]
+		}
 	},
 	"include": ["src"]
 }
