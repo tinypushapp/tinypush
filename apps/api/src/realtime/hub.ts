@@ -7,10 +7,22 @@ export interface Recipient {
 	userId: string;
 }
 
+type BroadcastEvent = Extract<RealtimeEvent, { type: "broadcast.created" }>;
+
 /** How the hub turns event ids into payloads. Injected by the API, which owns the queries. */
 export interface HubLoaders<TNotification extends { id: string }, TCounts> {
 	notifications(to: Recipient, ids: string[]): Promise<TNotification[]>;
 	counts(to: Recipient): Promise<TCounts>;
+	/** Each listed user's copy of a broadcast, by user id. */
+	broadcastItems(
+		broadcast: BroadcastEvent,
+		userIds: string[],
+	): Promise<Map<string, TNotification>>;
+	/** counts() for many users of one project in one query, by user id. */
+	countsByUser(
+		projectId: string,
+		userIds: string[],
+	): Promise<Map<string, TCounts>>;
 }
 
 /** Notified as connections open and close (e.g. to record presence). */
@@ -66,6 +78,8 @@ export class RealtimeHub<
 
 	/** Pushes an event to the recipient's local connections, loading data once for all of them. */
 	async dispatch(event: RealtimeEvent) {
+		if (event.type === "broadcast.created")
+			return this.dispatchBroadcast(event);
 		const targets = this.connections.get(RealtimeHub.key(event));
 		if (!targets?.size) return;
 
@@ -78,6 +92,36 @@ export class RealtimeHub<
 		// Counts change with every event type.
 		const counts = await this.load.counts(event);
 		for (const c of targets) c.send({ event: "counts", data: counts });
+	}
+
+	/**
+	 * Loads every local user's copy and counts in two queries, however many
+	 * users are connected here. Offline users need nothing: their copy is
+	 * already stored.
+	 */
+	private async dispatchBroadcast(event: BroadcastEvent) {
+		const prefix = RealtimeHub.key({ projectId: event.projectId, userId: "" });
+		const userIds = [...this.connections.keys()]
+			.filter((key) => key.startsWith(prefix))
+			.map((key) => key.slice(prefix.length));
+		if (userIds.length === 0) return;
+
+		const [items, counts] = await Promise.all([
+			this.load.broadcastItems(event, userIds),
+			this.load.countsByUser(event.projectId, userIds),
+		]);
+		for (const userId of userIds) {
+			const targets = this.connections.get(
+				RealtimeHub.key({ projectId: event.projectId, userId }),
+			);
+			if (!targets) continue; // closed while loading
+			const item = items.get(userId);
+			const userCounts = counts.get(userId);
+			for (const c of targets) {
+				if (item) c.send({ event: "notification", id: item.id, data: item });
+				if (userCounts) c.send({ event: "counts", data: userCounts });
+			}
+		}
 	}
 
 	/** Ends every stream (on shutdown). Browsers reconnect to another instance. */

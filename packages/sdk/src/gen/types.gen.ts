@@ -707,6 +707,10 @@ export type SendNotificationData = {
         metadata?: {
             [key: string]: unknown;
         };
+        /**
+         * Also deliver as web push to recipients with a push subscription. Off unless set to true; the notification is always stored and sent over SSE.
+         */
+        webPush?: boolean;
     };
     path?: never;
     query?: never;
@@ -735,6 +739,50 @@ export type SendNotificationResponses = {
 };
 
 export type SendNotificationResponse = SendNotificationResponses[keyof SendNotificationResponses];
+
+export type BroadcastNotificationData = {
+    body: {
+        category?: string;
+        /**
+         * Rendered content (title, body, icon...). Stored as-is.
+         */
+        payload: {
+            [key: string]: unknown;
+        };
+        /**
+         * Context for filtering and bulk updates, e.g. { postId }.
+         */
+        metadata?: {
+            [key: string]: unknown;
+        };
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/notifications/broadcast';
+};
+
+export type BroadcastNotificationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type BroadcastNotificationError = BroadcastNotificationErrors[keyof BroadcastNotificationErrors];
+
+export type BroadcastNotificationResponses = {
+    /**
+     * Success
+     */
+    201: {
+        /**
+         * How many users received a copy of the notification.
+         */
+        recipients: number;
+    };
+};
+
+export type BroadcastNotificationResponse = BroadcastNotificationResponses[keyof BroadcastNotificationResponses];
 
 export type DeleteNotificationData = {
     body?: never;
@@ -877,6 +925,10 @@ export type SendProjectNotificationData = {
         metadata?: {
             [key: string]: unknown;
         };
+        /**
+         * Also deliver as web push to recipients with a push subscription. Off unless set to true; the notification is always stored and sent over SSE.
+         */
+        webPush?: boolean;
     };
     path: {
         projectId: string;

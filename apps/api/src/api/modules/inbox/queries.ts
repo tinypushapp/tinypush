@@ -1,6 +1,7 @@
 import {
 	and,
 	asc,
+	between,
 	desc,
 	eq,
 	gt,
@@ -102,6 +103,52 @@ export async function counts(to: Recipient) {
 	return row ?? { unread: 0, unseen: 0 };
 }
 export type InboxCounts = Awaited<ReturnType<typeof counts>>;
+
+/** counts() for many users of one project in one query. */
+export async function countsByUser(projectId: string, userIds: string[]) {
+	const rows = await db
+		.select({
+			userId: n.userId,
+			unread: sql<number>`(count(*) filter (where ${isNull(n.readAt)}))::int`,
+			unseen: sql<number>`(count(*) filter (where ${isNull(n.seenAt)}))::int`,
+		})
+		.from(n)
+		.where(
+			and(
+				eq(n.projectId, projectId),
+				inArray(n.userId, userIds),
+				isNull(n.archivedAt),
+			),
+		)
+		.groupBy(n.userId);
+	const byUser = new Map<string, InboxCounts>(
+		userIds.map((id) => [id, { unread: 0, unseen: 0 }]),
+	);
+	for (const { userId, ...c } of rows) byUser.set(userId, c);
+	return byUser;
+}
+
+/**
+ * The listed users' copies of one broadcast. Its rows came from one INSERT, so
+ * they share created_at and their ids fall in [fromId, toId].
+ */
+export async function broadcastItems(
+	b: { projectId: string; fromId: string; toId: string; createdAt: string },
+	userIds: string[],
+) {
+	const rows = await db
+		.select({ userId: n.userId, ...inboxColumns })
+		.from(n)
+		.where(
+			and(
+				eq(n.projectId, b.projectId),
+				inArray(n.userId, userIds),
+				between(n.id, b.fromId, b.toId),
+				sql`${n.createdAt} = ${b.createdAt}::timestamptz`,
+			),
+		);
+	return new Map(rows.map(({ userId, ...item }) => [userId, item]));
+}
 export type InboxItem = Awaited<ReturnType<typeof itemsByIds>>[number];
 
 export function updateItem(

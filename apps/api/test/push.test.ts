@@ -174,9 +174,11 @@ describe("delivery", { concurrent: false }, () => {
 
 	async function sent(app: Express, tx: Db, userIds = ["u1"]) {
 		const { projectId, api, inbox } = await inboxFor(app, tx, "u1");
-		const res = await api
-			.post("/v1/notifications")
-			.send({ userIds, payload: { title: "Hi", body: "there" } });
+		const res = await api.post("/v1/notifications").send({
+			userIds,
+			payload: { title: "Hi", body: "there" },
+			webPush: true,
+		});
 		const notificationIds: string[] = res.body.data.map(
 			(n: { id: string }) => n.id,
 		);
@@ -198,6 +200,29 @@ describe("delivery", { concurrent: false }, () => {
 			"deliver_notifications",
 			"send_web_push",
 		]);
+	});
+
+	test("web push is opt-in per send", async ({ app, tx }) => {
+		const { projectId, api, inbox } = await inboxFor(app, tx, "u1");
+		await inbox.post("/v1/inbox/push/subscriptions").send(subscription());
+		const queuedPayloads = async () =>
+			(await tx.execute(
+				sql`select j.payload from graphile_worker._private_jobs j join graphile_worker._private_tasks t on t.id = j.task_id where t.identifier = 'deliver_notifications' and j.payload->>'projectId' = ${projectId} order by j.id`,
+			)) as unknown as { payload: unknown }[];
+
+		await api
+			.post("/v1/notifications")
+			.send({ userIds: ["u1"], payload: { title: "Quiet" } });
+		const [quiet] = await queuedPayloads();
+		await run(tx, deliverNotifications, quiet?.payload);
+		expect(await queued(tx, projectId)).not.toContain("send_web_push");
+
+		await api
+			.post("/v1/notifications")
+			.send({ userIds: ["u1"], payload: { title: "Loud" }, webPush: true });
+		const [, loud] = await queuedPayloads();
+		await run(tx, deliverNotifications, loud?.payload);
+		expect(await queued(tx, projectId)).toContain("send_web_push");
 	});
 
 	test("sends to each of the user's subscriptions, signed with the project's keys", async ({

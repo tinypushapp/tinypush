@@ -97,7 +97,7 @@ if [ "$code" != "200" ]; then
     -H "X-API-Key: $TINYPUSH_API_KEY" \\
     -H "Content-Type: application/json" \\
     -H "Idempotency-Key: down-$(date +%Y%m%d%H)" \\
-    -d "{\\"userIds\\":[\\"ops\\"],\\"category\\":\\"uptime\\",
+    -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"uptime\\",
         \\"payload\\":{\\"title\\":\\"DOWN: $URL\\",\\"body\\":\\"HTTP $code\\"},
         \\"metadata\\":{\\"url\\":\\"$URL\\",\\"status\\":\\"$code\\"}}"
 fi`,
@@ -168,7 +168,7 @@ if [ $status -ne 0 ]; then
   curl -s -X POST ${API} \\
     -H "X-API-Key: $TINYPUSH_API_KEY" \\
     -H "Content-Type: application/json" \\
-    -d "{\\"userIds\\":[\\"ops\\"],\\"category\\":\\"cron\\",
+    -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"cron\\",
         \\"payload\\":{\\"title\\":\\"Cron failed: $name\\",\\"body\\":$tail},
         \\"metadata\\":{\\"job\\":\\"$name\\",\\"exit\\":$status}}"
 fi
@@ -239,6 +239,7 @@ exit $status`,
     },
     body: JSON.stringify({
       userIds: ["ops"],
+      webPush: true,
       category: "job-failed",
       payload: { title: \`Job failed: \${job.name}\`, body: err.message },
       metadata: { jobId: job.id, queue: job.queueName },
@@ -310,6 +311,7 @@ exit $status`,
     },
     body: JSON.stringify({
       userIds: ["ops"],
+      webPush: true,
       category: "error",
       payload: { title: \`500 on \${req.method} \${req.path}\`, body: err.message },
       metadata: { requestId: req.id, route: req.path },
@@ -376,7 +378,7 @@ exit $status`,
     curl -s -X POST ${API} \\
       -H "X-API-Key: \${{ secrets.TINYPUSH_API_KEY }}" \\
       -H "Content-Type: application/json" \\
-      -d '{"userIds":["ops"],"category":"build",
+      -d '{"userIds":["ops"],"webPush":true,"category":"build",
            "payload":{"title":"Build failed on \${{ github.ref_name }}",
              "body":"\${{ github.repository }} #\${{ github.run_number }}"}}'`,
 		},
@@ -437,7 +439,7 @@ if [ "$used" -gt 85 ]; then
     -H "X-API-Key: $TINYPUSH_API_KEY" \\
     -H "Content-Type: application/json" \\
     -H "Idempotency-Key: disk-$(hostname)-$(date +%Y%m%d%H)" \\
-    -d "{\\"userIds\\":[\\"ops\\"],\\"category\\":\\"server\\",
+    -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"server\\",
         \\"payload\\":{\\"title\\":\\"$(hostname): disk $used% full\\"},
         \\"metadata\\":{\\"host\\":\\"$(hostname)\\",\\"disk\\":$used}}"
 fi`,
@@ -501,7 +503,7 @@ fi
 curl -s -X POST ${API} \\
   -H "X-API-Key: $TINYPUSH_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d "{\\"userIds\\":[\\"ops\\"],\\"category\\":\\"backup\\",
+  -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"backup\\",
       \\"payload\\":{\\"title\\":\\"$title\\"}}"`,
 		},
 		ideas: [
@@ -561,7 +563,7 @@ for d in example.com api.example.com; do
       -H "X-API-Key: $TINYPUSH_API_KEY" \\
       -H "Content-Type: application/json" \\
       -H "Idempotency-Key: ssl-$d-$days" \\
-      -d "{\\"userIds\\":[\\"ops\\"],\\"category\\":\\"ssl\\",
+      -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"ssl\\",
           \\"payload\\":{\\"title\\":\\"SSL for $d expires in $days days\\"}}"
   fi
 done`,
@@ -616,7 +618,7 @@ done`,
 def notify(title, body=""):
     requests.post("${API}",
         headers={"X-API-Key": os.environ["TINYPUSH_API_KEY"]},
-        json={"userIds": ["me"], "category": "run",
+        json={"userIds": ["me"], "webPush": True, "category": "run",
               "payload": {"title": title, "body": body}})
 
 start = time.time()
@@ -678,7 +680,7 @@ except Exception as e:
 curl -s -X POST ${API} \\
   -H "X-API-Key: $TINYPUSH_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d "{\\"userIds\\":[\\"ops\\"],\\"category\\":\\"security\\",
+  -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"security\\",
       \\"payload\\":{\\"title\\":\\"SSH login: $PAM_USER@$(hostname)\\",
                    \\"body\\":\\"from $PAM_RHOST\\"}}" &`,
 		},
@@ -744,6 +746,7 @@ curl -s -X POST ${API} \\
     },
     body: JSON.stringify({
       userIds: ["ops"],
+      webPush: true,
       category: \`webhook:\${req.params.source}\`,
       payload: { title: \`\${req.params.source}: \${event.type}\` },
       metadata: { eventId: event.id },
@@ -814,6 +817,7 @@ if (event.type === "checkout.session.completed") {
     },
     body: JSON.stringify({
       userIds: ["founder"],
+      webPush: true,
       category: "sale",
       payload: {
         title: \`New sale: $\${(s.amount_total / 100).toFixed(2)}\`,
@@ -877,6 +881,7 @@ if (event.type === "checkout.session.completed") {
   },
   body: JSON.stringify({
     userIds: ["founder"],
+    webPush: true,
     category: "signup",
     payload: { title: "New signup", body: \`\${user.email} via \${source}\` },
     metadata: { userId: user.id, plan: user.plan, source },
@@ -939,6 +944,7 @@ if (event.type === "checkout.session.completed") {
     },
     body: JSON.stringify({
       userIds: ["sales"],
+      webPush: true,
       category: "lead",
       payload: { title: \`New lead: \${name}\`, body: message.slice(0, 140) },
       metadata: { email },
@@ -1006,6 +1012,7 @@ if (event.type === "checkout.session.completed") {
     },
     body: JSON.stringify({
       userIds: [run.userId],
+      webPush: true,
       category: "agent-approval",
       payload: {
         title: "Your agent needs approval",
@@ -1071,7 +1078,7 @@ if price < last_price:
     requests.post("${API}",
         headers={"X-API-Key": os.environ["TINYPUSH_API_KEY"],
                  "Idempotency-Key": f"{item_id}-{price}"},
-        json={"userIds": watchers(item_id),
+        json={"userIds": watchers(item_id), "webPush": True,
               "category": "price-drop",
               "payload": {"title": f"Price drop: {name}",
                           "body": f"Now {price} (was {last_price})",
@@ -1138,6 +1145,7 @@ if price < last_price:
   },
   body: JSON.stringify({
     userIds: mentionedUserIds,
+    webPush: true,
     category: "mention",
     payload: {
       title: \`\${author.name} mentioned you\`,
@@ -1205,6 +1213,7 @@ if price < last_price:
   },
   body: JSON.stringify({
     userIds: [order.customerId],
+    webPush: true,
     category: "order",
     payload: { title: \`Order \${order.status}\`, url: \`/orders/\${order.id}\` },
     metadata: { orderId: order.id },
@@ -1262,6 +1271,7 @@ if price < last_price:
   },
   body: JSON.stringify({
     userIds: approverIds,
+    webPush: true,
     category: "approval",
     payload: { title: "Expense needs approval", url: \`/expenses/\${id}\` },
     metadata: { requestId: id },

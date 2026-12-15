@@ -10,11 +10,11 @@ const { notifications: n, pushSubscriptions: ps } = schema;
  * Delivers freshly sent notifications: one realtime event per recipient, which
  * every API process receives over LISTEN and pushes to that user's open SSE
  * streams, plus a send_web_push job when any recipient has a browser
- * subscribed to push. Throwing makes
+ * subscribed to push and the send asked for web push. Throwing makes
  * graphile-worker retry.
  */
 export const deliverNotifications: Task = async (rawPayload, helpers) => {
-	const { projectId, notificationIds } =
+	const { projectId, notificationIds, webPush } =
 		jobs.deliver_notifications.parse(rawPayload);
 	const rows = await db
 		.select({ id: n.id, userId: n.userId })
@@ -30,7 +30,7 @@ export const deliverNotifications: Task = async (rawPayload, helpers) => {
 
 	const byUser = Map.groupBy(rows, (r) => r.userId);
 	const [anySubscribed] =
-		rows.length === 0
+		!webPush || rows.length === 0
 			? []
 			: await db
 					.select({ id: ps.id })

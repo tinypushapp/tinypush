@@ -42,6 +42,7 @@ describe("enqueueing", () => {
 			payload: {
 				projectId,
 				notificationIds: res.body.data.map((n: { id: string }) => n.id),
+				webPush: false,
 			},
 		});
 	});

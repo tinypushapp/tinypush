@@ -62,6 +62,12 @@ describe("RealtimeHub", () => {
 			ids.map((id) => ({ id })),
 		),
 		counts: vi.fn(async () => ({ unread: 1 })),
+		broadcastItems: vi.fn(async (_b: unknown, userIds: string[]) => {
+			return new Map(userIds.map((u) => [u, { id: `n-${u}` }]));
+		}),
+		countsByUser: vi.fn(async (_p: string, userIds: string[]) => {
+			return new Map(userIds.map((u) => [u, { unread: 1 }]));
+		}),
 	};
 	const event = (userId: string): RealtimeEvent => ({
 		type: "notification.created",
@@ -91,6 +97,40 @@ describe("RealtimeHub", () => {
 		loaders.notifications.mockClear();
 		await hub.dispatch(event("nobody"));
 		expect(loaders.notifications).not.toHaveBeenCalled();
+	});
+
+	it("delivers a broadcast to every local user of the project with one load", async () => {
+		const hub = new RealtimeHub(loaders);
+		loaders.broadcastItems.mockClear();
+		loaders.countsByUser.mockClear();
+		const projectId = event("u1").projectId;
+		const u1a = fakeConnection();
+		const u1b = fakeConnection();
+		const u2 = fakeConnection();
+		const elsewhere = fakeConnection();
+		hub.add({ projectId, userId: "u1" }, u1a.conn);
+		hub.add({ projectId, userId: "u1" }, u1b.conn);
+		hub.add({ projectId, userId: "u2" }, u2.conn);
+		hub.add({ projectId: "other", userId: "u1" }, elsewhere.conn);
+
+		await hub.dispatch({
+			type: "broadcast.created",
+			projectId,
+			fromId: "00000000-0000-7000-8000-00000000000a",
+			toId: "00000000-0000-7000-8000-00000000000b",
+			createdAt: "2026-12-14 10:00:00.123456+00",
+		});
+
+		expect(loaders.broadcastItems).toHaveBeenCalledOnce();
+		expect(loaders.broadcastItems.mock.calls[0]?.[1]).toEqual(["u1", "u2"]);
+		expect(loaders.countsByUser).toHaveBeenCalledOnce();
+		for (const tab of [u1a, u1b])
+			expect(tab.sent.map((m) => [m.event, m.id])).toEqual([
+				["notification", "n-u1"],
+				["counts", undefined],
+			]);
+		expect(u2.sent[0]?.id).toBe("n-u2");
+		expect(elsewhere.sent).toEqual([]);
 	});
 
 	it("forgets closed connections", () => {
@@ -201,6 +241,48 @@ async function fetchStatus(app: Express, path: string) {
 // ---------- end to end: worker → NOTIFY → LISTEN → hub → stream (committed data)
 
 describe("realtime end to end", () => {
+	it("a broadcast reaches open streams with one event", async () => {
+		const app = createApp();
+		const hub = getHub({ app } as never);
+		const unlisten = await listenForEvents(sqlClient, (e) => hub.dispatch(e));
+		const { api, projectId, token } = await seed(app, rootDb, "e2e-b1");
+		try {
+			// A first send makes e2e-b1 a known user.
+			await send(api, ["e2e-b1"]);
+			const s = await openStream(app, "/v1/inbox/stream", {
+				authorization: `Bearer ${token}`,
+			});
+			try {
+				await s.next("counts");
+				const res = await api
+					.post("/v1/notifications/broadcast")
+					.send({ payload: { title: "Everyone" } });
+				expect(res.body).toEqual({ recipients: 1 });
+				expect((await s.next("notification")).data).toMatchObject({
+					payload: { title: "Everyone" },
+				});
+				expect((await s.next("counts")).data).toEqual({
+					unread: 2,
+					unseen: 2,
+				});
+			} finally {
+				await s.close();
+			}
+		} finally {
+			await unlisten();
+			await rootDb.execute(
+				sql`delete from graphile_worker._private_jobs where payload->>'projectId' = ${projectId}`,
+			);
+			const project = await rootDb.query.projects.findFirst({
+				where: eq(schema.projects.id, projectId),
+			});
+			if (project)
+				await rootDb
+					.delete(schema.organizations)
+					.where(eq(schema.organizations.id, project.organizationId));
+		}
+	});
+
 	it("a delivered notification reaches the open stream", async () => {
 		const app = createApp();
 		const hub = getHub({ app } as never);
