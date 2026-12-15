@@ -52,8 +52,6 @@ export interface UseCase {
 	related: string[];
 }
 
-const API = "https://api.tinypush.app/v1/notifications";
-
 export const USE_CASES: UseCase[] = [
 	// Monitoring & DevOps
 	{
@@ -90,16 +88,13 @@ export const USE_CASES: UseCase[] = [
 		code: {
 			label: "bash · cron every minute",
 			code: `#!/usr/bin/env bash
+# Run every minute from cron.
 URL="https://example.com/healthz"
 code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$URL")
+
 if [ "$code" != "200" ]; then
-  curl -s -X POST ${API} \\
-    -H "X-API-Key: $TINYPUSH_API_KEY" \\
-    -H "Content-Type: application/json" \\
-    -H "Idempotency-Key: down-$(date +%Y%m%d%H)" \\
-    -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"uptime\\",
-        \\"payload\\":{\\"title\\":\\"DOWN: $URL\\",\\"body\\":\\"HTTP $code\\"},
-        \\"metadata\\":{\\"url\\":\\"$URL\\",\\"status\\":\\"$code\\"}}"
+  # The hourly key means one alert per hour while it stays down.
+  tinypush "DOWN: $URL" "HTTP $code" uptime "down-$(date +%Y%m%d%H)"
 fi`,
 		},
 		ideas: [
@@ -161,16 +156,12 @@ fi`,
 		code: {
 			label: "bash · notify-on-fail wrapper",
 			code: `#!/usr/bin/env bash
+# Usage: notify-on-fail <name> <command...>
 name="$1"; shift
 out=$("$@" 2>&1); status=$?
+
 if [ $status -ne 0 ]; then
-  tail=$(echo "$out" | tail -n 5 | jq -Rs .)
-  curl -s -X POST ${API} \\
-    -H "X-API-Key: $TINYPUSH_API_KEY" \\
-    -H "Content-Type: application/json" \\
-    -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"cron\\",
-        \\"payload\\":{\\"title\\":\\"Cron failed: $name\\",\\"body\\":$tail},
-        \\"metadata\\":{\\"job\\":\\"$name\\",\\"exit\\":$status}}"
+  tinypush "Cron failed: $name" "$(echo "$out" | tail -n 5)" cron
 fi
 exit $status`,
 		},
@@ -229,22 +220,14 @@ exit $status`,
 		code: {
 			label: "TypeScript · BullMQ worker",
 			code: `worker.on("failed", async (job, err) => {
-  if (job.attemptsMade < job.opts.attempts) return;
-  await fetch("${API}", {
-    method: "POST",
-    headers: {
-      "X-API-Key": process.env.TINYPUSH_API_KEY,
-      "Content-Type": "application/json",
-      "Idempotency-Key": \`failed-\${job.id}\`,
-    },
-    body: JSON.stringify({
-      userIds: ["ops"],
-      webPush: true,
-      category: "job-failed",
-      payload: { title: \`Job failed: \${job.name}\`, body: err.message },
-      metadata: { jobId: job.id, queue: job.queueName },
-    }),
-  });
+  if (job.attemptsMade < job.opts.attempts) return; // still retrying
+
+  await notify({
+    userIds: ["ops"],
+    webPush: true,
+    category: "job-failed",
+    payload: { title: \`Job failed: \${job.name}\`, body: err.message },
+  }, \`failed-\${job.id}\`);
 });`,
 		},
 		ideas: [
@@ -303,20 +286,13 @@ exit $status`,
 			label: "TypeScript · Express error handler",
 			code: `app.use(async (err, req, res, next) => {
   res.status(500).json({ error: "Internal error" });
-  await fetch("${API}", {
-    method: "POST",
-    headers: {
-      "X-API-Key": process.env.TINYPUSH_API_KEY,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      userIds: ["ops"],
-      webPush: true,
-      category: "error",
-      payload: { title: \`500 on \${req.method} \${req.path}\`, body: err.message },
-      metadata: { requestId: req.id, route: req.path },
-    }),
-  }).catch(() => {});
+
+  await notify({
+    userIds: ["ops"],
+    webPush: true,
+    category: "error",
+    payload: { title: \`500 on \${req.method} \${req.path}\`, body: err.message },
+  }).catch(() => {}); // alerting must never break the response
 });`,
 		},
 		ideas: [
@@ -374,13 +350,18 @@ exit $status`,
 			label: "YAML · GitHub Actions step",
 			code: `- name: Notify on failure
   if: failure()
+  env:
+    TINYPUSH_API_KEY: \${{ secrets.TINYPUSH_API_KEY }}
   run: |
-    curl -s -X POST ${API} \\
-      -H "X-API-Key: \${{ secrets.TINYPUSH_API_KEY }}" \\
+    curl -fsS https://api.tinypush.app/v1/notifications \\
+      -H "X-API-Key: $TINYPUSH_API_KEY" \\
       -H "Content-Type: application/json" \\
-      -d '{"userIds":["ops"],"webPush":true,"category":"build",
-           "payload":{"title":"Build failed on \${{ github.ref_name }}",
-             "body":"\${{ github.repository }} #\${{ github.run_number }}"}}'`,
+      -d '{
+        "userIds": ["ops"],
+        "webPush": true,
+        "category": "build",
+        "payload": { "title": "Build failed on \${{ github.ref_name }}" }
+      }'`,
 		},
 		ideas: [
 			"Notify when a release tag is published.",
@@ -434,14 +415,9 @@ exit $status`,
 			label: "bash · disk check",
 			code: `#!/usr/bin/env bash
 used=$(df / --output=pcent | tail -1 | tr -dc '0-9')
+
 if [ "$used" -gt 85 ]; then
-  curl -s -X POST ${API} \\
-    -H "X-API-Key: $TINYPUSH_API_KEY" \\
-    -H "Content-Type: application/json" \\
-    -H "Idempotency-Key: disk-$(hostname)-$(date +%Y%m%d%H)" \\
-    -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"server\\",
-        \\"payload\\":{\\"title\\":\\"$(hostname): disk $used% full\\"},
-        \\"metadata\\":{\\"host\\":\\"$(hostname)\\",\\"disk\\":$used}}"
+  tinypush "$(hostname): disk $used% full" "" server "disk-$(hostname)-$(date +%Y%m%d%H)"
 fi`,
 		},
 		ideas: [
@@ -494,17 +470,14 @@ fi`,
 		code: {
 			label: "bash · pg_dump backup",
 			code: `#!/usr/bin/env bash
+set -o pipefail
 file="/backups/db-$(date +%F).sql.gz"
-if ! pg_dump "$DATABASE_URL" | gzip > "$file"; then
-  title="Backup FAILED on $(hostname)"
+
+if pg_dump "$DATABASE_URL" | gzip > "$file"; then
+  tinypush "Backup OK: $(du -h "$file" | cut -f1)" "" backup
 else
-  title="Backup OK: $(du -h "$file" | cut -f1)"
-fi
-curl -s -X POST ${API} \\
-  -H "X-API-Key: $TINYPUSH_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"backup\\",
-      \\"payload\\":{\\"title\\":\\"$title\\"}}"`,
+  tinypush "Backup FAILED on $(hostname)" "" backup
+fi`,
 		},
 		ideas: [
 			"Alert when an off-site sync (rclone, S3) fails.",
@@ -554,17 +527,13 @@ curl -s -X POST ${API} \\
 		code: {
 			label: "bash · daily SSL check",
 			code: `#!/usr/bin/env bash
-for d in example.com api.example.com; do
-  end=$(echo | openssl s_client -servername $d -connect $d:443 2>/dev/null \\
-    | openssl x509 -noout -enddate | cut -d= -f2)
+for domain in example.com api.example.com; do
+  end=$(echo | openssl s_client -servername "$domain" -connect "$domain:443" 2>/dev/null |
+    openssl x509 -noout -enddate | cut -d= -f2)
   days=$(( ($(date -d "$end" +%s) - $(date +%s)) / 86400 ))
-  if [ $days -le 14 ]; then
-    curl -s -X POST ${API} \\
-      -H "X-API-Key: $TINYPUSH_API_KEY" \\
-      -H "Content-Type: application/json" \\
-      -H "Idempotency-Key: ssl-$d-$days" \\
-      -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"ssl\\",
-          \\"payload\\":{\\"title\\":\\"SSL for $d expires in $days days\\"}}"
+
+  if [ "$days" -le 14 ]; then
+    tinypush "SSL for $domain expires in $days days" "" ssl "ssl-$domain-$days"
   fi
 done`,
 		},
@@ -613,20 +582,12 @@ done`,
 		],
 		code: {
 			label: "Python · notify at the end of a run",
-			code: `import os, requests, time
-
-def notify(title, body=""):
-    requests.post("${API}",
-        headers={"X-API-Key": os.environ["TINYPUSH_API_KEY"]},
-        json={"userIds": ["me"], "webPush": True, "category": "run",
-              "payload": {"title": title, "body": body}})
-
-start = time.time()
+			code: `start = time.time()
 try:
     acc = train()
-    notify("Training finished", f"acc={acc:.3f} in {time.time()-start:.0f}s")
+    notify(["me"], "Training finished", f"acc={acc:.3f} in {time.time() - start:.0f}s")
 except Exception as e:
-    notify("Training crashed", str(e))
+    notify(["me"], "Training crashed", str(e))
     raise`,
 		},
 		ideas: [
@@ -676,13 +637,9 @@ except Exception as e:
 		code: {
 			label: "bash · PAM login hook",
 			code: `#!/usr/bin/env bash
+# PAM runs this on every SSH login.
 [ "$PAM_TYPE" = "open_session" ] || exit 0
-curl -s -X POST ${API} \\
-  -H "X-API-Key: $TINYPUSH_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d "{\\"userIds\\":[\\"ops\\"],\\"webPush\\":true,\\"category\\":\\"security\\",
-      \\"payload\\":{\\"title\\":\\"SSH login: $PAM_USER@$(hostname)\\",
-                   \\"body\\":\\"from $PAM_RHOST\\"}}" &`,
+tinypush "SSH login: $PAM_USER@$(hostname)" "from $PAM_RHOST" security &`,
 		},
 		ideas: [
 			"Alert on sudo use or new SSH keys.",
@@ -735,23 +692,16 @@ curl -s -X POST ${API} \\
 		code: {
 			label: "TypeScript · webhook relay",
 			code: `app.post("/webhooks/:source", express.json(), async (req, res) => {
+  const { source } = req.params;
   const event = req.body; // verify the provider's signature first
   res.sendStatus(200);
-  await fetch("${API}", {
-    method: "POST",
-    headers: {
-      "X-API-Key": process.env.TINYPUSH_API_KEY,
-      "Content-Type": "application/json",
-      "Idempotency-Key": \`\${req.params.source}-\${event.id}\`,
-    },
-    body: JSON.stringify({
-      userIds: ["ops"],
-      webPush: true,
-      category: \`webhook:\${req.params.source}\`,
-      payload: { title: \`\${req.params.source}: \${event.type}\` },
-      metadata: { eventId: event.id },
-    }),
-  });
+
+  await notify({
+    userIds: ["ops"],
+    webPush: true,
+    category: \`webhook:\${source}\`,
+    payload: { title: \`\${source}: \${event.type}\` },
+  }, \`\${source}-\${event.id}\`);
 });`,
 		},
 		ideas: [
@@ -806,25 +756,19 @@ curl -s -X POST ${API} \\
 		code: {
 			label: "TypeScript · Stripe webhook",
 			code: `const event = stripe.webhooks.constructEvent(raw, sig, secret);
+
 if (event.type === "checkout.session.completed") {
-  const s = event.data.object;
-  await fetch("${API}", {
-    method: "POST",
-    headers: {
-      "X-API-Key": process.env.TINYPUSH_API_KEY,
-      "Content-Type": "application/json",
-      "Idempotency-Key": event.id,
+  const { amount_total, customer_details } = event.data.object;
+
+  await notify({
+    userIds: ["founder"],
+    webPush: true,
+    category: "sale",
+    payload: {
+      title: \`New sale: $\${(amount_total / 100).toFixed(2)}\`,
+      body: customer_details?.email,
     },
-    body: JSON.stringify({
-      userIds: ["founder"],
-      webPush: true,
-      category: "sale",
-      payload: {
-        title: \`New sale: $\${(s.amount_total / 100).toFixed(2)}\`,
-        body: s.customer_details?.email,
-      },
-    }),
-  });
+  }, event.id);
 }`,
 		},
 		ideas: [
@@ -873,19 +817,11 @@ if (event.type === "checkout.session.completed") {
 		],
 		code: {
 			label: "TypeScript · after signup",
-			code: `await fetch("${API}", {
-  method: "POST",
-  headers: {
-    "X-API-Key": process.env.TINYPUSH_API_KEY,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    userIds: ["founder"],
-    webPush: true,
-    category: "signup",
-    payload: { title: "New signup", body: \`\${user.email} via \${source}\` },
-    metadata: { userId: user.id, plan: user.plan, source },
-  }),
+			code: `await notify({
+  userIds: ["founder"],
+  webPush: true,
+  category: "signup",
+  payload: { title: "New signup", body: \`\${user.email} via \${source}\` },
 });`,
 		},
 		ideas: [
@@ -936,19 +872,13 @@ if (event.type === "checkout.session.completed") {
 			label: "TypeScript · serverless form handler",
 			code: `export async function POST(req: Request) {
   const { name, email, message } = await req.json();
-  await fetch("${API}", {
-    method: "POST",
-    headers: {
-      "X-API-Key": process.env.TINYPUSH_API_KEY!,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      userIds: ["sales"],
-      webPush: true,
-      category: "lead",
-      payload: { title: \`New lead: \${name}\`, body: message.slice(0, 140) },
-      metadata: { email },
-    }),
+
+  await notify({
+    userIds: ["sales"],
+    webPush: true,
+    category: "lead",
+    payload: { title: \`New lead: \${name}\`, body: message.slice(0, 140) },
+    metadata: { email },
   });
   return Response.json({ ok: true });
 }`,
@@ -1003,25 +933,16 @@ if (event.type === "checkout.session.completed") {
 		code: {
 			label: "TypeScript · approval request tool",
 			code: `async function requestApproval(run, action) {
-  await fetch("${API}", {
-    method: "POST",
-    headers: {
-      "X-API-Key": process.env.TINYPUSH_API_KEY,
-      "Content-Type": "application/json",
-      "Idempotency-Key": \`approve-\${run.id}-\${action.id}\`,
+  await notify({
+    userIds: [run.userId],
+    webPush: true,
+    category: "agent-approval",
+    payload: {
+      title: "Your agent needs approval",
+      body: action.description,
+      url: \`/runs/\${run.id}/approve/\${action.id}\`,
     },
-    body: JSON.stringify({
-      userIds: [run.userId],
-      webPush: true,
-      category: "agent-approval",
-      payload: {
-        title: "Your agent needs approval",
-        body: action.description,
-        url: \`/runs/\${run.id}/approve/\${action.id}\`,
-      },
-      metadata: { runId: run.id },
-    }),
-  });
+  }, \`approve-\${run.id}-\${action.id}\`);
 }`,
 		},
 		ideas: [
@@ -1074,16 +995,16 @@ if (event.type === "checkout.session.completed") {
 		code: {
 			label: "Python · price watcher",
 			code: `price = fetch_price(item_url)
+
 if price < last_price:
-    requests.post("${API}",
-        headers={"X-API-Key": os.environ["TINYPUSH_API_KEY"],
-                 "Idempotency-Key": f"{item_id}-{price}"},
-        json={"userIds": watchers(item_id), "webPush": True,
-              "category": "price-drop",
-              "payload": {"title": f"Price drop: {name}",
-                          "body": f"Now {price} (was {last_price})",
-                          "url": item_url},
-              "metadata": {"itemId": item_id}})`,
+    notify(
+        watchers(item_id),
+        f"Price drop: {name}",
+        f"Now {price} (was {last_price})",
+        category="price-drop",
+        url=item_url,
+        key=f"{item_id}-{price}",  # one alert per price
+    )`,
 		},
 		ideas: [
 			"Alert on new job postings matching keywords.",
@@ -1136,25 +1057,16 @@ if price < last_price:
 		],
 		code: {
 			label: "TypeScript · send a mention",
-			code: `await fetch("${API}", {
-  method: "POST",
-  headers: {
-    "X-API-Key": process.env.TINYPUSH_API_KEY,
-    "Content-Type": "application/json",
-    "Idempotency-Key": \`comment-\${comment.id}\`,
+			code: `await notify({
+  userIds: mentionedUserIds,
+  webPush: true,
+  category: "mention",
+  payload: {
+    title: \`\${author.name} mentioned you\`,
+    body: comment.text.slice(0, 140),
+    url: \`/tasks/\${task.id}#c\${comment.id}\`,
   },
-  body: JSON.stringify({
-    userIds: mentionedUserIds,
-    webPush: true,
-    category: "mention",
-    payload: {
-      title: \`\${author.name} mentioned you\`,
-      body: comment.text.slice(0, 140),
-      url: \`/tasks/\${task.id}#c\${comment.id}\`,
-    },
-    metadata: { taskId: task.id },
-  }),
-});`,
+}, \`comment-\${comment.id}\`);`,
 		},
 		ideas: [
 			"Social apps: likes, follows, replies.",
@@ -1204,21 +1116,12 @@ if price < last_price:
 		],
 		code: {
 			label: "TypeScript · on status change",
-			code: `await fetch("${API}", {
-  method: "POST",
-  headers: {
-    "X-API-Key": process.env.TINYPUSH_API_KEY,
-    "Content-Type": "application/json",
-    "Idempotency-Key": \`order-\${order.id}-\${order.status}\`,
-  },
-  body: JSON.stringify({
-    userIds: [order.customerId],
-    webPush: true,
-    category: "order",
-    payload: { title: \`Order \${order.status}\`, url: \`/orders/\${order.id}\` },
-    metadata: { orderId: order.id },
-  }),
-});`,
+			code: `await notify({
+  userIds: [order.customerId],
+  webPush: true,
+  category: "order",
+  payload: { title: \`Order \${order.status}\`, url: \`/orders/\${order.id}\` },
+}, \`order-\${order.id}-\${order.status}\`);`,
 		},
 		ideas: [
 			"Food delivery and ride status.",
@@ -1263,19 +1166,11 @@ if price < last_price:
 		],
 		code: {
 			label: "TypeScript · new request",
-			code: `await fetch("${API}", {
-  method: "POST",
-  headers: {
-    "X-API-Key": process.env.TINYPUSH_API_KEY,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    userIds: approverIds,
-    webPush: true,
-    category: "approval",
-    payload: { title: "Expense needs approval", url: \`/expenses/\${id}\` },
-    metadata: { requestId: id },
-  }),
+			code: `await notify({
+  userIds: approverIds,
+  webPush: true,
+  category: "approval",
+  payload: { title: "Expense needs approval", url: \`/expenses/\${id}\` },
 });`,
 		},
 		ideas: [

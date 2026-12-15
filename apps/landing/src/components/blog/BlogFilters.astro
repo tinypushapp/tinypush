@@ -148,7 +148,7 @@ const { categories } = Astro.props;
 		padding: 9px 12px 9px 36px;
 		border: 1px solid var(--border);
 		border-radius: 8px;
-		background: #ffffff;
+		background: var(--card);
 		font-family: var(--font-sans);
 		font-size: 14px;
 		color: var(--text-primary);
@@ -161,7 +161,7 @@ const { categories } = Astro.props;
 	}
 
 	.tp-blog-search:focus {
-		border-color: rgb(0 0 0 / 0.3);
+		border-color: rgb(var(--ink) / 0.3);
 	}
 
 	.tp-blog-categories {
@@ -183,13 +183,13 @@ const { categories } = Astro.props;
 	}
 
 	.tp-cat-pill:hover {
-		border-color: rgb(0 0 0 / 0.25);
+		border-color: rgb(var(--ink) / 0.25);
 		color: var(--text-primary);
 	}
 
 	.tp-cat-pill[aria-pressed="true"] {
-		background: #0a0a0a;
-		border-color: #0a0a0a;
-		color: #ffffff;
+		background: var(--dark);
+		border-color: var(--dark);
+		color: var(--on-dark);
 	}
 </style>

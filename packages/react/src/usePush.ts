@@ -25,13 +25,14 @@ export function usePush() {
 	}, [refresh]);
 
 	const run = useCallback(
-		async (action: () => Promise<unknown>) => {
+		async <T>(action: () => Promise<T>): Promise<T | undefined> => {
 			setIsPending(true);
 			setError(null);
 			try {
-				await action();
+				return await action();
 			} catch (e) {
 				setError(e);
+				return undefined;
 			} finally {
 				setIsPending(false);
 				await refresh();
@@ -45,9 +46,12 @@ export function usePush() {
 		state,
 		isSupported: state?.supported ?? false,
 		isSubscribed: state?.supported ? state.subscribed : false,
+		/** The user blocked notifications; only they can undo it, in browser settings. */
+		isDenied: state?.supported ? state.permission === "denied" : false,
 		isPending,
 		error,
-		enable: () => run(tp.push.enable),
+		/** Resolves true once subscribed; false if unsupported, denied or it failed (see `error`). */
+		enable: async () => (await run(tp.push.enable)) ?? false,
 		disable: () => run(tp.push.disable),
 	};
 }

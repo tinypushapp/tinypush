@@ -1,4 +1,3 @@
-import { getEndpoints } from "./openapi";
 import { API_DOCS_URL, DASHBOARD_URL, EXAMPLE_API_URL } from "./site";
 import * as SNIPPETS from "./snippets";
 
@@ -84,48 +83,5 @@ export function resolveDocMarkdown({
 Full AI agent skill: ${siteOrigin}/SKILL.md
 
 ${md}
-`;
-}
-
-/** Clean Markdown representation of /docs/api-reference for "Copy for AI". */
-export function buildApiReferenceMarkdown(
-	siteOrigin = "https://tinypush.app",
-): string {
-	const endpoints = getEndpoints();
-	const formatGroup = (
-		title: string,
-		intro: string,
-		auth: "apiKey" | "endUser",
-	) => {
-		const items = endpoints.filter((e) => e.auth === auth);
-		const body = items
-			.map((e) => {
-				const table =
-					e.fields.length > 0
-						? `\n\n| Field | In | Type | Required | Description |\n| --- | --- | --- | --- | --- |\n${e.fields
-								.map(
-									(f) =>
-										`| \`${f.name}\` | ${f.in} | \`${f.type.replace(/\|/g, "\\|")}\` | ${f.required ? "yes" : "no"} | ${f.description.replace(/\|/g, "\\|").replace(/\n+/g, " ")} |`,
-								)
-								.join("\n")}`
-						: "";
-				return `### ${e.method} \`${e.path}\`\n\n${e.summary}${table}\n\nSuccess: \`${e.success}\``;
-			})
-			.join("\n\n");
-		return `## ${title}\n\n${intro}\n\n${body}`;
-	};
-
-	return `# API reference
-
-> Every tinypush endpoint you integrate with: parameters, request bodies and auth.
-
-Base URL: \`${EXAMPLE_API_URL}\`
-OpenAPI spec: ${EXAMPLE_API_URL}/openapi.json
-Interactive reference: ${API_DOCS_URL}
-Agent skill: ${siteOrigin}/SKILL.md
-
-${formatGroup("Server endpoints (API key)", "Call these from your backend, scripts or CI with the X-API-Key header.", "apiKey")}
-
-${formatGroup("Browser endpoints (end-user token)", "Call these from the browser with Authorization: Bearer <token>, where the token comes from POST /v1/end-user-tokens.", "endUser")}
 `;
 }

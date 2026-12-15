@@ -1,4 +1,11 @@
-<div class="tp-prose"><slot /></div>
+---
+interface Props {
+	class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={["tp-prose", className]}><slot /></div>
 
 <style>
 	.tp-prose {
@@ -136,6 +143,44 @@
 		color: var(--text-muted);
 	}
 
+	.tp-prose :global(details) {
+		margin: 16px 0;
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		background: var(--surface-elevated);
+	}
+
+	.tp-prose :global(summary) {
+		padding: 12px 16px;
+		cursor: pointer;
+		font-weight: 500;
+		color: var(--text);
+	}
+
+	.tp-prose :global(details[open] > summary) {
+		border-bottom: 1px solid var(--border);
+	}
+
+	.tp-prose :global(details .tp-code-wrap) {
+		margin: 0;
+		border: 0;
+		border-radius: 0 0 12px 12px;
+	}
+
+	.tp-prose :global(h2),
+	.tp-prose :global(h3) {
+		scroll-margin-top: 96px;
+	}
+
+	.tp-prose :global(table) {
+		display: block;
+		overflow-x: auto;
+	}
+
+	.tp-prose :global(td code) {
+		white-space: nowrap;
+	}
+
 	.tp-prose :global(pre) {
 		margin: 0;
 		padding: 18px 20px;
@@ -167,7 +212,7 @@
 	}
 
 	.tp-prose :global(.tp-code-copy:hover) {
-		background: #ffffff;
+		background: var(--bg);
 		color: var(--text);
 	}
 

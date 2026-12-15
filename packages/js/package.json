@@ -3,6 +3,21 @@
 	"version": "0.1.0-beta.0",
 	"description": "tinypush browser client: inbox, live updates and web push. No framework required.",
 	"license": "MIT",
+	"homepage": "https://tinypush.app/docs/sdk/js",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/tinypushapp/tinypush.git",
+		"directory": "packages/js"
+	},
+	"bugs": "https://github.com/tinypushapp/tinypush/issues",
+	"keywords": [
+		"tinypush",
+		"notifications",
+		"inbox",
+		"web-push",
+		"sse",
+		"realtime"
+	],
 	"type": "module",
 	"sideEffects": false,
 	"main": "./dist/index.js",
@@ -19,7 +34,8 @@
 	"unpkg": "./dist/tinypush.js",
 	"jsdelivr": "./dist/tinypush.js",
 	"files": [
-		"dist"
+		"dist",
+		"README.md"
 	],
 	"scripts": {
 		"build": "tsc --noEmit && tsc -p sw --noEmit && vite build && vite build --mode iife && vite build --mode sw && tsc -p tsconfig.build.json",

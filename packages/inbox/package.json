@@ -3,6 +3,21 @@
 	"version": "0.1.0-beta.0",
 	"description": "Drop-in notification inbox (<tinypush-inbox>) for TinyPush. Works with any framework or none.",
 	"license": "MIT",
+	"homepage": "https://tinypush.app/docs/sdk/inbox",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/tinypushapp/tinypush.git",
+		"directory": "packages/inbox"
+	},
+	"bugs": "https://github.com/tinypushapp/tinypush/issues",
+	"keywords": [
+		"tinypush",
+		"web-component",
+		"custom-element",
+		"notifications",
+		"inbox",
+		"notification-center"
+	],
 	"type": "module",
 	"main": "./dist/index.js",
 	"module": "./dist/index.js",
@@ -17,7 +32,8 @@
 	"unpkg": "./dist/tinypush-inbox.js",
 	"jsdelivr": "./dist/tinypush-inbox.js",
 	"files": [
-		"dist"
+		"dist",
+		"README.md"
 	],
 	"sideEffects": [
 		"./dist/index.js",

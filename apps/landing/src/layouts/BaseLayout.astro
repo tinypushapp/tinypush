@@ -31,12 +31,21 @@ const imageUrl = Astro.site ? new URL(image, Astro.site).href : undefined;
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
+			<script is:inline>
+				// Before first paint, so dark mode never flashes light.
+				(() => {
+					const saved = localStorage.getItem("tp-theme");
+					const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+					document.documentElement.dataset.theme = dark ? "dark" : "light";
+				})();
+			</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		{noindex && <meta name="robots" content="noindex" />}
 		{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
-		<meta name="theme-color" content="#ffffff" />
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
 		<link rel="icon" href="/favicon.ico" sizes="48x48" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />

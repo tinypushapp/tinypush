@@ -32,54 +32,51 @@ export const SEND_CURL: Snippet = {
 };
 
 export const SEND_NODE: Snippet = {
-	label: "Node.js 18+ · no dependencies",
-	code: `export async function notify(userIds, payload, opts = {}) {
-  const res = await fetch("${API}/v1/notifications", {
+	label: "Node.js 18+ · tinypush.js",
+	code: `// One helper for every send. Pass an idempotency key when a send may be retried.
+export function notify(body, idempotencyKey) {
+  return fetch("https://api.tinypush.app/v1/notifications", {
     method: "POST",
     headers: {
       "X-API-Key": process.env.TINYPUSH_API_KEY,
       "Content-Type": "application/json",
-      ...(opts.idempotencyKey && { "Idempotency-Key": opts.idempotencyKey }),
+      ...(idempotencyKey && { "Idempotency-Key": idempotencyKey }),
     },
-    body: JSON.stringify({
-      userIds,
-      payload, // { title, body?, url? }
-      category: opts.category,
-      metadata: opts.metadata,
-      webPush: opts.webPush, // true: also send as web push to subscribed browsers
-    }),
+    body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(\`tinypush \${res.status}: \${await res.text()}\`);
-  return res.json();
 }`,
 };
 
 export const SEND_PYTHON: Snippet = {
-	label: "Python · requests",
+	label: "Python · tinypush.py",
 	code: `import os, requests
 
-def notify(user_ids, payload, category=None, metadata=None, idempotency_key=None,
-           web_push=False):
+def notify(user_ids, title, body="", category="alert", url=None, key=None):
+    """Sends one notification, also as web push. Pass key when a send may repeat."""
+    payload = {"title": title, "body": body, **({"url": url} if url else {})}
     headers = {"X-API-Key": os.environ["TINYPUSH_API_KEY"]}
-    if idempotency_key:
-        headers["Idempotency-Key"] = idempotency_key
-    r = requests.post("${API}/v1/notifications", headers=headers, timeout=10,
-        json={"userIds": user_ids, "payload": payload,
-              "category": category, "metadata": metadata or {},
-              "webPush": web_push})
-    r.raise_for_status()
-    return r.json()`,
+    if key:
+        headers["Idempotency-Key"] = key
+    requests.post(
+        "https://api.tinypush.app/v1/notifications",
+        headers=headers,
+        json={"userIds": list(user_ids), "webPush": True,
+              "category": category, "payload": payload},
+        timeout=10,
+    ).raise_for_status()`,
 };
 
 export const SEND_BASH: Snippet = {
 	label: "bash · save as /usr/local/bin/tinypush",
 	code: `#!/usr/bin/env bash
-# Usage: tinypush "<title>" ["<body>"] [category]
+# Usage: tinypush "<title>" ["<body>"] [category] [idempotency-key]
+# Sends to user "ops", also as web push. jq keeps quotes and newlines valid JSON.
 jq -n --arg t "$1" --arg b "\${2:-}" --arg c "\${3:-alert}" \\
-  '{userIds:["ops"], webPush:true, category:$c, payload:{title:$t, body:$b}}' |
-curl -fsS -X POST ${API}/v1/notifications \\
+  '{userIds: ["ops"], webPush: true, category: $c, payload: {title: $t, body: $b}}' |
+curl -fsS -X POST https://api.tinypush.app/v1/notifications \\
   -H "X-API-Key: $TINYPUSH_API_KEY" \\
   -H "Content-Type: application/json" \\
+  \${4:+-H "Idempotency-Key: $4"} \\
   --data-binary @- > /dev/null`,
 };
 
@@ -88,42 +85,29 @@ curl -fsS -X POST ${API}/v1/notifications \\
 export const TOKEN_NODE: Snippet = {
 	label: "Your backend · Express",
 	code: `// The browser never sees your API key. It asks your backend for a
-// short-lived token scoped to the signed-in user.
+// short-lived token for the signed-in user.
 app.post("/api/tinypush-token", requireLogin, async (req, res) => {
-  const r = await fetch("${API}/v1/end-user-tokens", {
+  const r = await fetch("https://api.tinypush.app/v1/end-user-tokens", {
     method: "POST",
-    headers: {
-      "X-API-Key": process.env.TINYPUSH_API_KEY,
-      "Content-Type": "application/json",
-    },
+    headers: { "X-API-Key": process.env.TINYPUSH_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ userId: req.user.id }),
   });
-  res.status(r.status).json(await r.json()); // { token, expiresAt }
+  res.send((await r.json()).token);
 });`,
 };
 
 export const BROWSER_INBOX: Snippet = {
-	label: "Browser · plain JavaScript",
-	code: `const API = "${API}";
-const { token } = await (await fetch("/api/tinypush-token", { method: "POST" })).json();
-const auth = { Authorization: \`Bearer \${token}\` };
+	label: "Browser · @tinypush/js + @tinypush/inbox",
+	code: `import { createTinyPush } from "@tinypush/js";
+import "@tinypush/inbox"; // registers <tinypush-inbox>
 
-// 1. What's already in the inbox
-const { data } = await (await fetch(\`\${API}/v1/inbox/notifications\`, { headers: auth })).json();
-data.forEach(render);
+const tp = createTinyPush({
+  apiUrl: "https://api.tinypush.app",
+  getToken: () => fetch("/api/tinypush-token", { method: "POST" }).then((r) => r.text()),
+});
 
-// 2. Live updates. Anything missed while offline is replayed on reconnect.
-const stream = new EventSource(\`\${API}/v1/inbox/stream?token=\${encodeURIComponent(token)}\`);
-stream.addEventListener("notification", (e) => render(JSON.parse(e.data)));
-stream.addEventListener("counts", (e) => setBadge(JSON.parse(e.data).unread));
-
-// 3. Mark one read (or { seen: true } / { archived: true })
-const markRead = (id) =>
-  fetch(\`\${API}/v1/inbox/notifications/\${id}\`, {
-    method: "PATCH",
-    headers: { ...auth, "Content-Type": "application/json" },
-    body: JSON.stringify({ read: true }),
-  });`,
+// Put <tinypush-inbox></tinypush-inbox> in your header, then connect it:
+document.querySelector("tinypush-inbox").client = tp;`,
 };
 
 export const BROWSER_PUSH: Snippet = {
@@ -236,19 +220,13 @@ createServer(async (req, res) => {
 /** Mint a token and open the SSE stream: the raw protocol, readable anywhere. */
 export const STREAM_CURL: Snippet = {
 	label: "curl · watch the raw stream",
-	code: `TOKEN=$(curl -fsS -X POST ${API}/v1/end-user-tokens \\
+	code: `# 1. Trade your API key for a token for user "ops"
+TOKEN=$(curl -fsS -X POST https://api.tinypush.app/v1/end-user-tokens \\
   -H "X-API-Key: $TINYPUSH_API_KEY" -H "Content-Type: application/json" \\
-  -d '{"userId":"ops"}' | jq -r .token)
+  -d '{"userId": "ops"}' | jq -r .token)
 
-curl -N ${API}/v1/inbox/stream -H "Authorization: Bearer $TOKEN"
-# retry: 3000
-#
-# event: counts
-# data: {"unread":2,"unseen":1}
-#
-# id: 0193f1c2-...
-# event: notification
-# data: {"id":"0193f1c2-...","payload":{"title":"Deploy finished"},...}`,
+# 2. Watch the stream: "counts" and "notification" events, live
+curl -N https://api.tinypush.app/v1/inbox/stream -H "Authorization: Bearer $TOKEN"`,
 };
 
 export const STREAM_NODE: Snippet = {

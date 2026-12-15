@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <rect width="1200" height="360" rx="20" fill="#fff"/>
+  <text x="60" y="64" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="600" fill="#1c1c1e">CPU time to open and hold 40,000 connections</text>
+  
+    <text x="226" y="156" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#1c1c1e">Node.js (Express)</text>
+    <rect x="250" y="120" width="792.6666666666666" height="56" rx="10" fill="#bfbfc3"/>
+    <text x="1058.6666666666665" y="157" font-family="'Geist Mono', 'DejaVu Sans Mono', monospace" font-size="22" font-weight="600" fill="#1c1c1e">29 s</text>
+  
+    <text x="226" y="246" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#1c1c1e">Rust (axum)</text>
+    <rect x="250" y="210" width="133.93333333333337" height="56" rx="10" fill="#ff6700"/>
+    <text x="399.9333333333334" y="247" font-family="'Geist Mono', 'DejaVu Sans Mono', monospace" font-size="22" font-weight="600" fill="#1c1c1e">4.9 s</text>
+  <text x="60" y="330" font-family="'Geist Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#8a8a8e">Memory was about the same. CPU was about 6× lower in Rust.</text>
+</svg>

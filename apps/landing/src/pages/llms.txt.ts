@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { FAQS } from "../lib/faqs";
-import { CONTACT_EMAIL } from "../lib/site";
+import { API_DOCS_URL, CONTACT_EMAIL } from "../lib/site";
 
 // Follows the llms.txt proposal (https://llmstxt.org): a concise, markdown
 // summary of the site for language models and AI search tools.
@@ -34,7 +34,7 @@ Key facts:
 - [Show notifications in your app](${url("/docs/inbox/")}): end-user tokens, inbox, live stream
 - [Web push](${url("/docs/web-push/")}): service worker and subscriptions
 - [Alerts from scripts and servers](${url("/docs/alerts/")}): cron, uptime, job and error alerts
-- [API reference](${url("/docs/api-reference/")}): every integration endpoint
+- [API reference](${API_DOCS_URL}): every integration endpoint
 - [Use cases](${url("/use-cases/")}): what you can build, with implementation strategies
 - [Pricing](${url("/pricing/")}): free during early preview
 - [Changelog](${url("/changelog/")}): release notes

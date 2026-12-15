@@ -228,8 +228,8 @@ const payloadHtml = highlight(`{
 
 	.tp-window {
 		width: 100%;
-		background: #fff;
-		border: 1px solid rgb(0 0 0 / 0.08);
+		background: var(--card);
+		border: 1px solid rgb(var(--ink) / 0.08);
 		border-bottom: none;
 		border-radius: 14px 14px 0 0;
 		overflow: hidden;
@@ -240,14 +240,14 @@ const payloadHtml = highlight(`{
 		align-items: center;
 		gap: 6px;
 		padding: 12px 16px;
-		border-bottom: 1px solid rgb(0 0 0 / 0.07);
+		border-bottom: 1px solid rgb(var(--ink) / 0.07);
 	}
 
 	.tp-window-bar > span:nth-child(-n + 3) {
 		width: 8px;
 		height: 8px;
 		border-radius: 999px;
-		background: rgb(0 0 0 / 0.12);
+		background: rgb(var(--ink) / 0.12);
 	}
 
 	.tp-window-url {
@@ -299,7 +299,7 @@ const payloadHtml = highlight(`{
 		font-family: var(--font-mono);
 		font-size: 12px;
 		border-radius: 8px;
-		border: 1px solid rgb(0 0 0 / 0.06);
+		border: 1px solid rgb(var(--ink) / 0.06);
 	}
 
 	.tp-tx-row.is-highlight {
