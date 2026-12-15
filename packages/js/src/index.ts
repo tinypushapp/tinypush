@@ -15,5 +15,7 @@ export type {
 	ItemUpdate,
 	ListOptions,
 	MarkAllAction,
+	NotificationPayload,
 	TinyPushConfig,
+	TokenResult,
 } from "./types";

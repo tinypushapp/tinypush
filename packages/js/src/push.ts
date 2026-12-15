@@ -53,8 +53,7 @@ export function pushUnsupportedReason(): string | null {
 
 export function createPush(http: Http, serviceWorkerUrl: string | undefined) {
 	const registration = async (register: boolean) => {
-		if (!serviceWorkerUrl)
-			throw new Error("TinyPush: set `serviceWorkerUrl` to use web push");
+		if (!serviceWorkerUrl) return undefined; // nothing registered, nothing subscribed
 		if (register) await navigator.serviceWorker.register(serviceWorkerUrl);
 		return navigator.serviceWorker.getRegistration(serviceWorkerUrl);
 	};
@@ -81,6 +80,9 @@ export function createPush(http: Http, serviceWorkerUrl: string | undefined) {
 		 */
 		async enable(): Promise<boolean> {
 			if (pushUnsupportedReason()) return false;
+			// Fail before the permission prompt, not after the user said yes.
+			if (!serviceWorkerUrl)
+				throw new Error("TinyPush: set `serviceWorkerUrl` to use web push");
 			if ((await Notification.requestPermission()) !== "granted") return false;
 
 			await registration(true);
@@ -98,6 +100,24 @@ export function createPush(http: Http, serviceWorkerUrl: string | undefined) {
 			}
 			await http.request("POST", "/v1/inbox/push/subscriptions", sub.toJSON());
 			return true;
+		},
+
+		/**
+		 * If this browser is already subscribed, saves the subscription for the
+		 * current user, so pushes follow whoever is signed in. The client runs it
+		 * once on creation; it sends nothing unless a subscription exists.
+		 */
+		async sync(): Promise<void> {
+			if (pushUnsupportedReason()) return;
+			const sub = await (
+				await registration(false)
+			)?.pushManager.getSubscription();
+			if (sub)
+				await http.request(
+					"POST",
+					"/v1/inbox/push/subscriptions",
+					sub.toJSON(),
+				);
 		},
 
 		/** Unsubscribes this browser and removes the subscription on the server. */

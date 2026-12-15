@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import pkg from "./package.json" with { type: "json" };
 
 // Three builds, picked by --mode:
 // - default: ESM library for bundlers (dist/index.js)
@@ -26,6 +27,15 @@ export default defineConfig(({ mode }) => {
 					formats: ["iife"],
 					name: "TinyPushSW",
 					fileName: () => "sw.js",
+				},
+				rollupOptions: {
+					// Added after minifying (which strips comments): tells readers what this is.
+					output: {
+						postBanner: `/*! @tinypush/js ${pkg.version} service worker: shows web push notifications and opens payload.url on click.
+ * Load it from a service worker on your own origin, e.g. /tinypush-sw.js:
+ *   importScripts("https://cdn.jsdelivr.net/npm/@tinypush/js@${pkg.version}/dist/sw.js");
+ * Docs: https://tinypush.app/docs/web-push */`,
+					},
 				},
 			},
 		};

@@ -1,5 +1,7 @@
 # @tinypush/js
 
+**[Documentation](https://tinypush.app/docs/sdk/js)** · [Guide: show notifications in your app](https://tinypush.app/docs/inbox) · [GitHub](https://github.com/tinypushapp/tinypush/tree/main/packages/js)
+
 The browser client for [tinypush](https://tinypush.app). It covers the notification inbox, live updates and web push. It has no dependencies and needs no framework.
 
 - **Inbox:** list, paginate, mark read or unread, archive, and mark all.
@@ -30,19 +32,43 @@ import { createTinyPush } from "@tinypush/js";
 
 const tp = createTinyPush({
 	apiUrl: "https://api.tinypush.app",
-	getToken: () => fetch("/api/tinypush-token").then((r) => r.text()),
+	getToken: () =>
+		fetch("/api/tinypush-token", { method: "POST" }).then((r) => r.text()),
 });
 ```
 
-Create one client per signed-in user, outside any render loop. Nothing comes preconfigured.
+Nothing comes preconfigured.
 
-| Option             | Type                              | Description                                                                                                             |
-| ------------------ | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `apiUrl`           | `string`                          | **Required.** The tinypush API origin.                                                                                  |
-| `token`            | `string`                          | An end-user token your page already has.                                                                                |
-| `getToken`         | `() => string \| Promise<string>` | Fetches a token from your backend. It is called again whenever the API answers 401, so expired tokens renew themselves. |
-| `userId`           | `string`                          | Keeps the connection that tabs share separate for each user. Pass it if one browser can switch accounts.                |
-| `serviceWorkerUrl` | `string`                          | Your service worker, such as `"/tinypush-sw.js"`. Needed for web push only.                                             |
+| Option             | Type                                      | Description                                                                                                                                                                                                                           |
+| ------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apiUrl`           | `string`                                  | **Required.** The tinypush API origin. A relative URL such as `"/"` means your own site, if you proxy the API.                                                                                                                        |
+| `token`            | `string`                                  | An end-user token your page already has.                                                                                                                                                                                              |
+| `getToken`         | `() => string \| { token } \| Promise<…>` | Fetches a token from your backend: the token itself, or the `{ token, expiresAt }` JSON from `POST /v1/end-user-tokens` passed straight through. It is called again whenever the API answers 401, so expired tokens renew themselves. |
+| `userId`           | `string`                                  | Keeps the connection that tabs share separate for each user. Pass it if one browser can switch accounts.                                                                                                                              |
+| `serviceWorkerUrl` | `string`                                  | Your service worker, such as `"/tinypush-sw.js"`. Needed for web push only.                                                                                                                                                           |
+
+### Sign-in, sign-out and switching users
+
+A client belongs to one user. Create it after sign-in and replace it when the user changes:
+
+```ts
+let tp: TinyPush | null = null;
+
+function onSignIn(user: { id: string }) {
+	tp = createTinyPush({ apiUrl, getToken, userId: user.id, serviceWorkerUrl });
+	// ...subscribe your UI
+}
+
+async function onSignOut() {
+	await tp?.push.disable(); // optional: stop pushes to this device
+	tp?.close(); // closes the live connection, drops every handler
+	tp = null;
+}
+```
+
+- `close()` is only needed when handlers stay subscribed. A connection also closes once its last handler unsubscribes, which is what the React hooks do.
+- Pass `userId`, so tabs signed in as different users don't share one connection.
+- Web push follows the signed-in user: a new client moves this browser's existing subscription to its user (`push.sync()`, which sends nothing if the browser isn't subscribed). On a shared device, call `push.disable()` on sign-out so the next person gets nothing meant for the previous one.
 
 ### End-user tokens
 
@@ -111,11 +137,23 @@ The connection opens with the first `on*` subscriber and closes when the last on
 
 Web push is opt-in on both sides. The browser subscribes only when you call `push.enable()`. A notification is sent as a push only when it is sent with `"webPush": true`. See the [web push guide](https://tinypush.app/docs/web-push).
 
-**1. Serve a service worker.** Browsers require it on your own origin. Create `/tinypush-sw.js`:
+**1. Serve a service worker.** Browsers only run one served from your own origin, so add a file such as `/tinypush-sw.js` at your site root:
 
 ```js
-importScripts("https://cdn.jsdelivr.net/npm/@tinypush/js/dist/sw.js");
+importScripts("https://cdn.jsdelivr.net/npm/@tinypush/js@0.1.0/dist/sw.js");
 ```
+
+- **Pin the version** (as above) so a new release never changes your worker without you deploying it.
+- **No CDN** (for example, a strict Content Security Policy): copy `node_modules/@tinypush/js/dist/sw.js` into your public folder as part of your build, and import that instead: `importScripts("/tinypush/sw.js")`.
+- **Already have a service worker** (a PWA, Workbox, next-pwa)? Don't register a second one: a page has one worker per scope, and registering ours would replace yours. Add the `importScripts` line to your existing worker and pass _its_ URL as `serviceWorkerUrl`. Our worker only adds `push` and `notificationclick` listeners.
+- Serve it from the root (`/tinypush-sw.js`, not `/js/tinypush-sw.js`) so it covers every page.
+- **With a bundler** (Vite, Next.js, webpack): `dist/sw.js` is a complete worker on its own, so you can copy it into your public folder as `tinypush-sw.js`. A script keeps it current with the installed version:
+
+  ```json
+  "scripts": {
+  	"postinstall": "cp node_modules/@tinypush/js/dist/sw.js public/tinypush-sw.js"
+  }
+  ```
 
 **2. Pass `serviceWorkerUrl: "/tinypush-sw.js"`** to `createTinyPush`.
 
@@ -159,4 +197,18 @@ try {
 
 ## TypeScript
 
-Types are included: `TinyPush`, `TinyPushConfig`, `InboxItem`, `InboxPage`, `InboxCounts`, `InboxStatus`, `ListOptions`, `ItemUpdate`, `MarkAllAction`, `InboxList`, `InboxListState`, `ConnectionStatus`, `PushState` and `PushMessage`. `InboxItem.payload` is `unknown`, so narrow it to your own payload shape.
+Types are included: `TinyPush`, `TinyPushConfig`, `TokenResult`, `NotificationPayload`, `InboxItem`, `InboxPage`, `InboxCounts`, `InboxStatus`, `ListOptions`, `ItemUpdate`, `MarkAllAction`, `InboxList`, `InboxListState`, `ConnectionStatus`, `PushState` and `PushMessage`.
+
+`item.payload` is typed as `NotificationPayload`: `title`, `body` and `url` (all optional strings, the keys the prebuilt inbox and service worker use) plus any other keys. If you send your own shape, pass it once and every item is typed:
+
+```ts
+interface OrderPayload {
+	title: string;
+	orderId: string;
+}
+
+const tp = createTinyPush<OrderPayload>({ apiUrl, getToken });
+tp.onNotification((n) => console.log(n.payload.orderId)); // string
+```
+
+Types aren't checked at runtime: they describe what your backend sends.

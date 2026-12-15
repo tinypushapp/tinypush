@@ -1,6 +1,6 @@
 {
 	"name": "@tinypush/inbox",
-	"version": "0.1.0-beta.0",
+	"version": "0.1.0",
 	"description": "Drop-in notification inbox (<tinypush-inbox>) for TinyPush. Works with any framework or none.",
 	"license": "MIT",
 	"homepage": "https://tinypush.app/docs/sdk/inbox",
@@ -44,7 +44,7 @@
 		"prepublishOnly": "npm run build"
 	},
 	"dependencies": {
-		"@tinypush/js": "^0.1.0-beta.0"
+		"@tinypush/js": "^0.1.0"
 	},
 	"devDependencies": {
 		"vite": "^8.4.2"

@@ -1,6 +1,7 @@
-import type { ListOptions } from "@tinypush/js";
+import type { ListOptions, NotificationPayload } from "@tinypush/js";
 import { useMemo, useSyncExternalStore } from "react";
 import { useTinyPush } from "./context";
+import { toError } from "./errors";
 
 /**
  * A page of the inbox with live inserts, pagination and optimistic updates.
@@ -13,8 +14,8 @@ import { useTinyPush } from "./context";
  * show immediately and roll back (setting `error`) if the request fails; the
  * returned promise rejects too.
  */
-export function useInbox(options: ListOptions = {}) {
-	const tp = useTinyPush();
+export function useInbox<P = NotificationPayload>(options: ListOptions = {}) {
+	const tp = useTinyPush<P>();
 	const { status, category, limit } = options;
 	const list = useMemo(
 		() => tp.inbox.createList({ status, category, limit }),
@@ -28,6 +29,7 @@ export function useInbox(options: ListOptions = {}) {
 
 	return {
 		...state,
+		error: toError(state.error),
 		hasMore: state.nextCursor !== null,
 		isEmpty: !state.isLoading && !state.error && state.items.length === 0,
 		reload: list.reload,

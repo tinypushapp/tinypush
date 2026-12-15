@@ -17,10 +17,14 @@ This guide assumes you have a client from [Show notifications in your app](/docs
 Browsers only accept a service worker from your own site. Create `/tinypush-sw.js` at your site root with one line:
 
 ```js
-importScripts("https://cdn.jsdelivr.net/npm/@tinypush/js/dist/sw.js");
+importScripts("https://cdn.jsdelivr.net/npm/@tinypush/js@0.1.0/dist/sw.js");
 ```
 
-It shows the notification and opens `payload.url` when it is clicked.
+It shows the notification and opens `payload.url` when it is clicked. Keep the version pinned so a new release never changes your worker until you choose to.
+
+**Already have a service worker?** (A PWA, Workbox or next-pwa.) Don't create a second one: a site gets one worker per scope, and registering ours would replace yours. Add the `importScripts` line to your existing worker, and use its URL as `serviceWorkerUrl` below.
+
+**Can't load from a CDN?** Copy `node_modules/@tinypush/js/dist/sw.js` into your public folder during your build and import it from there, for example `importScripts("/tinypush/sw.js")`.
 
 ## 2. Tell the client where it is
 

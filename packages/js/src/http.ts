@@ -1,4 +1,14 @@
-import type { TinyPushConfig } from "./types";
+import type { TinyPushConfig, TokenResult } from "./types";
+
+/** getToken may return the token or the token endpoint's JSON. */
+function tokenOf(result: TokenResult): string {
+	const token = typeof result === "string" ? result : result?.token;
+	if (typeof token !== "string" || !token)
+		throw new Error(
+			"TinyPush: getToken must return a token or { token } (the JSON from POST /v1/end-user-tokens)",
+		);
+	return token;
+}
 
 export class TinyPushError extends Error {
 	constructor(
@@ -28,9 +38,11 @@ export function createHttp(config: TinyPushConfig) {
 			if (token) return token;
 			throw new TinyPushError(401, "no_token");
 		}
-		pending ??= Promise.resolve(config.getToken()).finally(() => {
-			pending = null;
-		});
+		pending ??= Promise.resolve(config.getToken())
+			.then(tokenOf)
+			.finally(() => {
+				pending = null;
+			});
 		token = await pending;
 		return token;
 	}

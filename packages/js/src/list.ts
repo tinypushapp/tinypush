@@ -1,21 +1,23 @@
 import type {
+	InboxCounts,
 	InboxItem,
 	InboxPage,
 	ItemUpdate,
 	ListOptions,
 	MarkAllAction,
+	NotificationPayload,
 } from "./types";
 
-export interface InboxListState {
-	items: InboxItem[];
+export interface InboxListState<P = NotificationPayload> {
+	items: InboxItem<P>[];
 	nextCursor: string | null;
 	isLoading: boolean;
 	isLoadingMore: boolean;
 	error: unknown;
 }
 
-export interface InboxList {
-	getState(): InboxListState;
+export interface InboxList<P = NotificationPayload> {
+	getState(): InboxListState<P>;
 	/** Calls `listener` after every change. Loads the first page and goes live on the first subscriber. */
 	subscribe(listener: () => void): () => void;
 	reload(): Promise<void>;
@@ -25,17 +27,20 @@ export interface InboxList {
 	markAll(action: MarkAllAction): Promise<void>;
 }
 
-interface Deps {
-	list(options: ListOptions): Promise<InboxPage>;
+interface Deps<P> {
+	list(options: ListOptions): Promise<InboxPage<P>>;
 	update(id: string, changes: ItemUpdate): Promise<unknown>;
 	markAll(action: MarkAllAction, category?: string): Promise<unknown>;
-	onNotification(handler: (item: InboxItem) => void): () => void;
+	onNotification(handler: (item: InboxItem<P>) => void): () => void;
+	/** Optional: optimistic count updates (the client's shared counts). */
+	adjustCounts?(change: (counts: InboxCounts) => InboxCounts): void;
+	refreshCounts?(): void;
 }
 
 const now = () => new Date().toISOString();
 
 /** Applies an update locally, the way the server will. */
-function apply(item: InboxItem, changes: ItemUpdate): InboxItem {
+function apply<P>(item: InboxItem<P>, changes: ItemUpdate): InboxItem<P> {
 	const stamp = (on: boolean | undefined, current: string | null) =>
 		on === undefined ? current : on ? (current ?? now()) : null;
 	return {
@@ -48,8 +53,14 @@ function apply(item: InboxItem, changes: ItemUpdate): InboxItem {
 	};
 }
 
+/** What an item contributes to the counts (archived items count for neither, like the server). */
+const weigh = <P>(i: InboxItem<P>): InboxCounts => ({
+	unread: !i.readAt && !i.archivedAt ? 1 : 0,
+	unseen: !i.seenAt && !i.archivedAt ? 1 : 0,
+});
+
 /** Whether an item belongs in a list filtered by `options`. */
-function belongs(item: InboxItem, options: ListOptions): boolean {
+function belongs<P>(item: InboxItem<P>, options: ListOptions): boolean {
 	if (options.category && item.category !== options.category) return false;
 	const status = options.status ?? "inbox";
 	if (status === "archived") return !!item.archivedAt;
@@ -58,12 +69,12 @@ function belongs(item: InboxItem, options: ListOptions): boolean {
 }
 
 /** A live, paginated view of the inbox for one filter. */
-export function createInboxList(
-	deps: Deps,
+export function createInboxList<P>(
+	deps: Deps<P>,
 	options: ListOptions = {},
-): InboxList {
+): InboxList<P> {
 	const listeners = new Set<() => void>();
-	let state: InboxListState = {
+	let state: InboxListState<P> = {
 		items: [],
 		nextCursor: null,
 		isLoading: true,
@@ -74,29 +85,53 @@ export function createInboxList(
 	let generation = 0;
 	let stopLive: (() => void) | null = null;
 
-	const set = (next: Partial<InboxListState>) => {
+	const set = (next: Partial<InboxListState<P>>) => {
 		state = { ...state, ...next };
 		for (const l of listeners) l();
 	};
 
+	/**
+	 * Applies `change` to the loaded items and the counts at once, then sends
+	 * `request`. On failure the items roll back and the counts are re-fetched
+	 * (rather than reversed, so overlapping changes can't leave them wrong).
+	 */
 	const mutate = async (
-		change: (i: InboxItem) => InboxItem,
+		change: (i: InboxItem<P>) => InboxItem<P>,
 		request: () => Promise<unknown>,
+		countsChange?: (c: InboxCounts) => InboxCounts,
 	) => {
 		const previous = state.items;
+		const changed = previous.map(change);
 		set({
-			items: previous.map(change).filter((i) => belongs(i, options)),
+			items: changed.filter((i) => belongs(i, options)),
 			error: null,
 		});
+		if (countsChange) deps.adjustCounts?.(countsChange);
+		else {
+			// The difference the change makes among the items we have loaded.
+			let unread = 0;
+			let unseen = 0;
+			for (let k = 0; k < previous.length; k++) {
+				const [before, after] = [weigh(previous[k]), weigh(changed[k])];
+				unread += after.unread - before.unread;
+				unseen += after.unseen - before.unseen;
+			}
+			if (unread || unseen)
+				deps.adjustCounts?.((c) => ({
+					unread: c.unread + unread,
+					unseen: c.unseen + unseen,
+				}));
+		}
 		try {
 			await request();
 		} catch (error) {
 			set({ items: previous, error });
+			deps.refreshCounts?.();
 			throw error;
 		}
 	};
 
-	const list: InboxList = {
+	const list: InboxList<P> = {
 		getState: () => state,
 
 		subscribe(listener) {
@@ -165,6 +200,14 @@ export function createInboxList(
 			mutate(
 				(i) => apply(i, { [action]: true }),
 				() => deps.markAll(action, options.category),
+				// Without a category this covers every notification, loaded or not,
+				// so the result is known exactly. With one, count what's loaded.
+				options.category
+					? undefined
+					: (c) =>
+							action === "seen"
+								? { ...c, unseen: 0 }
+								: { unread: 0, unseen: 0 },
 			),
 	};
 	return list;
