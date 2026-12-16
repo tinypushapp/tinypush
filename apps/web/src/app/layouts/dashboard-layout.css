@@ -642,19 +642,6 @@
 	gap: 8px;
 }
 
-.tp-plan-badge {
-	padding: 2px 7px;
-	font-family: "Geist Mono", ui-monospace, monospace;
-	font-size: 10px;
-	font-weight: 500;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: var(--link);
-	background: rgb(255 103 0 / 0.1);
-	border: 1px solid rgb(255 103 0 / 0.25);
-	border-radius: 999px;
-}
-
 .tp-dropdown-divider {
 	height: 1px;
 	margin: 4px 0;

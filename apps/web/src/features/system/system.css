@@ -61,38 +61,6 @@
 	border-color: rgb(var(--ink) / 0.24);
 }
 
-.tp-status-badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	padding: 4px 10px;
-	border-radius: 999px;
-	font-family: "Geist Mono", ui-monospace, monospace;
-	font-size: 11.5px;
-	font-weight: 500;
-	border: 1px solid rgb(var(--ink) / 0.08);
-	background: var(--bg-subtle);
-	color: rgb(var(--ink) / 0.72);
-}
-
-.tp-status-badge.is-ok {
-	background: rgb(22 163 74 / 0.08);
-	border-color: rgb(22 163 74 / 0.25);
-	color: var(--ok-text);
-}
-
-.tp-status-badge.is-warn {
-	background: rgb(255 103 0 / 0.08);
-	border-color: rgb(255 103 0 / 0.3);
-	color: var(--link);
-}
-
-.tp-status-badge.is-down {
-	background: rgb(220 38 38 / 0.08);
-	border-color: rgb(220 38 38 / 0.25);
-	color: var(--danger-text);
-}
-
 .tp-sys-grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);

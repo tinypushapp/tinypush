@@ -387,13 +387,13 @@
 	color: rgb(var(--ink) / 0.42);
 }
 
-.tp-pill-group {
+.tp-choice-group {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
 }
 
-.tp-pill {
+.tp-choice {
 	height: 34px;
 	padding: 0 12px;
 	border-radius: 999px;
@@ -410,12 +410,12 @@
 		color 150ms ease;
 }
 
-.tp-pill:hover {
+.tp-choice:hover {
 	background: var(--bg-subtle);
 	border-color: rgb(var(--ink) / 0.26);
 }
 
-.tp-pill.is-selected {
+.tp-choice.is-selected {
 	background: rgb(255 103 0 / 0.1);
 	border-color: #ff6700;
 	color: #ff6700;
