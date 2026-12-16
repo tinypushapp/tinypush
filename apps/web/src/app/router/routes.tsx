@@ -23,6 +23,10 @@ import {
 import { SettingsPage } from "../../features/settings/index.ts";
 import { OverviewPage } from "../../features/stats/index.ts";
 import { SystemPage } from "../../features/system/index.ts";
+import {
+	TestbedPage,
+	TestbedRedirectPage,
+} from "../../features/testbed/index.ts";
 import { UsersPage } from "../../features/users/index.ts";
 import { DashboardLayout } from "../layouts/DashboardLayout.tsx";
 
@@ -40,6 +44,7 @@ export const router = createBrowserRouter([
 			{ path: "projects", element: <ProjectsPage /> },
 			{ path: "settings", element: <SettingsPage /> },
 			{ path: "system", element: <SystemPage /> },
+			{ path: "testbed", element: <TestbedRedirectPage /> },
 			{
 				path: "admin",
 				element: <AdminLayout />,
@@ -59,6 +64,7 @@ export const router = createBrowserRouter([
 					{ path: "overview", element: <OverviewPage /> },
 					{ path: "notifications", element: <NotificationsPage /> },
 					{ path: "users", element: <UsersPage /> },
+					{ path: "testbed", element: <TestbedPage /> },
 					{ path: "api-keys", element: <ApiKeysPage /> },
 					{ path: "settings", element: <ProjectSettingsPage /> },
 				],

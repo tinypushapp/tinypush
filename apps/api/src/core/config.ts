@@ -10,6 +10,7 @@ const optionalEnvString = () =>
 const schema = z.object({
 	PORT: z.coerce.number().default(3000),
 	APP_URL: z.string().url().default("http://localhost:5173"),
+	EDITION: z.enum(["hosted", "self-hosted"]).optional(),
 	DATABASE_URL: z.string().url(),
 	JWT_SECRET: z.string().min(32),
 	JWT_TTL: z.string().default("7d"),
@@ -100,6 +101,12 @@ const env = parsed.data;
 export const config = {
 	port: env.PORT,
 	appUrl: env.APP_URL,
+	edition:
+		env.EDITION ??
+		(new URL(env.APP_URL).hostname === "tinypush.app" ||
+		new URL(env.APP_URL).hostname.endsWith(".tinypush.app")
+			? ("hosted" as const)
+			: ("self-hosted" as const)),
 	databaseUrl: env.DATABASE_URL,
 	jwtSecret: new TextEncoder().encode(env.JWT_SECRET),
 	jwtTtl: env.JWT_TTL,

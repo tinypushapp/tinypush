@@ -122,6 +122,7 @@ export const notifications = pgTable(
 		category: text("category"),
 		payload: jsonb("payload").notNull(),
 		metadata: jsonb("metadata").notNull().default({}),
+		webPushSubscriptions: integer("web_push_subscriptions"),
 		createdAt: createdAt(),
 		seenAt: timestamp("seen_at", { withTimezone: true }),
 		readAt: timestamp("read_at", { withTimezone: true }),

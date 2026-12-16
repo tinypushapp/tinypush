@@ -8,7 +8,10 @@ import {
 } from "../../../components/shared/index.ts";
 import { useFilters } from "../../../hooks/useFilters.ts";
 import { readFormValues } from "../../../lib/form.ts";
-import { SendNotificationPanel } from "../../notifications/index.ts";
+import {
+	formatSendFlash,
+	SendNotificationPanel,
+} from "../../notifications/components/SendNotificationPanel.tsx";
 import { useProjectId } from "../../projects/index.ts";
 import { useProjectPresence } from "../../stats/index.ts";
 import { StatusDot } from "../../system/index.ts";
@@ -22,7 +25,10 @@ export function UsersPage() {
 	const [search, setSearch] = useState("");
 	const [selected, setSelected] = useState<Set<string>>(new Set());
 	const [sendTo, setSendTo] = useState<string[] | null>(null);
-	const [flash, setFlash] = useState<string | null>(null);
+	const [flash, setFlash] = useState<{
+		message: string;
+		userId?: string;
+	} | null>(null);
 
 	const presence = useProjectPresence(projectId);
 	const { userId: _, ...filters } = f.query;
@@ -103,14 +109,28 @@ export function UsersPage() {
 
 			{flash && (
 				<div className="tp-flash-banner" role="status">
-					<span>{flash}</span>
-					<button
-						type="button"
-						className="tp-btn tp-btn-ghost tp-btn-sm"
-						onClick={() => setFlash(null)}
-					>
-						Dismiss
-					</button>
+					<span>{flash.message}</span>
+					<div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+						<Link
+							to={
+								flash.userId
+									? `../testbed?userId=${encodeURIComponent(flash.userId)}`
+									: "../testbed"
+							}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="tp-btn tp-btn-secondary tp-btn-sm"
+						>
+							Watch it arrive →
+						</Link>
+						<button
+							type="button"
+							className="tp-btn tp-btn-ghost tp-btn-sm"
+							onClick={() => setFlash(null)}
+						>
+							Dismiss
+						</button>
+					</div>
 				</div>
 			)}
 
@@ -119,10 +139,13 @@ export function UsersPage() {
 					key={sendTo.join(",")}
 					projectId={projectId}
 					userIds={sendTo}
-					onDone={(sent) => {
+					onDone={(sent, recipients, webPush) => {
 						setSendTo(null);
 						if (sent) {
-							setFlash(`Sent ${sent} notification${sent === 1 ? "" : "s"}.`);
+							setFlash({
+								message: formatSendFlash(sent, webPush),
+								userId: recipients?.[0],
+							});
 							setSelected(new Set());
 						}
 					}}
@@ -204,6 +227,14 @@ export function UsersPage() {
 										</td>
 										<td className="is-right">
 											<div className="tp-row-actions">
+												<Link
+													className="tp-btn tp-btn-ghost tp-btn-sm"
+													to={`../testbed?userId=${encodeURIComponent(u.userId)}`}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													Open inbox
+												</Link>
 												<Link
 													className="tp-btn tp-btn-ghost tp-btn-sm"
 													to={`../notifications?userId=${encodeURIComponent(u.userId)}&range=${f.range}`}

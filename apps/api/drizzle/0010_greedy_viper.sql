@@ -1,0 +1,1 @@
+ALTER TABLE "notifications" ADD COLUMN "web_push_subscriptions" integer;

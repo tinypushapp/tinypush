@@ -1,6 +1,8 @@
 import { route } from "../../http/route.js";
+import { projectParams } from "../projects/schemas.js";
 import {
 	createEndUserToken,
+	createProjectEndUserToken,
 	deletePushSubscription,
 	getPushConfig,
 	inboxCounts,
@@ -41,6 +43,19 @@ export const inboxRoutes = [
 		response: tokenResponse,
 		status: 201,
 		handler: createEndUserToken,
+	}),
+	route({
+		method: "post",
+		path: "/v1/projects/:projectId/end-user-tokens",
+		summary:
+			"Issue a short-lived inbox token for one of your users (console testbed)",
+		tags,
+		auth: "user",
+		params: projectParams,
+		body: tokenBody,
+		response: tokenResponse,
+		status: 201,
+		handler: createProjectEndUserToken,
 	}),
 	route({
 		method: "get",

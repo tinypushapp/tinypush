@@ -804,6 +804,48 @@
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "usage": {
+                      "type": "object",
+                      "properties": {
+                        "edition": {
+                          "type": "string",
+                          "enum": [
+                            "hosted",
+                            "self-hosted"
+                          ]
+                        },
+                        "notificationsThisMonth": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "monthlyNotificationLimit": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "projects": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "projectLimit": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "edition",
+                        "notificationsThisMonth",
+                        "monthlyNotificationLimit",
+                        "projects",
+                        "projectLimit"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -811,7 +853,8 @@
                     "name",
                     "suspendedAt",
                     "suspendedReason",
-                    "createdAt"
+                    "createdAt",
+                    "usage"
                   ],
                   "additionalProperties": false
                 }
@@ -890,6 +933,48 @@
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "usage": {
+                      "type": "object",
+                      "properties": {
+                        "edition": {
+                          "type": "string",
+                          "enum": [
+                            "hosted",
+                            "self-hosted"
+                          ]
+                        },
+                        "notificationsThisMonth": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "monthlyNotificationLimit": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "projects": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "projectLimit": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "edition",
+                        "notificationsThisMonth",
+                        "monthlyNotificationLimit",
+                        "projects",
+                        "projectLimit"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -897,7 +982,8 @@
                     "name",
                     "suspendedAt",
                     "suspendedReason",
-                    "createdAt"
+                    "createdAt",
+                    "usage"
                   ],
                   "additionalProperties": false
                 }
@@ -1650,6 +1736,25 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "webPush": {
+                      "type": "object",
+                      "properties": {
+                        "requested": {
+                          "type": "boolean"
+                        },
+                        "subscriptions": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Total subscribed browsers across the targeted recipients (0 = skipped)."
+                        }
+                      },
+                      "required": [
+                        "requested",
+                        "subscriptions"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -1779,6 +1884,13 @@
                           },
                           "payload": {},
                           "metadata": {},
+                          "webPushSubscriptions": {
+                            "nullable": true,
+                            "description": "null = web push not requested; 0 = requested with 0 subscribed browsers (skipped); >0 = subscribed browsers at send time.",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time"
@@ -1806,6 +1918,7 @@
                           "category",
                           "payload",
                           "metadata",
+                          "webPushSubscriptions",
                           "createdAt",
                           "seenAt",
                           "readAt",
@@ -1973,6 +2086,13 @@
                     },
                     "payload": {},
                     "metadata": {},
+                    "webPushSubscriptions": {
+                      "nullable": true,
+                      "description": "null = web push not requested; 0 = requested with 0 subscribed browsers (skipped); >0 = subscribed browsers at send time.",
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
@@ -2000,6 +2120,7 @@
                     "category",
                     "payload",
                     "metadata",
+                    "webPushSubscriptions",
                     "createdAt",
                     "seenAt",
                     "readAt",
@@ -2161,6 +2282,25 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "webPush": {
+                      "type": "object",
+                      "properties": {
+                        "requested": {
+                          "type": "boolean"
+                        },
+                        "subscriptions": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Total subscribed browsers across the targeted recipients (0 = skipped)."
+                        }
+                      },
+                      "required": [
+                        "requested",
+                        "subscriptions"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -2300,6 +2440,13 @@
                           },
                           "payload": {},
                           "metadata": {},
+                          "webPushSubscriptions": {
+                            "nullable": true,
+                            "description": "null = web push not requested; 0 = requested with 0 subscribed browsers (skipped); >0 = subscribed browsers at send time.",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time"
@@ -2327,6 +2474,7 @@
                           "category",
                           "payload",
                           "metadata",
+                          "webPushSubscriptions",
                           "createdAt",
                           "seenAt",
                           "readAt",
@@ -2425,6 +2573,13 @@
                     },
                     "payload": {},
                     "metadata": {},
+                    "webPushSubscriptions": {
+                      "nullable": true,
+                      "description": "null = web push not requested; 0 = requested with 0 subscribed browsers (skipped); >0 = subscribed browsers at send time.",
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
@@ -2452,6 +2607,7 @@
                     "category",
                     "payload",
                     "metadata",
+                    "webPushSubscriptions",
                     "createdAt",
                     "seenAt",
                     "readAt",
@@ -2957,6 +3113,96 @@
           }
         ],
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "Your own id for the user"
+                  },
+                  "expiresIn": {
+                    "default": 3600,
+                    "description": "Seconds until the token expires (60 to 86400, default 3600)",
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 86400
+                  }
+                },
+                "required": [
+                  "userId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "token",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/end-user-tokens": {
+      "post": {
+        "operationId": "createProjectEndUserToken",
+        "summary": "Issue a short-lived inbox token for one of your users (console testbed)",
+        "tags": [
+          "Inbox"
+        ],
+        "security": [
+          {
+            "userJwt": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -3667,6 +3913,13 @@
                       ],
                       "description": "The worst status of the parts below"
                     },
+                    "edition": {
+                      "type": "string",
+                      "enum": [
+                        "hosted",
+                        "self-hosted"
+                      ]
+                    },
                     "checkedAt": {
                       "type": "string",
                       "format": "date-time"
@@ -3818,6 +4071,7 @@
                   },
                   "required": [
                     "status",
+                    "edition",
                     "checkedAt",
                     "api",
                     "database",

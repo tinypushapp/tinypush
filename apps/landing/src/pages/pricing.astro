@@ -8,6 +8,7 @@ const features = [
 	"Web push notifications",
 	"Catch-up on reconnect",
 	"Dashboard and API keys",
+	"Up to 100,000 notifications / month & 10 projects",
 ];
 
 const selfHostFeatures = [
@@ -29,7 +30,9 @@ const selfHostFeatures = [
 	<div class="tp-plan">
 		<h2 class="tp-plan-name">Early preview</h2>
 		<div class="tp-plan-price">Free</div>
-		<p class="tp-plan-note">Paid plans come later</p>
+		<p class="tp-plan-note">
+			Paid plans come later — at least 30 days’ notice before any changes
+		</p>
 		<ul class="tp-plan-features">
 			{features.map((feature) => <li>{feature}</li>)}
 		</ul>

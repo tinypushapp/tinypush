@@ -1,4 +1,4 @@
-import { and, desc, eq, lt, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import type { Response } from "express";
 import type { z } from "zod";
 import { type Db, db, schema } from "../../../core/db/index.js";
@@ -26,7 +26,7 @@ import type {
 	sendResponse,
 } from "./schemas.js";
 
-const { notifications } = schema;
+const { notifications, pushSubscriptions } = schema;
 const cols = {
 	id: notifications.id,
 	projectId: notifications.projectId,
@@ -34,6 +34,7 @@ const cols = {
 	category: notifications.category,
 	payload: notifications.payload,
 	metadata: notifications.metadata,
+	webPushSubscriptions: notifications.webPushSubscriptions,
 	createdAt: notifications.createdAt,
 	seenAt: notifications.seenAt,
 	readAt: notifications.readAt,
@@ -90,6 +91,24 @@ async function send(
 				return { response: claim.response, replayed: true };
 		}
 
+		const subCounts = new Map<string, number>();
+		if (body.webPush) {
+			const counts = await tx
+				.select({
+					userId: pushSubscriptions.userId,
+					count: sql<number>`count(*)::int`,
+				})
+				.from(pushSubscriptions)
+				.where(
+					and(
+						eq(pushSubscriptions.projectId, projectId),
+						inArray(pushSubscriptions.userId, body.userIds),
+					),
+				)
+				.groupBy(pushSubscriptions.userId);
+			for (const r of counts) subCounts.set(r.userId, r.count);
+		}
+
 		const data = await tx
 			.insert(notifications)
 			.values(
@@ -100,6 +119,9 @@ async function send(
 					category: body.category ?? null,
 					payload: body.payload,
 					metadata: body.metadata,
+					webPushSubscriptions: body.webPush
+						? (subCounts.get(userId) ?? 0)
+						: null,
 				})),
 			)
 			.returning({ id: notifications.id, userId: notifications.userId });
@@ -109,7 +131,11 @@ async function send(
 			webPush: body.webPush,
 		});
 
-		const response = { data };
+		const subscriptions = [...subCounts.values()].reduce((a, b) => a + b, 0);
+		const response: SendResponse = {
+			data,
+			webPush: { requested: body.webPush, subscriptions },
+		};
 		if (key) await saveIdempotentResponse(tx, projectId, key, response);
 		return { response, replayed: false };
 	});

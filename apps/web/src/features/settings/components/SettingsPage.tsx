@@ -5,10 +5,45 @@ import {
 	PageHeader,
 	TimeDisplay,
 } from "../../../components/shared/index.ts";
+import { PRICING_URL } from "../../../lib/config.ts";
 import { readFormValues } from "../../../lib/form.ts";
 import { useOrgSettings } from "../hooks/useOrgSettings.ts";
 import { ChangePasswordCard } from "./ChangePasswordCard.tsx";
 import "../settings.css";
+
+function UsageMeterRow({
+	label,
+	used,
+	limit,
+}: {
+	label: string;
+	used: number;
+	limit: number | null;
+}) {
+	const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+	return (
+		<div className="tp-usage-row">
+			<div className="tp-usage-head">
+				<span>{label}</span>
+				<span className="tp-mono small">
+					{used.toLocaleString()}
+					{limit !== null ? ` / ${limit.toLocaleString()}` : " · Unlimited"}
+				</span>
+			</div>
+			{limit !== null && (
+				<div
+					className="tp-usage-track"
+					role="progressbar"
+					aria-valuenow={used}
+					aria-valuemin={0}
+					aria-valuemax={limit}
+				>
+					<div className="tp-usage-fill" style={{ width: `${pct}%` }} />
+				</div>
+			)}
+		</div>
+	);
+}
 
 export function SettingsPage() {
 	const { org, user, renameOrg, updatePassword } = useOrgSettings();
@@ -116,7 +151,11 @@ export function SettingsPage() {
 									</p>
 								</div>
 								<span className="tp-pill is-accent">
-									{user.data.isSuperAdmin ? "Super admin" : "Free plan"}
+									{user.data.isSuperAdmin
+										? "Super admin"
+										: org.data?.usage.edition === "hosted"
+											? "Early preview · Free"
+											: "Self-Hosted"}
 								</span>
 							</div>
 
@@ -130,6 +169,35 @@ export function SettingsPage() {
 									<TimeDisplay value={user.data.createdAt} />
 								</dd>
 							</dl>
+
+							{org.data?.usage && (
+								<div className="tp-usage-section">
+									<UsageMeterRow
+										label="Notifications this month"
+										used={org.data.usage.notificationsThisMonth}
+										limit={org.data.usage.monthlyNotificationLimit}
+									/>
+									<UsageMeterRow
+										label="Projects"
+										used={org.data.usage.projects}
+										limit={org.data.usage.projectLimit}
+									/>
+									{org.data.usage.edition === "hosted" && (
+										<p className="small muted" style={{ margin: 0 }}>
+											Early preview limits · At least 30 days’ notice before
+											paid plans.{" "}
+											<a
+												href={PRICING_URL}
+												target="_blank"
+												rel="noopener noreferrer"
+												style={{ color: "var(--link)" }}
+											>
+												Pricing &amp; terms →
+											</a>
+										</p>
+									)}
+								</div>
+							)}
 						</section>
 					)
 				)}

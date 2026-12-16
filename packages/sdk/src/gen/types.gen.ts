@@ -329,6 +329,13 @@ export type GetOrganizationResponses = {
         suspendedAt: string | null;
         suspendedReason: string | null;
         createdAt: string;
+        usage: {
+            edition: 'hosted' | 'self-hosted';
+            notificationsThisMonth: number;
+            monthlyNotificationLimit: number | null;
+            projects: number;
+            projectLimit: number | null;
+        };
     };
 };
 
@@ -362,6 +369,13 @@ export type UpdateOrganizationResponses = {
         suspendedAt: string | null;
         suspendedReason: string | null;
         createdAt: string;
+        usage: {
+            edition: 'hosted' | 'self-hosted';
+            notificationsThisMonth: number;
+            monthlyNotificationLimit: number | null;
+            projects: number;
+            projectLimit: number | null;
+        };
     };
 };
 
@@ -677,6 +691,10 @@ export type ListNotificationsResponses = {
             category: string | null;
             payload: unknown;
             metadata: unknown;
+            /**
+             * null = web push not requested; 0 = requested with 0 subscribed browsers (skipped); >0 = subscribed browsers at send time.
+             */
+            webPushSubscriptions: number | null;
             createdAt: string;
             seenAt: string | null;
             readAt: string | null;
@@ -735,6 +753,13 @@ export type SendNotificationResponses = {
             id: string;
             userId: string;
         }>;
+        webPush?: {
+            requested: boolean;
+            /**
+             * Total subscribed browsers across the targeted recipients (0 = skipped).
+             */
+            subscriptions: number;
+        };
     };
 };
 
@@ -840,6 +865,10 @@ export type GetNotificationResponses = {
         category: string | null;
         payload: unknown;
         metadata: unknown;
+        /**
+         * null = web push not requested; 0 = requested with 0 subscribed browsers (skipped); >0 = subscribed browsers at send time.
+         */
+        webPushSubscriptions: number | null;
         createdAt: string;
         seenAt: string | null;
         readAt: string | null;
@@ -895,6 +924,10 @@ export type ListProjectNotificationsResponses = {
             category: string | null;
             payload: unknown;
             metadata: unknown;
+            /**
+             * null = web push not requested; 0 = requested with 0 subscribed browsers (skipped); >0 = subscribed browsers at send time.
+             */
+            webPushSubscriptions: number | null;
             createdAt: string;
             seenAt: string | null;
             readAt: string | null;
@@ -955,6 +988,13 @@ export type SendProjectNotificationResponses = {
             id: string;
             userId: string;
         }>;
+        webPush?: {
+            requested: boolean;
+            /**
+             * Total subscribed browsers across the targeted recipients (0 = skipped).
+             */
+            subscriptions: number;
+        };
     };
 };
 
@@ -990,6 +1030,10 @@ export type GetProjectNotificationResponses = {
         category: string | null;
         payload: unknown;
         metadata: unknown;
+        /**
+         * null = web push not requested; 0 = requested with 0 subscribed browsers (skipped); >0 = subscribed browsers at send time.
+         */
+        webPushSubscriptions: number | null;
         createdAt: string;
         seenAt: string | null;
         readAt: string | null;
@@ -1205,6 +1249,45 @@ export type CreateEndUserTokenResponses = {
 };
 
 export type CreateEndUserTokenResponse = CreateEndUserTokenResponses[keyof CreateEndUserTokenResponses];
+
+export type CreateProjectEndUserTokenData = {
+    body: {
+        /**
+         * Your own id for the user
+         */
+        userId: string;
+        /**
+         * Seconds until the token expires (60 to 86400, default 3600)
+         */
+        expiresIn?: number;
+    };
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/end-user-tokens';
+};
+
+export type CreateProjectEndUserTokenErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type CreateProjectEndUserTokenError = CreateProjectEndUserTokenErrors[keyof CreateProjectEndUserTokenErrors];
+
+export type CreateProjectEndUserTokenResponses = {
+    /**
+     * Success
+     */
+    201: {
+        token: string;
+        expiresAt: string;
+    };
+};
+
+export type CreateProjectEndUserTokenResponse = CreateProjectEndUserTokenResponses[keyof CreateProjectEndUserTokenResponses];
 
 export type ListInboxData = {
     body?: never;
@@ -1505,6 +1588,7 @@ export type GetSystemHealthResponses = {
          * The worst status of the parts below
          */
         status: 'ok' | 'warn' | 'down';
+        edition: 'hosted' | 'self-hosted';
         checkedAt: string;
         api: {
             /**
