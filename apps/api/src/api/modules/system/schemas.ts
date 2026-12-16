@@ -6,6 +6,7 @@ const status = z
 
 export const healthResponse = z.object({
 	status: status.describe("The worst status of the parts below"),
+	edition: z.enum(["hosted", "self-hosted"]),
 	checkedAt: z.date(),
 	api: z.object({
 		status,

@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import { Link } from "react-router";
 import {
 	EmptyState,
 	ErrorBanner,
@@ -11,7 +12,10 @@ import { useProjectId } from "../../projects/index.ts";
 import { StatusDot } from "../../system/index.ts";
 import { useNotificationsList } from "../hooks/useNotifications.ts";
 import { NotificationInspector } from "./NotificationInspector.tsx";
-import { SendNotificationPanel } from "./SendNotificationPanel.tsx";
+import {
+	formatSendFlash,
+	SendNotificationPanel,
+} from "./SendNotificationPanel.tsx";
 import "../notifications.css";
 
 function getStatusPill(item: {
@@ -31,7 +35,10 @@ export function NotificationsPage() {
 	const [openId, setOpenId] = useState<string | null>(null);
 	const [showSend, setShowSend] = useState(false);
 	const [isLiveTail, setIsLiveTail] = useState(false);
-	const [flash, setFlash] = useState<string | null>(null);
+	const [flash, setFlash] = useState<{
+		message: string;
+		userId?: string;
+	} | null>(null);
 
 	const query = { limit: 25, ...f.query };
 	const list = useNotificationsList(
@@ -85,14 +92,28 @@ export function NotificationsPage() {
 
 			{flash && (
 				<div className="tp-flash-banner" role="status">
-					<span>{flash}</span>
-					<button
-						type="button"
-						className="tp-btn tp-btn-ghost tp-btn-sm"
-						onClick={() => setFlash(null)}
-					>
-						Dismiss
-					</button>
+					<span>{flash.message}</span>
+					<div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+						<Link
+							to={
+								flash.userId
+									? `../testbed?userId=${encodeURIComponent(flash.userId)}`
+									: "../testbed"
+							}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="tp-btn tp-btn-secondary tp-btn-sm"
+						>
+							Watch it arrive →
+						</Link>
+						<button
+							type="button"
+							className="tp-btn tp-btn-ghost tp-btn-sm"
+							onClick={() => setFlash(null)}
+						>
+							Dismiss
+						</button>
+					</div>
 				</div>
 			)}
 
@@ -100,10 +121,13 @@ export function NotificationsPage() {
 				<SendNotificationPanel
 					projectId={projectId}
 					userIds={f.userId ? [f.userId] : []}
-					onDone={(sent) => {
+					onDone={(sent, recipients, webPush) => {
 						setShowSend(false);
 						if (sent) {
-							setFlash(`Sent ${sent} notification${sent === 1 ? "" : "s"}.`);
+							setFlash({
+								message: formatSendFlash(sent, webPush),
+								userId: recipients?.[0],
+							});
 						}
 					}}
 				/>

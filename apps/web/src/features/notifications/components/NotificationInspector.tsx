@@ -7,6 +7,12 @@ interface NotificationInspectorProps {
 	item: NotificationItem;
 }
 
+function formatWebPushStatus(subscriptions: number | null): string {
+	if (subscriptions === null) return "Not requested";
+	if (subscriptions === 0) return "0 subscribed browsers, skipped";
+	return `${subscriptions} subscribed browser${subscriptions === 1 ? "" : "s"}`;
+}
+
 export function NotificationInspector({ item }: NotificationInspectorProps) {
 	return (
 		<div className="tp-inspector">
@@ -39,6 +45,10 @@ export function NotificationInspector({ item }: NotificationInspectorProps) {
 				<div className="tp-lifecycle-step">
 					<span>Archived</span>
 					<TimeDisplay value={item.archivedAt} />
+				</div>
+				<div className="tp-lifecycle-step">
+					<span>Web push</span>
+					<span>{formatWebPushStatus(item.webPushSubscriptions)}</span>
 				</div>
 			</div>
 

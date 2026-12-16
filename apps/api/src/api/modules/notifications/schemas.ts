@@ -55,6 +55,17 @@ export const sendHeaders = z.object({
 
 export const sendResponse = z.object({
 	data: z.array(z.object({ id: z.uuid(), userId: z.string() })),
+	webPush: z
+		.object({
+			requested: z.boolean(),
+			subscriptions: z
+				.number()
+				.int()
+				.describe(
+					"Total subscribed browsers across the targeted recipients (0 = skipped).",
+				),
+		})
+		.optional(),
 });
 
 export const notification = z.object({
@@ -64,6 +75,13 @@ export const notification = z.object({
 	category: z.string().nullable(),
 	payload: z.unknown(),
 	metadata: z.unknown(),
+	webPushSubscriptions: z
+		.number()
+		.int()
+		.nullable()
+		.describe(
+			"null = web push not requested; 0 = requested with 0 subscribed browsers (skipped); >0 = subscribed browsers at send time.",
+		),
 	createdAt: z.date(),
 	seenAt: z.date().nullable(),
 	readAt: z.date().nullable(),

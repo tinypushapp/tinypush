@@ -41,14 +41,14 @@ interface PillGroupProps {
 
 function PillGroup({ options, value, onChange }: PillGroupProps) {
 	return (
-		<div className="tp-pill-group">
+		<div className="tp-choice-group">
 			{options.map((opt) => {
 				const isSelected = value === opt.value;
 				return (
 					<button
 						key={opt.value}
 						type="button"
-						className={`tp-pill ${isSelected ? "is-selected" : ""}`}
+						className={`tp-choice ${isSelected ? "is-selected" : ""}`}
 						aria-pressed={isSelected}
 						onClick={() => onChange(isSelected ? undefined : opt.value)}
 					>

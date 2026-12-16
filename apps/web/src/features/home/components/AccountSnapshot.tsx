@@ -1,5 +1,6 @@
 import type { GetSystemHealthResponse } from "@tinypush/sdk";
 import { Link } from "react-router";
+import { PRICING_URL } from "../../../lib/config.ts";
 import { StatusDot } from "../../system/index.ts";
 
 interface AccountSnapshotProps {
@@ -16,6 +17,9 @@ export function AccountSnapshot({
 	const workerStatus = healthError
 		? "down"
 		: (health?.worker.status ?? "unknown");
+
+	const edition = health?.edition;
+	const isHosted = edition === "hosted";
 
 	return (
 		<aside className="tp-home-snapshot">
@@ -60,9 +64,29 @@ export function AccountSnapshot({
 				<div className="tp-snapshot-row">
 					<div>
 						<div className="tp-snapshot-label">Edition</div>
-						<div className="tp-snapshot-sub">Open-source deployment</div>
+						<div className="tp-snapshot-sub">
+							{!edition ? (
+								"Checking…"
+							) : isHosted ? (
+								<>
+									Hosted, early preview (free) ·{" "}
+									<a
+										href={PRICING_URL}
+										target="_blank"
+										rel="noopener noreferrer"
+										style={{ color: "var(--link)" }}
+									>
+										Pricing
+									</a>
+								</>
+							) : (
+								"Open-source deployment"
+							)}
+						</div>
 					</div>
-					<span className="tp-snapshot-tier">Self-Hosted</span>
+					<span className="tp-snapshot-tier">
+						{!edition ? "—" : isHosted ? "Hosted" : "Self-Hosted"}
+					</span>
 				</div>
 			</div>
 		</aside>

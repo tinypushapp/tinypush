@@ -5,10 +5,31 @@ import { useProjectPresence } from "../../stats/index.ts";
 import { StatusDot } from "../../system/index.ts";
 import { useSendNotification } from "../hooks/useNotifications.ts";
 
+export interface SendWebPushSummary {
+	requested: boolean;
+	subscriptions: number;
+}
+
+export function formatSendFlash(
+	sent: number,
+	webPush?: SendWebPushSummary,
+): string {
+	const base = `Sent ${sent} notification${sent === 1 ? "" : "s"}.`;
+	if (!webPush?.requested) return base;
+	if (webPush.subscriptions === 0) {
+		return `${base} Web push: 0 subscribed browsers, skipped.`;
+	}
+	return `${base} Web push: queued for ${webPush.subscriptions} subscribed browser${webPush.subscriptions === 1 ? "" : "s"}.`;
+}
+
 interface SendNotificationPanelProps {
 	projectId: string;
 	userIds?: string[];
-	onDone: (sent: number) => void;
+	onDone: (
+		sent: number,
+		recipients?: string[],
+		webPush?: SendWebPushSummary,
+	) => void;
 }
 
 const PRESETS = [
@@ -125,7 +146,7 @@ export function SendNotificationPanel({
 				webPush: isWebPush,
 			},
 			{
-				onSuccess: (res) => onDone(res.data.length),
+				onSuccess: (res) => onDone(res.data.length, recipients, res.webPush),
 			},
 		);
 	}

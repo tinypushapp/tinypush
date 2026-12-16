@@ -1,5 +1,6 @@
 import { count, max, sql } from "drizzle-orm";
 import type { z } from "zod";
+import { config } from "../../../core/config.js";
 import { db, schema } from "../../../core/db/index.js";
 import { instanceIsLive } from "../../../core/instances.js";
 import type { healthResponse } from "./schemas.js";
@@ -66,6 +67,7 @@ export async function getSystemHealth(): Promise<Health> {
 		const unknown = { status: "down" as const, instances: 0 };
 		return {
 			status: "down",
+			edition: config.edition,
 			checkedAt,
 			api: { status: "ok", instances: 1 },
 			database: {
@@ -96,6 +98,7 @@ export async function getSystemHealth(): Promise<Health> {
 
 	const result: Health = {
 		status: "ok",
+		edition: config.edition,
 		checkedAt,
 		// This server is answering, so at least one API instance is up (tests don't heartbeat).
 		api: { status: "ok", instances: Math.max(inst.api.live, 1) },

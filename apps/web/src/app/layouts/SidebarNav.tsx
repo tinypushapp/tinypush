@@ -263,6 +263,26 @@ export function SidebarNav({
 							<span>Users</span>
 						</NavLink>
 						<NavLink
+							to={`/projects/${activeProjectId}/testbed`}
+							className="tp-side-link"
+							onClick={onCloseMobile}
+						>
+							<svg
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.8"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								aria-hidden="true"
+							>
+								<polygon points="5 3 19 12 5 21 5 3" />
+							</svg>
+							<span>Live testbed</span>
+						</NavLink>
+						<NavLink
 							to={`/projects/${activeProjectId}/api-keys`}
 							className="tp-side-link"
 							onClick={onCloseMobile}

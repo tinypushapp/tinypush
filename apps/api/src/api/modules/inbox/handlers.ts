@@ -7,10 +7,13 @@ import {
 	type ApiKeyAuth,
 	type EndUserAuth,
 	first,
+	type UserAuth,
 } from "../../http/auth-context.js";
 import { HttpError } from "../../http/errors.js";
 import { toPage } from "../../http/pagination.js";
 import { signEndUserToken } from "../auth/jwt.js";
+import { loadProject } from "../projects/handlers.js";
+import type { projectParams } from "../projects/schemas.js";
 import * as inbox from "./queries.js";
 import type {
 	inboxParams,
@@ -32,6 +35,19 @@ const announceChange = (auth: EndUserAuth) =>
 		userId: auth.userId,
 	});
 
+async function issueEndUserToken(
+	userId: string,
+	organizationId: string,
+	projectId: string,
+	expiresIn: number,
+) {
+	const token = await signEndUserToken(
+		{ sub: userId, org: organizationId, project: projectId },
+		expiresIn,
+	);
+	return { token, expiresAt: new Date(Date.now() + expiresIn * 1000) };
+}
+
 // ---------- issued by the customer's backend (API key)
 
 export async function createEndUserToken({
@@ -41,11 +57,32 @@ export async function createEndUserToken({
 	auth: ApiKeyAuth;
 	body: z.output<typeof tokenBody>;
 }) {
-	const token = await signEndUserToken(
-		{ sub: body.userId, org: auth.organizationId, project: auth.projectId },
+	return issueEndUserToken(
+		body.userId,
+		auth.organizationId,
+		auth.projectId,
 		body.expiresIn,
 	);
-	return { token, expiresAt: new Date(Date.now() + body.expiresIn * 1000) };
+}
+
+// ---------- issued by the dashboard user for the live inbox testbed
+
+export async function createProjectEndUserToken({
+	auth,
+	params,
+	body,
+}: {
+	auth: UserAuth;
+	params: z.output<typeof projectParams>;
+	body: z.output<typeof tokenBody>;
+}) {
+	const project = await loadProject(auth, params.projectId);
+	return issueEndUserToken(
+		body.userId,
+		project.organizationId,
+		project.id,
+		body.expiresIn,
+	);
 }
 
 // ---------- used by the end user's browser (end-user token)

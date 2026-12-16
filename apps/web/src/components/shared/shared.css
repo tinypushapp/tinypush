@@ -327,38 +327,89 @@
 	background: var(--bg-hover);
 }
 
-/* Badges & Pills */
-.tp-pill {
+/* Badges & Pills
+ * One tone system for every badge: set --tone (an "r g b" triplet) and the
+ * background, ring and text derive from it, so tones stay consistent in both themes. */
+.tp-pill,
+.tp-status-badge,
+.tp-plan-badge,
+.tp-explore-badge,
+.tp-snapshot-tier {
+	--tone: var(--ink);
+	--tone-text: rgb(var(--ink) / 0.72);
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	padding: 3px 9px;
-	border-radius: 999px;
+	height: 22px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 6px;
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 11px;
 	font-weight: 500;
-	background: var(--bg-subtle);
-	border: 1px solid rgb(var(--ink) / 0.08);
-	color: rgb(var(--ink) / 0.68);
+	line-height: 1;
+	letter-spacing: 0.01em;
 	white-space: nowrap;
+	vertical-align: middle;
+	color: var(--tone-text);
+	background: rgb(var(--tone) / 0.07);
+	box-shadow: inset 0 0 0 1px rgb(var(--tone) / 0.14);
 }
 
-.tp-pill.is-accent {
-	background: rgb(255 103 0 / 0.1);
-	border-color: rgb(255 103 0 / 0.25);
-	color: var(--link);
+.tp-pill.is-accent,
+.tp-status-badge.is-warn,
+.tp-plan-badge,
+.tp-explore-badge,
+.tp-snapshot-tier {
+	--tone: 255 103 0;
+	--tone-text: var(--link);
+	background: rgb(var(--tone) / 0.1);
+	box-shadow: inset 0 0 0 1px rgb(var(--tone) / 0.24);
 }
 
-.tp-pill.is-ok {
-	background: rgb(22 163 74 / 0.08);
-	border-color: rgb(22 163 74 / 0.24);
-	color: var(--ok-text);
+.tp-pill.is-ok,
+.tp-status-badge.is-ok {
+	--tone: 22 163 74;
+	--tone-text: var(--ok-text);
+	background: rgb(var(--tone) / 0.09);
+	box-shadow: inset 0 0 0 1px rgb(var(--tone) / 0.24);
+}
+
+.tp-pill.is-danger,
+.tp-status-badge.is-down {
+	--tone: 220 38 38;
+	--tone-text: var(--danger-text);
+	background: rgb(var(--tone) / 0.08);
+	box-shadow: inset 0 0 0 1px rgb(var(--tone) / 0.24);
 }
 
 .tp-pill.is-dark {
+	--tone-text: var(--on-strong);
 	background: var(--strong);
-	border-color: var(--strong);
-	color: var(--on-strong);
+	box-shadow: none;
+}
+
+/* Small-caps labels (plan tier, "new"-style markers) */
+.tp-plan-badge,
+.tp-explore-badge {
+	height: 18px;
+	padding: 0 6px;
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.tp-status-badge {
+	gap: 7px;
+	padding: 0 9px 0 8px;
+	border-radius: 999px;
+}
+
+.tp-status-badge .status-dot {
+	width: 6px;
+	height: 6px;
+	box-shadow: none;
 }
 
 .tp-mono {

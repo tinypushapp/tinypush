@@ -27,6 +27,14 @@ export function QuickstartBanner({ defaultProjectId }: QuickstartBannerProps) {
 				</p>
 			</div>
 			<div className="tp-banner-actions">
+				{defaultProjectId && (
+					<Link
+						to={`/projects/${defaultProjectId}/testbed`}
+						className="tp-btn tp-btn-secondary tp-btn-sm"
+					>
+						Watch it arrive
+					</Link>
+				)}
 				<Link to={target} className="tp-banner-cta">
 					Get setup →
 				</Link>

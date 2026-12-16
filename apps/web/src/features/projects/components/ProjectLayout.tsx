@@ -16,6 +16,11 @@ const SECTION_LABELS: Record<string, { title: string; subtitle: string }> = {
 		title: "Users & Presence",
 		subtitle: "Active SSE connections and per-recipient delivery counts.",
 	},
+	testbed: {
+		title: "Live Inbox Testbed",
+		subtitle:
+			"Act as an end user and watch notifications arrive live over SSE.",
+	},
 	"api-keys": {
 		title: "API Keys",
 		subtitle: "Manage server keys and integrate tinypush into your stack.",

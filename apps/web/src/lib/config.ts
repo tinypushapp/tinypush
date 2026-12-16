@@ -8,6 +8,7 @@ export const LANDING_URL =
 
 export const TERMS_URL = `${LANDING_URL}/terms`;
 export const PRIVACY_URL = `${LANDING_URL}/privacy`;
+export const PRICING_URL = `${LANDING_URL}/pricing`;
 
 /** Cloudflare Turnstile site key for signup; unset hides the widget. */
 export const TURNSTILE_SITE_KEY: string | undefined =
