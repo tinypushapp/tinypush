@@ -69,7 +69,7 @@ export function AccountSnapshot({
 								"Checking…"
 							) : isHosted ? (
 								<>
-									Hosted, early preview (free) ·{" "}
+									Hosted ·{" "}
 									<a
 										href={PRICING_URL}
 										target="_blank"

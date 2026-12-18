@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { assertCanOpenSse } from "../../../core/limits.js";
 import { openSse, sseRetryMs } from "../../../realtime/sse.js";
 import type { EndUserAuth } from "../../http/auth-context.js";
 import { getHub } from "../../realtime.js";
@@ -30,6 +31,10 @@ export async function streamInbox({
 }) {
 	const lastEventId = req.get("last-event-id") ?? query.since;
 	const hub = getHub(req);
+	await assertCanOpenSse(
+		auth.organizationId,
+		hub.connectionsForOrg(auth.organizationId),
+	);
 	const sse = openSse(req, res, { retryMs: sseRetryMs(hub.size) });
 	hub.add(auth, sse);
 

@@ -3,114 +3,528 @@ import GlowButton from "../components/GlowButton.astro";
 import PageLayout from "../layouts/PageLayout.astro";
 import { GITHUB_URL, SIGNUP_URL } from "../lib/site";
 
-const features = [
-	"Real-time in-app notifications",
-	"Web push notifications",
-	"Catch-up on reconnect",
-	"Dashboard and API keys",
-	"Up to 100,000 notifications / month & 10 projects",
+const plans = [
+	{
+		id: "hobby",
+		name: "Hobby",
+		badge: null,
+		price: "$0",
+		period: "/ month",
+		note: "For side projects, evaluation, and small apps getting started in production.",
+		cta: "Sign up for free",
+		highlighted: false,
+		included: [
+			{ label: "Notifications", value: "up to 25,000" },
+			{ label: "Concurrent SSE", value: "up to 250" },
+			{ label: "Projects", value: "up to 2" },
+			{ label: "Retention", value: "14 days" },
+		],
+		featuresTitle: "Features",
+		features: [
+			"Real-time SSE notification stream",
+			"Web Push (VAPID) delivery",
+			"Catch-up on reconnect (up to 100)",
+			"Opaque JSON payloads (up to 16 KB)",
+			"Community & GitHub support",
+		],
+	},
+	{
+		id: "pro",
+		name: "Pro",
+		badge: "Popular",
+		price: "$19",
+		period: "/ month",
+		note: "For growing products and small teams running notifications in production.",
+		cta: "Choose Pro",
+		highlighted: true,
+		included: [
+			{ label: "Notifications", value: "250,000" },
+			{ label: "Concurrent SSE", value: "2,500" },
+			{ label: "Projects", value: "10" },
+			{ label: "Retention", value: "90 days" },
+		],
+		featuresTitle: "Everything in Hobby, plus...",
+		features: [
+			"Up to 5 team members",
+			"Broadcasts to all project users",
+			"Idempotency keys on send",
+			"OpenAPI-generated TypeScript SDK",
+			"Quick support (business hours IST)",
+		],
+	},
+	{
+		id: "scale",
+		name: "Scale",
+		badge: null,
+		price: "$59",
+		period: "/ month",
+		note: "For higher-volume workloads that need more concurrency and long retention.",
+		cta: "Choose Scale",
+		highlighted: false,
+		included: [
+			{ label: "Notifications", value: "1,000,000" },
+			{ label: "Concurrent SSE", value: "10,000" },
+			{ label: "Projects", value: "Unlimited" },
+			{ label: "Retention", value: "365 days" },
+		],
+		featuresTitle: "Everything in Pro, plus...",
+		features: [
+			"Unlimited team members",
+			"1-year notification history",
+			"Higher burst capacity",
+			"Priority queue & delivery support",
+			"Quick support (business hours IST)",
+		],
+	},
 ];
 
-const selfHostFeatures = [
-	"Everything in the hosted service",
-	"Run the API, worker and Postgres yourself",
-	"Your data stays on your servers",
-	"No usage limits",
+type Cell = string | boolean;
+interface CompareGroup {
+	group: string;
+	rows: { label: string; values: [Cell, Cell, Cell] }[];
+}
+
+const compareGroups: CompareGroup[] = [
+	{
+		group: "Platform",
+		rows: [
+			{ label: "Notifications / month", values: ["25,000", "250,000", "1,000,000"] },
+			{ label: "Concurrent SSE connections", values: ["250", "2,500", "10,000"] },
+			{ label: "Projects", values: ["2", "10", "Unlimited"] },
+			{ label: "Team members", values: ["1", "5", "Unlimited"] },
+			{ label: "Notification retention", values: ["14 days", "90 days", "365 days"] },
+			{ label: "Payload + metadata size", values: ["16 KB each", "16 KB each", "16 KB each"] },
+		],
+	},
+	{
+		group: "Delivery & SDKs",
+		rows: [
+			{ label: "Real-time SSE stream", values: [true, true, true] },
+			{ label: "Catch-up on reconnect (Last-Event-ID)", values: ["Up to 100", "Up to 100", "Up to 100"] },
+			{ label: "Web Push (per-project VAPID)", values: [true, true, true] },
+			{ label: "Leader-tab connection sharing (@tinypush/js)", values: [true, true, true] },
+			{ label: "Broadcasts", values: [true, true, true] },
+			{ label: "Idempotency-Key deduplication", values: [true, true, true] },
+			{ label: "Bring your own UI / headless inbox", values: [true, true, true] },
+		],
+	},
+	{
+		group: "Security & Support",
+		rows: [
+			{ label: "Encrypted VAPID private keys at rest", values: [true, true, true] },
+			{ label: "Google & GitHub OAuth", values: [true, true, true] },
+			{ label: "Community & GitHub support", values: [true, true, true] },
+			{ label: "Quick support (business hours IST)", values: [false, true, true] },
+			{ label: "Custom capacity scaling", values: [false, false, "On request"] },
+		],
+	},
 ];
+
+const pricingFaqs = [
+	{
+		q: "What counts as a notification?",
+		a: "One stored notification row created for one recipient. Sending to 3 user IDs counts as 3 notifications; a broadcast counts 1 per recipient in that project. Retries with the same Idempotency-Key return the original response and do not double-count.",
+	},
+	{
+		q: "What happens if I hit my monthly notification or SSE limit?",
+		a: "Hosted plans enforce a hard cap (returning HTTP 429) so you never get a surprise bill. You can upgrade your plan from Settings at any time, or self-host for unlimited volume.",
+	},
+	{
+		q: "How do concurrent SSE connections work?",
+		a: "Each open browser holds one Server-Sent Events stream to /v1/inbox/stream. Our @tinypush/js SDK elects a single leader tab per browser so 10 open tabs only use 1 connection. Long-lived streams recycle every 4–6 hours with jittered reconnects to keep server memory balanced.",
+	},
+	{
+		q: "What happens if a user's tab is offline?",
+		a: "Every notification is saved in Postgres before delivery. When the tab reconnects, it sends Last-Event-ID and tinypush replays up to the 100 most recent missed notifications. Anything older remains queryable in the inbox for your plan's retention window.",
+	},
+	{
+		q: "Do I pay extra for Web Push?",
+		a: "No. tinypush generates and encrypts per-project VAPID keys and delivers web pushes directly to browser push services (Chrome, Firefox, Safari) at no additional per-message fee.",
+	},
+	{
+		q: "How does billing and cancellation work?",
+		a: "Hosted subscriptions are processed via Dodo Payments. You can upgrade, update payment details, or cancel anytime from the Customer Portal in your organization Settings.",
+	},
+	{
+		q: "Can I self-host tinypush for free?",
+		a: "Yes. tinypush is open source on GitHub. Run the API, graphile-worker, and Postgres on your own servers with EDITION=self-hosted for zero usage limits or billing checks.",
+	},
+];
+
+const faqSchema = {
+	"@context": "https://schema.org",
+	"@type": "FAQPage",
+	mainEntity: pricingFaqs.map((item) => ({
+		"@type": "Question",
+		name: item.q,
+		acceptedAnswer: {
+			"@type": "Answer",
+			text: item.a,
+		},
+	})),
+};
 ---
 
 <PageLayout
-	title="Pricing: free during early preview"
-	description="tinypush is free during early preview: real-time in-app and web push notifications for your users, with no infrastructure to build."
+	title="Pricing"
+	description="Simple, predictable pricing for real-time in-app and web push notifications. Start free, scale as you grow, or self-host on your own servers."
 	eyebrow="Pricing"
-	heading="Free during early preview."
-	lede="Sign up and start sending at no cost while tinypush is in preview. Self-hosting is free too, from the source on GitHub."
+	heading="Pay for what you actually use."
+	lede="Built for small & growing apps. Start free, scale as your users grow, or self-host for free on your own servers."
+	schema={[faqSchema]}
 >
-	<div class="tp-plans">
-	<div class="tp-plan">
-		<h2 class="tp-plan-name">Early preview</h2>
-		<div class="tp-plan-price">Free</div>
-		<p class="tp-plan-note">
-			Paid plans come later — at least 30 days’ notice before any changes
-		</p>
-		<ul class="tp-plan-features">
-			{features.map((feature) => <li>{feature}</li>)}
-		</ul>
-		<GlowButton href={SIGNUP_URL} class="tp-plan-cta">Get started</GlowButton>
+	<div slot="meta" class="tp-pricing-actions">
+		<GlowButton href={SIGNUP_URL}>Get started free</GlowButton>
+		<a href="#compare-plans" class="tp-btn-ghost">Compare plans</a>
 	</div>
 
-	<div class="tp-plan is-secondary">
-		<h2 class="tp-plan-name">Self-hosted</h2>
-		<div class="tp-plan-price">Free</div>
-		<p class="tp-plan-note">Open source, on your own infrastructure</p>
-		<ul class="tp-plan-features">
-			{selfHostFeatures.map((feature) => <li>{feature}</li>)}
+	<!-- 1. Plan Columns -->
+	<div class="tp-plans">
+		{plans.map((plan) => (
+			<div class:list={["tp-plan", !plan.highlighted && "is-secondary"]}>
+				<div class="tp-plan-top">
+					<div class="tp-plan-head">
+						<h2 class="tp-plan-name">{plan.name}</h2>
+						{plan.badge && <span class="tp-plan-badge">{plan.badge}</span>}
+					</div>
+					<p class="tp-plan-note">{plan.note}</p>
+					<div class="tp-plan-price">
+						<span>{plan.price}</span>
+						<span class="tp-plan-period">{plan.period}</span>
+					</div>
+					<GlowButton href={SIGNUP_URL} class="tp-plan-cta">
+						{plan.cta}
+					</GlowButton>
+				</div>
+
+				<div class="tp-plan-block">
+					<h3 class="tp-plan-subhead">Included monthly</h3>
+					<dl class="tp-plan-metrics">
+						{plan.included.map((item) => (
+							<div class="tp-plan-metric">
+								<dt>{item.label}</dt>
+								<dd>{item.value}</dd>
+							</div>
+						))}
+					</dl>
+				</div>
+
+				<div class="tp-plan-block">
+					<h3 class="tp-plan-subhead">{plan.featuresTitle}</h3>
+					<ul class="tp-plan-features">
+						{plan.features.map((feature) => <li>{feature}</li>)}
+					</ul>
+				</div>
+			</div>
+		))}
+	</div>
+
+	<!-- 2. Compare Plans -->
+	<section id="compare-plans" class="tp-compare" aria-labelledby="compare-plans-heading">
+		<div class="tp-section-head">
+			<h2 id="compare-plans-heading" class="tp-subpage-heading">Compare plans</h2>
+			<p class="tp-subpage-lede">
+				Need higher volume or dedicated capacity? Reach out and we’ll scale capacity with your usage.
+			</p>
+		</div>
+
+		<div class="tp-table-wrap">
+			<table class="tp-compare-table">
+				<colgroup>
+					<col class="tp-col-feature" />
+					<col class="tp-col-plan" />
+					<col class="tp-col-plan" />
+					<col class="tp-col-plan" />
+				</colgroup>
+				<thead>
+					<tr>
+						<th>Feature</th>
+						<th>
+							<div>Hobby</div>
+							<div class="tp-th-price">$0 / month</div>
+						</th>
+						<th>
+							<div>Pro</div>
+							<div class="tp-th-price">$19 / month</div>
+						</th>
+						<th>
+							<div>Scale</div>
+							<div class="tp-th-price">$59 / month</div>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					{compareGroups.map((group) => (
+						<>
+							<tr class="tp-group-row">
+								<th colspan="4" scope="colgroup">{group.group}</th>
+							</tr>
+							{group.rows.map((row) => (
+								<tr>
+									<td>{row.label}</td>
+									{row.values.map((val) => (
+										<td class:list={[val === false && "is-empty"]}>
+											{val === true ? (
+												<span class="tp-check" aria-label="Included">✓</span>
+											) : val === false ? (
+												<span class="sr-only">Not included</span>
+											) : (
+												val
+											)}
+										</td>
+									))}
+								</tr>
+							))}
+						</>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<!-- 3. Self-hosted / GitHub Section -->
+	<section class="tp-selfhost" aria-labelledby="selfhost-heading">
+		<div class="tp-selfhost-copy">
+			<span class="tp-eyebrow">Open source · GitHub</span>
+			<h2 id="selfhost-heading" class="tp-subpage-heading">
+				Self-host on your own infrastructure.
+			</h2>
+			<p class="tp-subpage-lede">
+				Run the Express API, graphile-worker, and Postgres on your own servers with
+				<code>EDITION=self-hosted</code>. No usage limits, no billing checks, and your data never leaves your network.
+			</p>
+			<div class="tp-selfhost-cta">
+				<a href={GITHUB_URL} class="tp-link-arrow" target="_blank" rel="noopener noreferrer">
+					<span>View source on GitHub</span>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M9 6l6 6-6 6" />
+					</svg>
+				</a>
+			</div>
+		</div>
+
+		<ul class="tp-plan-features tp-selfhost-list">
+			<li>Everything in the hosted service</li>
+			<li>One Node service + Postgres (no Redis required)</li>
+			<li>Unlimited notifications, projects &amp; retention</li>
+			<li>Full OpenAPI spec &amp; TypeScript SDKs included</li>
 		</ul>
-		<a href={GITHUB_URL} class="tp-link-arrow tp-plan-cta" target="_blank" rel="noopener noreferrer">
-			<span>View on GitHub</span>
-			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<path d="M9 6l6 6-6 6" />
-			</svg>
-		</a>
-	</div>
-	</div>
+	</section>
+
+	<!-- 4. Pricing FAQ -->
+	<section class="tp-pricing-faq" aria-labelledby="pricing-faq-heading">
+		<div class="tp-faq-grid">
+			<div>
+				<h2 id="pricing-faq-heading" class="tp-subpage-heading">
+					Frequently asked questions
+				</h2>
+				<p class="tp-subpage-lede">
+					How notifications, SSE streams, retention, and billing work under the hood.
+				</p>
+			</div>
+
+			<div class="tp-faq-list">
+				{pricingFaqs.map((item, idx) => (
+					<div class:list={["tp-faq-item", idx > 0 && "has-border"]}>
+						<h3 class="tp-faq-q">
+							<button
+								type="button"
+								class="tp-faq-btn"
+								aria-expanded="false"
+								aria-controls={`tp-pricing-faq-${idx}`}
+							>
+								<span>{item.q}</span>
+								<span class="tp-faq-plus" aria-hidden="true">+</span>
+							</button>
+						</h3>
+						<div id={`tp-pricing-faq-${idx}`} class="tp-faq-panel">
+							<div class="tp-faq-panel-inner">
+								<p>{item.a}</p>
+							</div>
+						</div>
+					</div>
+				))}
+			</div>
+		</div>
+	</section>
 </PageLayout>
 
+<script>
+	for (const btn of document.querySelectorAll(".tp-pricing-faq .tp-faq-btn")) {
+		btn.addEventListener("click", () => {
+			const expanded = btn.getAttribute("aria-expanded") === "true";
+			const panelId = btn.getAttribute("aria-controls");
+			const panel = panelId ? document.getElementById(panelId) : null;
+			btn.setAttribute("aria-expanded", String(!expanded));
+			panel?.classList.toggle("is-open", !expanded);
+		});
+	}
+</script>
+
 <style>
+	.tp-pricing-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+		margin-top: 4px;
+	}
+
+	.tp-btn-ghost {
+		display: inline-flex;
+		align-items: center;
+		height: 40px;
+		padding: 0 18px;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		font-size: 14px;
+		font-weight: 500;
+		color: var(--text);
+		text-decoration: none;
+		transition: border-color 150ms ease, background-color 150ms ease;
+	}
+
+	.tp-btn-ghost:hover {
+		border-color: rgb(var(--ink) / 0.25);
+		background: rgb(var(--ink) / 0.03);
+	}
+
 	.tp-plans {
 		display: grid;
-		gap: 20px;
-		max-width: 900px;
+		gap: 18px;
 	}
 
-	@media (min-width: 768px) {
+	@media (min-width: 960px) {
 		.tp-plans {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			grid-template-rows: auto auto 1fr;
 		}
-	}
-
-	.tp-plan.is-secondary {
-		border-color: var(--border);
-		background: transparent;
-	}
-
-	.tp-plan-cta {
-		margin-top: auto;
-		padding-top: 28px;
-		align-self: flex-start;
 	}
 
 	.tp-plan {
 		display: flex;
 		flex-direction: column;
+		gap: 28px;
 		padding: 28px;
 		border: 1px solid var(--accent);
 		border-radius: 14px;
 		background: var(--accent-tint);
 	}
 
+	@media (min-width: 960px) {
+		.tp-plan {
+			display: grid;
+			grid-row: span 3;
+			grid-template-rows: subgrid;
+			gap: 28px;
+		}
+	}
+
+	.tp-plan.is-secondary {
+		border-color: var(--border);
+		background: var(--surface, rgb(var(--ink) / 0.02));
+	}
+
+	.tp-plan-top {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.tp-plan-head {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
 	.tp-plan-name {
 		margin: 0;
-		font-weight: 500;
+		font-family: var(--font-display);
+		font-size: 22px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	.tp-plan-badge {
+		padding: 2px 9px;
+		border-radius: 999px;
+		background: var(--accent);
+		color: #fff;
 		font-family: var(--font-mono);
-		font-size: 12px;
-		letter-spacing: 0.14em;
+		font-size: 11px;
+		font-weight: 500;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		color: var(--text-muted);
+	}
+
+	.tp-plan-note {
+		margin: 10px 0 20px;
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--text-secondary);
 	}
 
 	.tp-plan-price {
-		margin-top: 14px;
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
 		font-family: var(--font-display);
-		font-size: 44px;
+		font-size: 38px;
 		font-weight: 600;
 		letter-spacing: -0.04em;
 	}
 
-	.tp-plan-note {
-		margin: 4px 0 24px;
+	.tp-plan-period {
+		font-family: var(--font-sans);
 		font-size: 14px;
+		font-weight: 400;
+		letter-spacing: 0;
 		color: var(--text-secondary);
+	}
+
+	.tp-plan :global(.tp-plan-cta) {
+		margin-top: 22px;
+		align-self: flex-start;
+	}
+
+	.tp-plan-block {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.tp-plan-subhead {
+		margin: 0 0 14px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 500;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.tp-plan-metrics {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.tp-plan-metric {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		font-size: 14px;
+	}
+
+	.tp-plan-metric dt {
+		color: var(--text-secondary);
+	}
+
+	.tp-plan-metric dd {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		font-weight: 500;
 	}
 
 	.tp-plan-features {
@@ -121,16 +535,241 @@ const selfHostFeatures = [
 		flex-direction: column;
 		gap: 10px;
 		font-size: 14px;
-	}
-
-	.tp-plan :global(.tp-plan-cta) {
-		margin-top: 28px;
-		align-self: flex-start;
+		line-height: 1.45;
 	}
 
 	.tp-plan-features li::before {
 		content: "✓";
 		margin-right: 10px;
 		color: var(--success);
+		font-weight: 600;
+	}
+
+	/* Compare table */
+	.tp-compare {
+		margin-top: 80px;
+		scroll-margin-top: 88px;
+	}
+
+	.tp-section-head {
+		margin-bottom: 24px;
+	}
+
+	.tp-subpage-heading {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 28px;
+		font-weight: 500;
+		letter-spacing: -0.03em;
+	}
+
+	.tp-subpage-lede {
+		margin: 8px 0 0;
+		max-width: 560px;
+		font-size: 15px;
+		line-height: 1.55;
+		color: var(--text-secondary);
+	}
+
+	.tp-table-wrap {
+		overflow-x: auto;
+		border: 1px solid var(--border);
+		border-radius: 14px;
+	}
+
+	.tp-compare-table {
+		width: 100%;
+		min-width: 720px;
+		border-collapse: collapse;
+		text-align: left;
+		font-size: 14px;
+	}
+
+	.tp-col-feature {
+		width: 34%;
+	}
+
+	.tp-col-plan {
+		width: 22%;
+	}
+
+	.tp-compare-table th,
+	.tp-compare-table td {
+		padding: 14px 18px;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.tp-compare-table th + th,
+	.tp-compare-table td + td {
+		border-left: 1px solid var(--border);
+	}
+
+	.tp-compare-table thead th {
+		vertical-align: bottom;
+		font-family: var(--font-display);
+		font-size: 16px;
+		font-weight: 600;
+	}
+
+	.tp-th-price {
+		margin-top: 2px;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 400;
+		color: var(--text-secondary);
+	}
+
+	.tp-group-row th {
+		background: rgb(var(--ink) / 0.03);
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.tp-compare-table tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.tp-compare-table td.is-empty {
+		background: rgb(var(--ink) / 0.02);
+	}
+
+	.tp-check {
+		color: var(--success);
+		font-weight: 600;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	/* Self-hosted section */
+	.tp-selfhost {
+		margin-top: 64px;
+		padding: 32px;
+		border: 1px solid var(--border);
+		border-radius: 14px;
+		display: grid;
+		gap: 28px;
+		align-items: center;
+	}
+
+	@media (min-width: 820px) {
+		.tp-selfhost {
+			grid-template-columns: 1.2fr 1fr;
+			padding: 36px;
+		}
+	}
+
+	.tp-selfhost-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.tp-selfhost-copy code {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		padding: 2px 6px;
+		border-radius: 4px;
+		background: rgb(var(--ink) / 0.06);
+	}
+
+	.tp-selfhost-cta {
+		margin-top: 8px;
+	}
+
+	.tp-selfhost-list {
+		padding: 20px 24px;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		background: rgb(var(--ink) / 0.02);
+	}
+
+	/* Pricing FAQ */
+	.tp-pricing-faq {
+		margin-top: 80px;
+	}
+
+	.tp-faq-grid {
+		display: grid;
+		gap: 32px;
+	}
+
+	@media (min-width: 860px) {
+		.tp-faq-grid {
+			grid-template-columns: 1fr 1.6fr;
+			gap: 48px;
+		}
+	}
+
+	.tp-faq-list {
+		border-top: 1px solid var(--border);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.tp-faq-item.has-border {
+		border-top: 1px solid var(--border);
+	}
+
+	.tp-faq-q {
+		margin: 0;
+		font: inherit;
+	}
+
+	.tp-faq-btn {
+		width: 100%;
+		padding: 20px 0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		background: transparent;
+		border: 0;
+		text-align: left;
+		cursor: pointer;
+		font-size: 16px;
+		font-weight: 500;
+		color: var(--text);
+	}
+
+	.tp-faq-plus {
+		font-family: var(--font-mono);
+		font-size: 18px;
+		color: var(--text-muted);
+		transition: transform 150ms ease;
+	}
+
+	.tp-faq-btn[aria-expanded="true"] .tp-faq-plus {
+		transform: rotate(45deg);
+	}
+
+	.tp-faq-panel {
+		display: grid;
+		grid-template-rows: 0fr;
+		transition: grid-template-rows 200ms ease;
+	}
+
+	.tp-faq-panel.is-open {
+		grid-template-rows: 1fr;
+	}
+
+	.tp-faq-panel-inner {
+		overflow: hidden;
+	}
+
+	.tp-faq-panel-inner p {
+		margin: 0 0 20px;
+		font-size: 14px;
+		line-height: 1.6;
+		color: var(--text-secondary);
 	}
 </style>

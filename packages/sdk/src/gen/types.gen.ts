@@ -326,15 +326,22 @@ export type GetOrganizationResponses = {
     200: {
         id: string;
         name: string;
+        plan: 'free' | 'pro' | 'scale';
         suspendedAt: string | null;
         suspendedReason: string | null;
         createdAt: string;
         usage: {
             edition: 'hosted' | 'self-hosted';
+            plan: 'free' | 'pro' | 'scale';
             notificationsThisMonth: number;
             monthlyNotificationLimit: number | null;
             projects: number;
             projectLimit: number | null;
+            concurrentSse: number;
+            concurrentSseLimit: number | null;
+            teamMembers: number;
+            teamMemberLimit: number | null;
+            retentionDays: number | null;
         };
     };
 };
@@ -366,20 +373,119 @@ export type UpdateOrganizationResponses = {
     200: {
         id: string;
         name: string;
+        plan: 'free' | 'pro' | 'scale';
         suspendedAt: string | null;
         suspendedReason: string | null;
         createdAt: string;
         usage: {
             edition: 'hosted' | 'self-hosted';
+            plan: 'free' | 'pro' | 'scale';
             notificationsThisMonth: number;
             monthlyNotificationLimit: number | null;
             projects: number;
             projectLimit: number | null;
+            concurrentSse: number;
+            concurrentSseLimit: number | null;
+            teamMembers: number;
+            teamMemberLimit: number | null;
+            retentionDays: number | null;
         };
     };
 };
 
 export type UpdateOrganizationResponse = UpdateOrganizationResponses[keyof UpdateOrganizationResponses];
+
+export type ListBillingHistoryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/billing/history';
+};
+
+export type ListBillingHistoryErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ListBillingHistoryError = ListBillingHistoryErrors[keyof ListBillingHistoryErrors];
+
+export type ListBillingHistoryResponses = {
+    /**
+     * Success
+     */
+    200: {
+        items: Array<{
+            id: string;
+            createdAt: string;
+            amount: number;
+            currency: string;
+            status: string | null;
+            invoiceId: string | null;
+            cardLastFour: string | null;
+            cardNetwork: string | null;
+        }>;
+    };
+};
+
+export type ListBillingHistoryResponse = ListBillingHistoryResponses[keyof ListBillingHistoryResponses];
+
+export type CreateCheckoutSessionData = {
+    body: {
+        plan: 'pro' | 'scale';
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/billing/checkout';
+};
+
+export type CreateCheckoutSessionErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type CreateCheckoutSessionError = CreateCheckoutSessionErrors[keyof CreateCheckoutSessionErrors];
+
+export type CreateCheckoutSessionResponses = {
+    /**
+     * Success
+     */
+    200: {
+        url: string;
+    };
+};
+
+export type CreateCheckoutSessionResponse = CreateCheckoutSessionResponses[keyof CreateCheckoutSessionResponses];
+
+export type CreatePortalSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/billing/portal';
+};
+
+export type CreatePortalSessionErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type CreatePortalSessionError = CreatePortalSessionErrors[keyof CreatePortalSessionErrors];
+
+export type CreatePortalSessionResponses = {
+    /**
+     * Success
+     */
+    200: {
+        url: string;
+    };
+};
+
+export type CreatePortalSessionResponse = CreatePortalSessionResponses[keyof CreatePortalSessionResponses];
 
 export type ListProjectsData = {
     body?: never;

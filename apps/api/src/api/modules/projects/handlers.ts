@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { TtlCache } from "../../../core/cache.js";
 import { db, schema } from "../../../core/db/index.js";
 import { hoursAgo, uuidv7Floor } from "../../../core/ids.js";
+import { assertCanCreateProject } from "../../../core/limits.js";
 import { newVapidKeys } from "../../../core/vapid.js";
 import { first, type UserAuth } from "../../http/auth-context.js";
 import type { projectBody, projectParams } from "./schemas.js";
@@ -93,6 +94,7 @@ export async function createProject({
 	auth: UserAuth;
 	body: Body;
 }) {
+	await assertCanCreateProject(auth.organizationId);
 	return first(
 		await db
 			.insert(projects)

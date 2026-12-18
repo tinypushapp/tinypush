@@ -23,15 +23,35 @@ const projectRef = () =>
 		.notNull()
 		.references(() => projects.id, { onDelete: "cascade" });
 
+export const PLAN_NAMES = ["free", "pro", "scale"] as const;
+export type PlanName = (typeof PLAN_NAMES)[number];
+
 export const organizations = pgTable("organizations", {
 	id: id(),
 	name: text("name").notNull(),
+	plan: text("plan", { enum: PLAN_NAMES }).notNull().default("free"),
+	billingCustomerId: text("billing_customer_id"),
+	planUpdatedAt: timestamp("plan_updated_at", { withTimezone: true }),
 	// Set by a super admin: API keys, inbox tokens and dashboard access are
 	// refused until cleared. Data is kept.
 	suspendedAt: timestamp("suspended_at", { withTimezone: true }),
 	suspendedReason: text("suspended_reason"),
 	createdAt: createdAt(),
 });
+
+/** Monthly notification usage counter per organization for O(1) quota checks. */
+export const usageMonthly = pgTable(
+	"usage_monthly",
+	{
+		organizationId: orgRef(),
+		period: text("period").notNull(), // UTC YYYY-MM
+		notificationsSent: integer("notifications_sent").notNull().default(0),
+		updatedAt: timestamp("updated_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [primaryKey({ columns: [t.organizationId, t.period] })],
+);
 
 export const users = pgTable(
 	"users",

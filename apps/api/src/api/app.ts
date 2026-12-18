@@ -12,6 +12,7 @@ import {
 import { buildOpenApi } from "./http/openapi.js";
 import { rateLimit } from "./http/rate-limit.js";
 import { mountRoutes } from "./http/route.js";
+import { dodoWebhookHandler } from "./modules/billing/webhooks.js";
 import { createInboxHub, type InboxHub } from "./realtime.js";
 import { routes } from "./routes.js";
 
@@ -48,6 +49,12 @@ export const createApp = ({
 		"/v1",
 		rateLimit({ perMinute: config.rateLimitPerMinute, name: "global" }),
 		privateCaching,
+	);
+	// Raw body required for Dodo Standard Webhooks signature verification.
+	app.post(
+		"/v1/billing/webhooks/dodo",
+		express.raw({ type: "application/json", limit: "256kb" }),
+		dodoWebhookHandler,
 	);
 	app.use(express.json({ limit: "64kb" }));
 	app.get("/healthz", (_req, res) => {

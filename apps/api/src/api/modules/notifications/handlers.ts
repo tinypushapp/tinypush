@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { type Db, db, schema } from "../../../core/db/index.js";
 import { publish } from "../../../core/events.js";
 import { enqueue } from "../../../core/jobs.js";
+import { recordAndCheckNotifications } from "../../../core/limits.js";
 import { PRESENCE_STALE_SECONDS } from "../../../core/presence.js";
 import {
 	type ApiKeyAuth,
@@ -90,6 +91,8 @@ async function send(
 			if (claim.kind === "replay")
 				return { response: claim.response, replayed: true };
 		}
+
+		await recordAndCheckNotifications(tx, organizationId, body.userIds.length);
 
 		const subCounts = new Map<string, number>();
 		if (body.webPush) {
@@ -197,6 +200,7 @@ async function broadcast(
 		}[];
 
 		const recipients = sent?.recipients ?? 0;
+		await recordAndCheckNotifications(tx, organizationId, recipients);
 		if (sent?.from_id && sent.to_id && sent.created_at) {
 			await publish(tx, {
 				type: "broadcast.created",

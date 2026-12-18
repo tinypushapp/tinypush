@@ -1,6 +1,9 @@
 import {
 	changePassword,
+	createCheckoutSession,
+	createPortalSession,
 	getOrganization,
+	listBillingHistory,
 	me,
 	updateOrganization,
 } from "@tinypush/sdk";
@@ -18,5 +21,14 @@ export const settingsService = {
 	},
 	changePassword(currentPassword: string, newPassword: string) {
 		return unwrap(changePassword({ body: { currentPassword, newPassword } }));
+	},
+	createCheckout(plan: "pro" | "scale") {
+		return unwrap(createCheckoutSession({ body: { plan } }));
+	},
+	createPortal() {
+		return unwrap(createPortalSession());
+	},
+	getBillingHistory() {
+		return unwrap(listBillingHistory());
 	},
 };
