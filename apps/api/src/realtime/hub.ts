@@ -129,4 +129,25 @@ export class RealtimeHub<
 		for (const set of this.connections.values())
 			for (const c of [...set]) c.close();
 	}
+
+	/**
+	 * Closes all streams in staggered batches over `durationMs` so a planned
+	 * restart doesn't trigger a synchronized reconnect burst.
+	 */
+	async drain(durationMs = 2_000, batches = 10): Promise<void> {
+		const all: SseConnection[] = [];
+		for (const set of this.connections.values()) all.push(...set);
+		if (all.length === 0 || durationMs <= 0 || batches <= 1 || all.length < batches) {
+			this.closeAll();
+			return;
+		}
+		const batchSize = Math.ceil(all.length / batches);
+		const stepMs = Math.floor(durationMs / batches);
+		for (let i = 0; i < all.length; i += batchSize) {
+			for (const c of all.slice(i, i + batchSize)) c.close();
+			if (i + batchSize < all.length && stepMs > 0) {
+				await new Promise((resolve) => setTimeout(resolve, stepMs));
+			}
+		}
+	}
 }

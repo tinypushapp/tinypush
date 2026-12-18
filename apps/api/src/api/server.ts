@@ -24,8 +24,8 @@ const server = app.listen(config.port, () =>
 );
 
 async function shutdown(signal: string) {
-	console.log(`${signal}: closing ${hub.size} stream(s)`);
-	hub.closeAll(); // browsers reconnect (to another instance, if any)
+	console.log(`${signal}: draining ${hub.size} stream(s)`);
+	await hub.drain(); // staggered close so browsers spread reconnects
 	server.close();
 	await unlisten();
 	await presence.stop();
