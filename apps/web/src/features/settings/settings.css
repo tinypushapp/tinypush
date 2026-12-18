@@ -143,3 +143,38 @@
 .tp-billing-table tbody tr:last-child td {
 	border-bottom: 0;
 }
+
+.tp-overage-toggle {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 12px 14px;
+	border: 1px solid rgb(var(--ink) / 0.08);
+	border-radius: 8px;
+	background: rgb(var(--ink) / 0.02);
+}
+
+.tp-overage-toggle-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.tp-overage-toggle-title {
+	font-size: 13px;
+	font-weight: 500;
+	color: rgb(var(--ink) / 0.9);
+}
+
+.tp-overage-toggle input[type="checkbox"] {
+	margin-top: 2px;
+	width: 16px;
+	height: 16px;
+	accent-color: #ff6700;
+	cursor: pointer;
+}
+
+.tp-overage-toggle input[type="checkbox"]:disabled {
+	cursor: not-allowed;
+}

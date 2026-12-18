@@ -327,12 +327,14 @@ export type GetOrganizationResponses = {
         id: string;
         name: string;
         plan: 'free' | 'pro' | 'scale';
+        allowOverage: boolean;
         suspendedAt: string | null;
         suspendedReason: string | null;
         createdAt: string;
         usage: {
             edition: 'hosted' | 'self-hosted';
             plan: 'free' | 'pro' | 'scale';
+            allowOverage: boolean;
             notificationsThisMonth: number;
             monthlyNotificationLimit: number | null;
             projects: number;
@@ -350,7 +352,8 @@ export type GetOrganizationResponse = GetOrganizationResponses[keyof GetOrganiza
 
 export type UpdateOrganizationData = {
     body: {
-        name: string;
+        name?: string;
+        allowOverage?: boolean;
     };
     path?: never;
     query?: never;
@@ -374,12 +377,14 @@ export type UpdateOrganizationResponses = {
         id: string;
         name: string;
         plan: 'free' | 'pro' | 'scale';
+        allowOverage: boolean;
         suspendedAt: string | null;
         suspendedReason: string | null;
         createdAt: string;
         usage: {
             edition: 'hosted' | 'self-hosted';
             plan: 'free' | 'pro' | 'scale';
+            allowOverage: boolean;
             notificationsThisMonth: number;
             monthlyNotificationLimit: number | null;
             projects: number;

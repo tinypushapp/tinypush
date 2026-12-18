@@ -7,7 +7,7 @@ vi.mock("../src/core/config.js", () => ({
 vi.mock("../src/core/db/index.js", () => ({
 	db: {},
 	schema: {
-		organizations: { id: "id", plan: "plan" },
+		organizations: { id: "id", plan: "plan", allowOverage: "allow_overage" },
 		projects: { organizationId: "organization_id" },
 		usageMonthly: {
 			organizationId: "organization_id",
@@ -31,16 +31,27 @@ import {
 import { RealtimeHub } from "../src/realtime/hub.js";
 import type { SseConnection } from "../src/realtime/sse.js";
 
-function mockDbWithPlan(plan: "free" | "pro" | "scale", extra?: { projectCount?: number; newMonthlyCount?: number }) {
+function mockDbWithPlan(
+	plan: "free" | "pro" | "scale",
+	extra?: {
+		allowOverage?: boolean;
+		projectCount?: number;
+		newMonthlyCount?: number;
+	},
+) {
 	const selectChain = {
 		from: vi.fn().mockReturnThis(),
 		where: vi.fn(async () => {
 			if (extra?.projectCount !== undefined) {
-				// First select is getOrgPlan (unless cached), second is project count.
-				// Return both shapes safely:
-				return [{ plan, total: extra.projectCount }];
+				return [
+					{
+						plan,
+						allowOverage: extra?.allowOverage ?? false,
+						total: extra.projectCount,
+					},
+				];
 			}
-			return [{ plan }];
+			return [{ plan, allowOverage: extra?.allowOverage ?? false }];
 		}),
 	};
 	const insertChain = {
@@ -90,7 +101,34 @@ describe("pluggable limits (hosted vs self-hosted)", () => {
 	it("throws 429 when monthly notifications exceed hosted plan limit", async () => {
 		const fakeDb = mockDbWithPlan("free", { newMonthlyCount: 25_001 });
 		await expect(
-			recordAndCheckNotifications(fakeDb as never, "org-1", 10, "hosted"),
+			recordAndCheckNotifications(fakeDb as never, "org-free-cap", 10, "hosted"),
+		).rejects.toMatchObject({
+			status: 429,
+			message: "monthly_notification_limit_exceeded",
+		});
+	});
+
+	it("allows paid overage when allowOverage is true and returns overageUnits", async () => {
+		const fakeDb = mockDbWithPlan("pro", {
+			allowOverage: true,
+			newMonthlyCount: 250_015,
+		});
+		const result = await recordAndCheckNotifications(
+			fakeDb as never,
+			"org-pro-overage",
+			25,
+			"hosted",
+		);
+		expect(result).toEqual({ overageUnits: 15 });
+	});
+
+	it("caps pro plan at 429 when allowOverage is false", async () => {
+		const fakeDb = mockDbWithPlan("pro", {
+			allowOverage: false,
+			newMonthlyCount: 250_001,
+		});
+		await expect(
+			recordAndCheckNotifications(fakeDb as never, "org-pro-cap", 1, "hosted"),
 		).rejects.toMatchObject({
 			status: 429,
 			message: "monthly_notification_limit_exceeded",
@@ -100,7 +138,7 @@ describe("pluggable limits (hosted vs self-hosted)", () => {
 	it("throws 403 when project count reaches hosted plan maxProjects", async () => {
 		const fakeDb = mockDbWithPlan("free", { projectCount: 2 });
 		await expect(
-			assertCanCreateProject("org-1", fakeDb as never, "hosted"),
+			assertCanCreateProject("org-projects-cap", fakeDb as never, "hosted"),
 		).rejects.toMatchObject({
 			status: 403,
 			message: "project_limit_exceeded",

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import type { Response } from "express";
 import type { z } from "zod";
@@ -92,7 +93,19 @@ async function send(
 				return { response: claim.response, replayed: true };
 		}
 
-		await recordAndCheckNotifications(tx, organizationId, body.userIds.length);
+		const { overageUnits } = await recordAndCheckNotifications(
+			tx,
+			organizationId,
+			body.userIds.length,
+		);
+		if (overageUnits > 0) {
+			await enqueue(tx, "report_overage", {
+				organizationId,
+				units: overageUnits,
+				eventId: randomUUID(),
+				timestamp: new Date().toISOString(),
+			});
+		}
 
 		const subCounts = new Map<string, number>();
 		if (body.webPush) {
@@ -200,7 +213,19 @@ async function broadcast(
 		}[];
 
 		const recipients = sent?.recipients ?? 0;
-		await recordAndCheckNotifications(tx, organizationId, recipients);
+		const { overageUnits } = await recordAndCheckNotifications(
+			tx,
+			organizationId,
+			recipients,
+		);
+		if (overageUnits > 0) {
+			await enqueue(tx, "report_overage", {
+				organizationId,
+				units: overageUnits,
+				eventId: randomUUID(),
+				timestamp: new Date().toISOString(),
+			});
+		}
 		if (sent?.from_id && sent.to_id && sent.created_at) {
 			await publish(tx, {
 				type: "broadcast.created",

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+	boolean,
 	index,
 	integer,
 	jsonb,
@@ -30,6 +31,7 @@ export const organizations = pgTable("organizations", {
 	id: id(),
 	name: text("name").notNull(),
 	plan: text("plan", { enum: PLAN_NAMES }).notNull().default("free"),
+	allowOverage: boolean("allow_overage").notNull().default(false),
 	billingCustomerId: text("billing_customer_id"),
 	planUpdatedAt: timestamp("plan_updated_at", { withTimezone: true }),
 	// Set by a super admin: API keys, inbox tokens and dashboard access are

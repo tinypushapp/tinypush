@@ -91,6 +91,7 @@ const schema = z.object({
 		.default("test_mode"),
 	DODO_PRO_PRODUCT_ID: optionalEnvString(),
 	DODO_SCALE_PRODUCT_ID: optionalEnvString(),
+	DODO_OVERAGE_EVENT_NAME: z.string().min(1).default("notifications.overage"),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -157,5 +158,6 @@ export const config = {
 		dodoEnvironment: env.DODO_PAYMENTS_ENVIRONMENT,
 		proProductId: env.DODO_PRO_PRODUCT_ID,
 		scaleProductId: env.DODO_SCALE_PRODUCT_ID,
+		overageEventName: env.DODO_OVERAGE_EVENT_NAME,
 	},
 };

@@ -69,6 +69,7 @@ async function setOrgPlan(
 		.update(schema.organizations)
 		.set({
 			plan,
+			...(plan === "free" ? { allowOverage: false } : {}),
 			planUpdatedAt: new Date(),
 			...(customerId ? { billingCustomerId: customerId } : {}),
 		})

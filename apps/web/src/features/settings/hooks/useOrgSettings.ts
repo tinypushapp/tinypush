@@ -21,7 +21,15 @@ export function useOrgSettings() {
 	});
 
 	const renameOrg = useMutation({
-		mutationFn: (name: string) => settingsService.updateOrganization(name),
+		mutationFn: (name: string) => settingsService.updateOrganization({ name }),
+		onSuccess: (updated) => {
+			qc.setQueryData(["organization"], updated);
+		},
+	});
+
+	const toggleOverage = useMutation({
+		mutationFn: (allowOverage: boolean) =>
+			settingsService.updateOrganization({ allowOverage }),
 		onSuccess: (updated) => {
 			qc.setQueryData(["organization"], updated);
 		},
@@ -51,6 +59,7 @@ export function useOrgSettings() {
 		billingHistory,
 		user,
 		renameOrg,
+		toggleOverage,
 		updatePassword,
 		startCheckout,
 		openPortal,

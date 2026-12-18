@@ -69,39 +69,61 @@ export function limitsForPlan(
 	return HOSTED_PLANS[plan];
 }
 
-const planCache = new TtlCache<PlanName>(30_000);
+export interface OrgBillingState {
+	plan: PlanName;
+	allowOverage: boolean;
+}
+
+const planCache = new TtlCache<OrgBillingState>(30_000);
 export const forgetOrgPlan = (organizationId: string) =>
 	planCache.delete(organizationId);
+
+export async function getOrgBillingState(
+	organizationId: string,
+	conn: Db = db,
+): Promise<OrgBillingState> {
+	return planCache.wrap(organizationId, async () => {
+		const [row] = await conn
+			.select({
+				plan: schema.organizations.plan,
+				allowOverage: schema.organizations.allowOverage,
+			})
+			.from(schema.organizations)
+			.where(eq(schema.organizations.id, organizationId));
+		return {
+			plan: row?.plan ?? "free",
+			allowOverage: row?.allowOverage ?? false,
+		};
+	});
+}
 
 export async function getOrgPlan(
 	organizationId: string,
 	conn: Db = db,
 ): Promise<PlanName> {
-	return planCache.wrap(organizationId, async () => {
-		const [row] = await conn
-			.select({ plan: schema.organizations.plan })
-			.from(schema.organizations)
-			.where(eq(schema.organizations.id, organizationId));
-		return row?.plan ?? "free";
-	});
+	return (await getOrgBillingState(organizationId, conn)).plan;
 }
 
 /**
  * Atomically increments monthly notification usage inside the caller's
- * transaction and throws 429 if the organization's plan limit is exceeded
- * (rolling back the transaction). No-op in self-hosted mode.
+ * transaction.
+ * - Free plans and paid plans with `allowOverage = false` throw 429 when
+ *   exceeding the included quota (rolling back the transaction).
+ * - Paid plans with `allowOverage = true` allow delivery and return the
+ *   number of overage units to report to Dodo's meter.
+ * - No-op in self-hosted mode.
  */
 export async function recordAndCheckNotifications(
 	tx: Db,
 	organizationId: string,
 	amount: number,
 	edition: Edition = config.edition,
-): Promise<void> {
-	if (!isHostedEdition(edition) || amount <= 0) return;
+): Promise<{ overageUnits: number }> {
+	if (!isHostedEdition(edition) || amount <= 0) return { overageUnits: 0 };
 
-	const plan = await getOrgPlan(organizationId, tx);
+	const { plan, allowOverage } = await getOrgBillingState(organizationId, tx);
 	const limit = limitsForPlan(plan, edition).monthlyNotifications;
-	if (limit === null) return;
+	if (limit === null) return { overageUnits: 0 };
 
 	const period = currentPeriod();
 	const [row] = await tx
@@ -120,9 +142,14 @@ export async function recordAndCheckNotifications(
 		})
 		.returning({ notificationsSent: schema.usageMonthly.notificationsSent });
 
-	if ((row?.notificationsSent ?? 0) > limit) {
-		throw new LimitExceededError(429, "monthly_notification_limit_exceeded");
+	const total = row?.notificationsSent ?? 0;
+	if (total > limit) {
+		if (plan === "free" || !allowOverage) {
+			throw new LimitExceededError(429, "monthly_notification_limit_exceeded");
+		}
+		return { overageUnits: Math.min(amount, total - limit) };
 	}
+	return { overageUnits: 0 };
 }
 
 /** Enforces per-plan project limit. No-op in self-hosted mode. */

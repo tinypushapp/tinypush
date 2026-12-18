@@ -80,6 +80,8 @@ interface PlanBillingCardProps {
 	historyLoading: boolean;
 	historyError: unknown;
 	onRetryHistory: () => void;
+	overagePending: boolean;
+	onToggleOverage: (allowOverage: boolean) => void;
 	checkoutPendingPlan: "pro" | "scale" | null;
 	portalPending: boolean;
 	checkoutSuccess: boolean;
@@ -93,6 +95,8 @@ export function PlanBillingCard({
 	historyLoading,
 	historyError,
 	onRetryHistory,
+	overagePending,
+	onToggleOverage,
 	checkoutPendingPlan,
 	portalPending,
 	checkoutSuccess,
@@ -164,6 +168,26 @@ export function PlanBillingCard({
 								Plans &amp; limits →
 							</a>
 						</p>
+						<label className="tp-overage-toggle">
+							<div className="tp-overage-toggle-copy">
+								<span className="tp-overage-toggle-title">
+									Pay-as-you-go overages
+								</span>
+								<span className="small muted">
+									{usage.plan === "free"
+										? "Hard cap at 25,000/mo on Hobby. Upgrade to Pro or Scale to enable metered overages."
+										: usage.allowOverage
+											? "Enabled — extra notifications keep sending and are billed at month-end."
+											: "Disabled — notifications stop at your monthly limit with no extra charges."}
+								</span>
+							</div>
+							<input
+								type="checkbox"
+								checked={usage.allowOverage}
+								disabled={usage.plan === "free" || overagePending}
+								onChange={(e) => onToggleOverage(e.target.checked)}
+							/>
+						</label>
 						<div className="tp-inline-form" style={{ marginTop: 4, gap: 8 }}>
 							{usage.plan === "free" && (
 								<button

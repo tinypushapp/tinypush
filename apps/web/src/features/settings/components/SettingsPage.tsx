@@ -20,6 +20,7 @@ export function SettingsPage() {
 		billingHistory,
 		user,
 		renameOrg,
+		toggleOverage,
 		updatePassword,
 		startCheckout,
 		openPortal,
@@ -59,6 +60,7 @@ export function SettingsPage() {
 					org.error ??
 					user.error ??
 					renameOrg.error ??
+					toggleOverage.error ??
 					startCheckout.error ??
 					openPortal.error
 				}
@@ -136,6 +138,8 @@ export function SettingsPage() {
 						historyLoading={billingHistory.isLoading}
 						historyError={billingHistory.error}
 						onRetryHistory={() => void billingHistory.refetch()}
+						overagePending={toggleOverage.isPending}
+						onToggleOverage={(allow) => toggleOverage.mutate(allow)}
 						checkoutPendingPlan={
 							startCheckout.isPending ? (startCheckout.variables ?? null) : null
 						}

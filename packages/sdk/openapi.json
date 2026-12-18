@@ -800,6 +800,9 @@
                         "scale"
                       ]
                     },
+                    "allowOverage": {
+                      "type": "boolean"
+                    },
                     "suspendedAt": {
                       "nullable": true,
                       "type": "string",
@@ -830,6 +833,9 @@
                             "pro",
                             "scale"
                           ]
+                        },
+                        "allowOverage": {
+                          "type": "boolean"
                         },
                         "notificationsThisMonth": {
                           "type": "integer",
@@ -885,6 +891,7 @@
                       "required": [
                         "edition",
                         "plan",
+                        "allowOverage",
                         "notificationsThisMonth",
                         "monthlyNotificationLimit",
                         "projects",
@@ -902,6 +909,7 @@
                     "id",
                     "name",
                     "plan",
+                    "allowOverage",
                     "suspendedAt",
                     "suspendedReason",
                     "createdAt",
@@ -947,11 +955,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100
+                  },
+                  "allowOverage": {
+                    "type": "boolean"
                   }
-                },
-                "required": [
-                  "name"
-                ]
+                }
               }
             }
           }
@@ -979,6 +987,9 @@
                         "pro",
                         "scale"
                       ]
+                    },
+                    "allowOverage": {
+                      "type": "boolean"
                     },
                     "suspendedAt": {
                       "nullable": true,
@@ -1010,6 +1021,9 @@
                             "pro",
                             "scale"
                           ]
+                        },
+                        "allowOverage": {
+                          "type": "boolean"
                         },
                         "notificationsThisMonth": {
                           "type": "integer",
@@ -1065,6 +1079,7 @@
                       "required": [
                         "edition",
                         "plan",
+                        "allowOverage",
                         "notificationsThisMonth",
                         "monthlyNotificationLimit",
                         "projects",
@@ -1082,6 +1097,7 @@
                     "id",
                     "name",
                     "plan",
+                    "allowOverage",
                     "suspendedAt",
                     "suspendedReason",
                     "createdAt",
