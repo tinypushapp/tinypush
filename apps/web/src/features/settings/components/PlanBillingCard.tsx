@@ -168,9 +168,12 @@ export function PlanBillingCard({
 								Plans &amp; limits →
 							</a>
 						</p>
-						<label className="tp-overage-toggle">
+						<div className="tp-overage-toggle">
 							<div className="tp-overage-toggle-copy">
-								<span className="tp-overage-toggle-title">
+								<span
+									id="tp-overage-label"
+									className="tp-overage-toggle-title"
+								>
 									Pay-as-you-go overages
 								</span>
 								<span className="small muted">
@@ -181,13 +184,18 @@ export function PlanBillingCard({
 											: "Disabled — notifications stop at your monthly limit with no extra charges."}
 								</span>
 							</div>
-							<input
-								type="checkbox"
-								checked={usage.allowOverage}
+							<button
+								type="button"
+								role="switch"
+								aria-checked={usage.allowOverage}
+								aria-labelledby="tp-overage-label"
+								className={`tp-switch ${usage.allowOverage ? "is-on" : ""}`}
 								disabled={usage.plan === "free" || overagePending}
-								onChange={(e) => onToggleOverage(e.target.checked)}
-							/>
-						</label>
+								onClick={() => onToggleOverage(!usage.allowOverage)}
+							>
+								<span className="tp-switch-thumb" aria-hidden="true" />
+							</button>
+						</div>
 						<div className="tp-inline-form" style={{ marginTop: 4, gap: 8 }}>
 							{usage.plan === "free" && (
 								<button

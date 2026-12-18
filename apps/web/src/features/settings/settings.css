@@ -167,14 +167,39 @@
 	color: rgb(var(--ink) / 0.9);
 }
 
-.tp-overage-toggle input[type="checkbox"] {
+.tp-switch {
+	position: relative;
+	flex-shrink: 0;
+	width: 38px;
+	height: 22px;
 	margin-top: 2px;
-	width: 16px;
-	height: 16px;
-	accent-color: #ff6700;
+	padding: 2px;
+	border: 0;
+	border-radius: 999px;
+	background: rgb(var(--ink) / 0.18);
 	cursor: pointer;
+	transition: background-color 150ms ease;
 }
 
-.tp-overage-toggle input[type="checkbox"]:disabled {
+.tp-switch.is-on {
+	background: #ff6700;
+}
+
+.tp-switch:disabled {
+	opacity: 0.45;
 	cursor: not-allowed;
+}
+
+.tp-switch-thumb {
+	display: block;
+	width: 18px;
+	height: 18px;
+	border-radius: 999px;
+	background: #ffffff;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+	transition: transform 150ms ease;
+}
+
+.tp-switch.is-on .tp-switch-thumb {
+	transform: translateX(16px);
 }
