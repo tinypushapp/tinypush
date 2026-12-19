@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import type { Response } from "express";
 import type { z } from "zod";
 import { type Db, db, schema } from "../../../core/db/index.js";
 import { publish } from "../../../core/events.js";
 import { enqueue } from "../../../core/jobs.js";
+import { recordAndCheckNotifications } from "../../../core/limits.js";
 import { PRESENCE_STALE_SECONDS } from "../../../core/presence.js";
 import {
 	type ApiKeyAuth,
@@ -89,6 +91,20 @@ async function send(
 			);
 			if (claim.kind === "replay")
 				return { response: claim.response, replayed: true };
+		}
+
+		const { overageUnits } = await recordAndCheckNotifications(
+			tx,
+			organizationId,
+			body.userIds.length,
+		);
+		if (overageUnits > 0) {
+			await enqueue(tx, "report_overage", {
+				organizationId,
+				units: overageUnits,
+				eventId: randomUUID(),
+				timestamp: new Date().toISOString(),
+			});
 		}
 
 		const subCounts = new Map<string, number>();
@@ -197,6 +213,19 @@ async function broadcast(
 		}[];
 
 		const recipients = sent?.recipients ?? 0;
+		const { overageUnits } = await recordAndCheckNotifications(
+			tx,
+			organizationId,
+			recipients,
+		);
+		if (overageUnits > 0) {
+			await enqueue(tx, "report_overage", {
+				organizationId,
+				units: overageUnits,
+				eventId: randomUUID(),
+				timestamp: new Date().toISOString(),
+			});
+		}
 		if (sent?.from_id && sent.to_id && sent.created_at) {
 			await publish(tx, {
 				type: "broadcast.created",

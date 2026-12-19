@@ -9,13 +9,27 @@ export function useOrgSettings() {
 		queryFn: () => settingsService.getOrganization(),
 	});
 
+	const billingHistory = useQuery({
+		queryKey: ["billing-history"],
+		queryFn: () => settingsService.getBillingHistory(),
+		enabled: org.data?.usage.edition === "hosted",
+	});
+
 	const user = useQuery({
 		queryKey: ["me"],
 		queryFn: () => settingsService.getMe(),
 	});
 
 	const renameOrg = useMutation({
-		mutationFn: (name: string) => settingsService.updateOrganization(name),
+		mutationFn: (name: string) => settingsService.updateOrganization({ name }),
+		onSuccess: (updated) => {
+			qc.setQueryData(["organization"], updated);
+		},
+	});
+
+	const toggleOverage = useMutation({
+		mutationFn: (allowOverage: boolean) =>
+			settingsService.updateOrganization({ allowOverage }),
 		onSuccess: (updated) => {
 			qc.setQueryData(["organization"], updated);
 		},
@@ -26,5 +40,28 @@ export function useOrgSettings() {
 			settingsService.changePassword(v.currentPassword, v.newPassword),
 	});
 
-	return { org, user, renameOrg, updatePassword };
+	const startCheckout = useMutation({
+		mutationFn: (plan: "pro" | "scale") => settingsService.createCheckout(plan),
+		onSuccess: ({ url }) => {
+			window.location.assign(url);
+		},
+	});
+
+	const openPortal = useMutation({
+		mutationFn: () => settingsService.createPortal(),
+		onSuccess: ({ url }) => {
+			window.location.assign(url);
+		},
+	});
+
+	return {
+		org,
+		billingHistory,
+		user,
+		renameOrg,
+		toggleOverage,
+		updatePassword,
+		startCheckout,
+		openPortal,
+	};
 }

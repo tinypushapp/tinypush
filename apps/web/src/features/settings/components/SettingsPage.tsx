@@ -1,52 +1,44 @@
-import type { FormEvent } from "react";
+import { type FormEvent, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import {
 	CopyCode,
 	ErrorBanner,
 	PageHeader,
 	TimeDisplay,
 } from "../../../components/shared/index.ts";
-import { PRICING_URL } from "../../../lib/config.ts";
 import { readFormValues } from "../../../lib/form.ts";
 import { useOrgSettings } from "../hooks/useOrgSettings.ts";
 import { ChangePasswordCard } from "./ChangePasswordCard.tsx";
+import { PlanBillingCard } from "./PlanBillingCard.tsx";
 import "../settings.css";
 
-function UsageMeterRow({
-	label,
-	used,
-	limit,
-}: {
-	label: string;
-	used: number;
-	limit: number | null;
-}) {
-	const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-	return (
-		<div className="tp-usage-row">
-			<div className="tp-usage-head">
-				<span>{label}</span>
-				<span className="tp-mono small">
-					{used.toLocaleString()}
-					{limit !== null ? ` / ${limit.toLocaleString()}` : " · Unlimited"}
-				</span>
-			</div>
-			{limit !== null && (
-				<div
-					className="tp-usage-track"
-					role="progressbar"
-					aria-valuenow={used}
-					aria-valuemin={0}
-					aria-valuemax={limit}
-				>
-					<div className="tp-usage-fill" style={{ width: `${pct}%` }} />
-				</div>
-			)}
-		</div>
-	);
-}
-
 export function SettingsPage() {
-	const { org, user, renameOrg, updatePassword } = useOrgSettings();
+	const [searchParams] = useSearchParams();
+	const checkoutSuccess = searchParams.get("checkout") === "success";
+	const {
+		org,
+		billingHistory,
+		user,
+		renameOrg,
+		toggleOverage,
+		updatePassword,
+		startCheckout,
+		openPortal,
+	} = useOrgSettings();
+
+	// If returning from Dodo Checkout while the webhook is still in flight,
+	// poll briefly so the upgraded plan badge appears without a manual refresh.
+	useEffect(() => {
+		if (!checkoutSuccess || org.data?.usage.plan !== "free") return;
+		const timer = setInterval(() => {
+			void org.refetch();
+		}, 1_500);
+		const stop = setTimeout(() => clearInterval(timer), 6_000);
+		return () => {
+			clearInterval(timer);
+			clearTimeout(stop);
+		};
+	}, [checkoutSuccess, org.data?.usage.plan, org.refetch]);
 
 	function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -64,7 +56,14 @@ export function SettingsPage() {
 			/>
 
 			<ErrorBanner
-				error={org.error ?? user.error ?? renameOrg.error}
+				error={
+					org.error ??
+					user.error ??
+					renameOrg.error ??
+					toggleOverage.error ??
+					startCheckout.error ??
+					openPortal.error
+				}
 				onRetry={
 					org.error || user.error
 						? () => {
@@ -132,6 +131,25 @@ export function SettingsPage() {
 					)
 				)}
 
+				{org.data?.usage && (
+					<PlanBillingCard
+						usage={org.data.usage}
+						history={billingHistory.data?.items}
+						historyLoading={billingHistory.isLoading}
+						historyError={billingHistory.error}
+						onRetryHistory={() => void billingHistory.refetch()}
+						overagePending={toggleOverage.isPending}
+						onToggleOverage={(allow) => toggleOverage.mutate(allow)}
+						checkoutPendingPlan={
+							startCheckout.isPending ? (startCheckout.variables ?? null) : null
+						}
+						portalPending={openPortal.isPending}
+						checkoutSuccess={checkoutSuccess}
+						onUpgrade={(plan) => startCheckout.mutate(plan)}
+						onManageBilling={() => openPortal.mutate()}
+					/>
+				)}
+
 				{user.isLoading ? (
 					<div className="tp-card" aria-busy="true">
 						<div className="tp-skel" style={{ height: 22, width: "30%" }} />
@@ -145,18 +163,14 @@ export function SettingsPage() {
 						<section className="tp-card">
 							<div className="tp-card-head">
 								<div>
-									<h2 className="tp-card-title">Account &amp; Plan</h2>
+									<h2 className="tp-card-title">Account</h2>
 									<p className="tp-card-desc">
-										Your signed-in developer credentials and deployment tier.
+										Your signed-in developer credentials.
 									</p>
 								</div>
-								<span className="tp-pill is-accent">
-									{user.data.isSuperAdmin
-										? "Super admin"
-										: org.data?.usage.edition === "hosted"
-											? "Early preview · Free"
-											: "Self-Hosted"}
-								</span>
+								{user.data.isSuperAdmin && (
+									<span className="tp-pill is-accent">Super admin</span>
+								)}
 							</div>
 
 							<dl className="tp-kv-list">
@@ -169,35 +183,6 @@ export function SettingsPage() {
 									<TimeDisplay value={user.data.createdAt} />
 								</dd>
 							</dl>
-
-							{org.data?.usage && (
-								<div className="tp-usage-section">
-									<UsageMeterRow
-										label="Notifications this month"
-										used={org.data.usage.notificationsThisMonth}
-										limit={org.data.usage.monthlyNotificationLimit}
-									/>
-									<UsageMeterRow
-										label="Projects"
-										used={org.data.usage.projects}
-										limit={org.data.usage.projectLimit}
-									/>
-									{org.data.usage.edition === "hosted" && (
-										<p className="small muted" style={{ margin: 0 }}>
-											Early preview limits · At least 30 days’ notice before
-											paid plans.{" "}
-											<a
-												href={PRICING_URL}
-												target="_blank"
-												rel="noopener noreferrer"
-												style={{ color: "var(--link)" }}
-											>
-												Pricing &amp; terms →
-											</a>
-										</p>
-									)}
-								</div>
-							)}
 						</section>
 					)
 				)}

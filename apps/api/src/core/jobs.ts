@@ -18,6 +18,13 @@ export const jobs = {
 	}),
 	/** Enqueued by deliver_notifications when web push is on. */
 	send_web_push: notificationBatch,
+	/** Enqueued when a paid org with allowOverage sends past its included quota. */
+	report_overage: z.object({
+		organizationId: z.uuid(),
+		units: z.number().int().min(1),
+		eventId: z.uuid(),
+		timestamp: z.string(),
+	}),
 } as const;
 
 export type JobName = keyof typeof jobs;

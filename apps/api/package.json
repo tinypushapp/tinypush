@@ -21,6 +21,7 @@
 	},
 	"dependencies": {
 		"@scalar/express-api-reference": "^0.10.47",
+		"dodopayments": "^2.66.0",
 		"drizzle-orm": "^0.45.4",
 		"express": "^5.3.0",
 		"graphile-worker": "^0.18.1",

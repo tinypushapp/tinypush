@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { BroadcastNotificationData, BroadcastNotificationErrors, BroadcastNotificationResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CompleteOnboardingData, CompleteOnboardingErrors, CompleteOnboardingResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateEndUserTokenData, CreateEndUserTokenErrors, CreateEndUserTokenResponses, CreateProjectData, CreateProjectEndUserTokenData, CreateProjectEndUserTokenErrors, CreateProjectEndUserTokenResponses, CreateProjectErrors, CreateProjectResponses, DeleteAdminOrganizationData, DeleteAdminOrganizationErrors, DeleteAdminOrganizationResponses, DeleteAdminProjectData, DeleteAdminProjectErrors, DeleteAdminProjectResponses, DeleteNotificationData, DeleteNotificationErrors, DeleteNotificationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeletePushSubscriptionData, DeletePushSubscriptionErrors, DeletePushSubscriptionResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetNotificationData, GetNotificationErrors, GetNotificationResponses, GetOrganizationData, GetOrganizationErrors, GetOrganizationResponses, GetProjectData, GetProjectErrors, GetProjectNotificationData, GetProjectNotificationErrors, GetProjectNotificationResponses, GetProjectPresenceData, GetProjectPresenceErrors, GetProjectPresenceResponses, GetProjectResponses, GetProjectStatsData, GetProjectStatsErrors, GetProjectStatsResponses, GetPushConfigData, GetPushConfigErrors, GetPushConfigResponses, GetSystemHealthData, GetSystemHealthErrors, GetSystemHealthResponses, InboxCountsData, InboxCountsErrors, InboxCountsResponses, ListAdminOrganizationsData, ListAdminOrganizationsErrors, ListAdminOrganizationsResponses, ListAdminProjectsData, ListAdminProjectsErrors, ListAdminProjectsResponses, ListAdminUsersData, ListAdminUsersErrors, ListAdminUsersResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListInboxData, ListInboxErrors, ListInboxResponses, ListLogsData, ListLogsErrors, ListLogsResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListProjectNotificationsData, ListProjectNotificationsErrors, ListProjectNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectUsersData, ListProjectUsersErrors, ListProjectUsersResponses, LoginData, LoginErrors, LoginResponses, MarkAllInboxData, MarkAllInboxErrors, MarkAllInboxResponses, MeData, MeErrors, MeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, OauthStartData, OauthStartErrors, OauthStartResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, SavePushSubscriptionData, SavePushSubscriptionErrors, SavePushSubscriptionResponses, SendNotificationData, SendNotificationErrors, SendNotificationResponses, SendProjectNotificationData, SendProjectNotificationErrors, SendProjectNotificationResponses, SignupData, SignupErrors, SignupResponses, StreamInboxData, StreamInboxErrors, StreamInboxResponse, StreamInboxResponses, SuspendAdminOrganizationData, SuspendAdminOrganizationErrors, SuspendAdminOrganizationResponses, UnsuspendAdminOrganizationData, UnsuspendAdminOrganizationErrors, UnsuspendAdminOrganizationResponses, UpdateAdminUserData, UpdateAdminUserErrors, UpdateAdminUserResponses, UpdateInboxItemData, UpdateInboxItemErrors, UpdateInboxItemResponses, UpdateOrganizationData, UpdateOrganizationErrors, UpdateOrganizationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses } from './types.gen';
+import type { BroadcastNotificationData, BroadcastNotificationErrors, BroadcastNotificationResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CompleteOnboardingData, CompleteOnboardingErrors, CompleteOnboardingResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCheckoutSessionData, CreateCheckoutSessionErrors, CreateCheckoutSessionResponses, CreateEndUserTokenData, CreateEndUserTokenErrors, CreateEndUserTokenResponses, CreatePortalSessionData, CreatePortalSessionErrors, CreatePortalSessionResponses, CreateProjectData, CreateProjectEndUserTokenData, CreateProjectEndUserTokenErrors, CreateProjectEndUserTokenResponses, CreateProjectErrors, CreateProjectResponses, DeleteAdminOrganizationData, DeleteAdminOrganizationErrors, DeleteAdminOrganizationResponses, DeleteAdminProjectData, DeleteAdminProjectErrors, DeleteAdminProjectResponses, DeleteNotificationData, DeleteNotificationErrors, DeleteNotificationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeletePushSubscriptionData, DeletePushSubscriptionErrors, DeletePushSubscriptionResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetNotificationData, GetNotificationErrors, GetNotificationResponses, GetOrganizationData, GetOrganizationErrors, GetOrganizationResponses, GetProjectData, GetProjectErrors, GetProjectNotificationData, GetProjectNotificationErrors, GetProjectNotificationResponses, GetProjectPresenceData, GetProjectPresenceErrors, GetProjectPresenceResponses, GetProjectResponses, GetProjectStatsData, GetProjectStatsErrors, GetProjectStatsResponses, GetPushConfigData, GetPushConfigErrors, GetPushConfigResponses, GetSystemHealthData, GetSystemHealthErrors, GetSystemHealthResponses, InboxCountsData, InboxCountsErrors, InboxCountsResponses, ListAdminOrganizationsData, ListAdminOrganizationsErrors, ListAdminOrganizationsResponses, ListAdminProjectsData, ListAdminProjectsErrors, ListAdminProjectsResponses, ListAdminUsersData, ListAdminUsersErrors, ListAdminUsersResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListBillingHistoryData, ListBillingHistoryErrors, ListBillingHistoryResponses, ListInboxData, ListInboxErrors, ListInboxResponses, ListLogsData, ListLogsErrors, ListLogsResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListProjectNotificationsData, ListProjectNotificationsErrors, ListProjectNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectUsersData, ListProjectUsersErrors, ListProjectUsersResponses, LoginData, LoginErrors, LoginResponses, MarkAllInboxData, MarkAllInboxErrors, MarkAllInboxResponses, MeData, MeErrors, MeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, OauthStartData, OauthStartErrors, OauthStartResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, SavePushSubscriptionData, SavePushSubscriptionErrors, SavePushSubscriptionResponses, SendNotificationData, SendNotificationErrors, SendNotificationResponses, SendProjectNotificationData, SendProjectNotificationErrors, SendProjectNotificationResponses, SignupData, SignupErrors, SignupResponses, StreamInboxData, StreamInboxErrors, StreamInboxResponse, StreamInboxResponses, SuspendAdminOrganizationData, SuspendAdminOrganizationErrors, SuspendAdminOrganizationResponses, UnsuspendAdminOrganizationData, UnsuspendAdminOrganizationErrors, UnsuspendAdminOrganizationResponses, UpdateAdminUserData, UpdateAdminUserErrors, UpdateAdminUserResponses, UpdateInboxItemData, UpdateInboxItemErrors, UpdateInboxItemResponses, UpdateOrganizationData, UpdateOrganizationErrors, UpdateOrganizationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -127,6 +127,49 @@ export const updateOrganization = <ThrowOnError extends boolean = false>(options
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * List recent Dodo Payments charges for your organization
+ */
+export const listBillingHistory = <ThrowOnError extends boolean = false>(options?: Options<ListBillingHistoryData, ThrowOnError>): RequestResult<ListBillingHistoryResponses, ListBillingHistoryErrors, ThrowOnError> => (options?.client ?? client).get<ListBillingHistoryResponses, ListBillingHistoryErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/billing/history',
+    ...options
+});
+
+/**
+ * Create a Dodo Payments checkout session to upgrade your plan
+ */
+export const createCheckoutSession = <ThrowOnError extends boolean = false>(options: Options<CreateCheckoutSessionData, ThrowOnError>): RequestResult<CreateCheckoutSessionResponses, CreateCheckoutSessionErrors, ThrowOnError> => (options.client ?? client).post<CreateCheckoutSessionResponses, CreateCheckoutSessionErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/billing/checkout',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Open the Dodo Payments customer portal to manage billing
+ */
+export const createPortalSession = <ThrowOnError extends boolean = false>(options?: Options<CreatePortalSessionData, ThrowOnError>): RequestResult<CreatePortalSessionResponses, CreatePortalSessionErrors, ThrowOnError> => (options?.client ?? client).post<CreatePortalSessionResponses, CreatePortalSessionErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/billing/portal',
+    ...options
 });
 
 /**

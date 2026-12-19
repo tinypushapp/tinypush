@@ -1,0 +1,1 @@
+ALTER TABLE "organizations" ADD COLUMN "allow_overage" boolean DEFAULT false NOT NULL;

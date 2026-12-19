@@ -792,6 +792,17 @@
                     "name": {
                       "type": "string"
                     },
+                    "plan": {
+                      "type": "string",
+                      "enum": [
+                        "free",
+                        "pro",
+                        "scale"
+                      ]
+                    },
+                    "allowOverage": {
+                      "type": "boolean"
+                    },
                     "suspendedAt": {
                       "nullable": true,
                       "type": "string",
@@ -815,6 +826,17 @@
                             "self-hosted"
                           ]
                         },
+                        "plan": {
+                          "type": "string",
+                          "enum": [
+                            "free",
+                            "pro",
+                            "scale"
+                          ]
+                        },
+                        "allowOverage": {
+                          "type": "boolean"
+                        },
                         "notificationsThisMonth": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -836,14 +858,49 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "concurrentSse": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "concurrentSseLimit": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "teamMembers": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "teamMemberLimit": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "retentionDays": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
                         "edition",
+                        "plan",
+                        "allowOverage",
                         "notificationsThisMonth",
                         "monthlyNotificationLimit",
                         "projects",
-                        "projectLimit"
+                        "projectLimit",
+                        "concurrentSse",
+                        "concurrentSseLimit",
+                        "teamMembers",
+                        "teamMemberLimit",
+                        "retentionDays"
                       ],
                       "additionalProperties": false
                     }
@@ -851,6 +908,8 @@
                   "required": [
                     "id",
                     "name",
+                    "plan",
+                    "allowOverage",
                     "suspendedAt",
                     "suspendedReason",
                     "createdAt",
@@ -896,11 +955,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100
+                  },
+                  "allowOverage": {
+                    "type": "boolean"
                   }
-                },
-                "required": [
-                  "name"
-                ]
+                }
               }
             }
           }
@@ -920,6 +979,17 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "plan": {
+                      "type": "string",
+                      "enum": [
+                        "free",
+                        "pro",
+                        "scale"
+                      ]
+                    },
+                    "allowOverage": {
+                      "type": "boolean"
                     },
                     "suspendedAt": {
                       "nullable": true,
@@ -944,6 +1014,17 @@
                             "self-hosted"
                           ]
                         },
+                        "plan": {
+                          "type": "string",
+                          "enum": [
+                            "free",
+                            "pro",
+                            "scale"
+                          ]
+                        },
+                        "allowOverage": {
+                          "type": "boolean"
+                        },
                         "notificationsThisMonth": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -965,14 +1046,49 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "concurrentSse": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "concurrentSseLimit": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "teamMembers": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "teamMemberLimit": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "retentionDays": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
                         "edition",
+                        "plan",
+                        "allowOverage",
                         "notificationsThisMonth",
                         "monthlyNotificationLimit",
                         "projects",
-                        "projectLimit"
+                        "projectLimit",
+                        "concurrentSse",
+                        "concurrentSseLimit",
+                        "teamMembers",
+                        "teamMemberLimit",
+                        "retentionDays"
                       ],
                       "additionalProperties": false
                     }
@@ -980,10 +1096,220 @@
                   "required": [
                     "id",
                     "name",
+                    "plan",
+                    "allowOverage",
                     "suspendedAt",
                     "suspendedReason",
                     "createdAt",
                     "usage"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/history": {
+      "get": {
+        "operationId": "listBillingHistory",
+        "summary": "List recent Dodo Payments charges for your organization",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "userJwt": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "invoiceId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cardLastFour": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cardNetwork": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "createdAt",
+                          "amount",
+                          "currency",
+                          "status",
+                          "invoiceId",
+                          "cardLastFour",
+                          "cardNetwork"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/checkout": {
+      "post": {
+        "operationId": "createCheckoutSession",
+        "summary": "Create a Dodo Payments checkout session to upgrade your plan",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "userJwt": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "pro",
+                      "scale"
+                    ]
+                  }
+                },
+                "required": [
+                  "plan"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/portal": {
+      "post": {
+        "operationId": "createPortalSession",
+        "summary": "Open the Dodo Payments customer portal to manage billing",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "userJwt": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "url"
                   ],
                   "additionalProperties": false
                 }
