@@ -1,4 +1,5 @@
 ---
+import ButtonGroup from "../components/ButtonGroup.astro";
 import { SIGNUP_URL } from "../lib/site";
 
 const flowSteps = [
@@ -26,9 +27,12 @@ const flowSteps = [
 			Send real-time in-app and web push notifications to your users. Lightweight, with no infrastructure to build.
 		</p>
 
-		<div class="tp-fade tp-hero-actions" style="--d: 260ms" role="group" aria-label="Get started">
-			<a href={SIGNUP_URL} class="tp-group-btn is-primary">Start free</a>
-			<a href="#integration" class="tp-group-btn">How to integrate</a>
+		<div class="tp-fade tp-hero-actions" style="--d: 260ms">
+			<ButtonGroup
+				label="Get started"
+				primary={{ href: SIGNUP_URL, label: "Start free" }}
+				secondary={{ href: "#integration", label: "How to integrate" }}
+			/>
 		</div>
 
 		<div class="tp-fade tp-hero-flow" style="--d: 340ms">
@@ -284,51 +288,6 @@ const flowSteps = [
 
 	.tp-hero-actions {
 		margin-top: 24px;
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-	}
-
-	.tp-group-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		height: 44px;
-		padding: 0 24px;
-		font-size: 15px;
-		line-height: 1;
-		white-space: nowrap;
-		font-weight: 500;
-		color: var(--text);
-		background: var(--card);
-		border: 1px solid var(--border-strong);
-		transition: background-color 150ms ease;
-	}
-
-	/* Share the middle edge so it reads as one 1px line. */
-	.tp-group-btn + .tp-group-btn {
-		border-left: 0;
-	}
-
-	.tp-group-btn:hover {
-		background: var(--surface);
-	}
-
-	.tp-group-btn.is-primary {
-		color: var(--on-dark);
-		background: var(--dark);
-		border-color: var(--dark);
-	}
-
-	.tp-group-btn.is-primary:hover {
-		background: var(--dark-hover);
-	}
-
-	@media (max-width: 479px) {
-		.tp-group-btn {
-			height: 44px;
-			padding: 0 16px;
-			font-size: 14px;
-		}
 	}
 
 	.tp-hero-flow {

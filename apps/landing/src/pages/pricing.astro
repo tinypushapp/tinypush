@@ -1,4 +1,5 @@
 ---
+import ButtonGroup from "../components/ButtonGroup.astro";
 import GlowButton from "../components/GlowButton.astro";
 import PageLayout from "../layouts/PageLayout.astro";
 import { GITHUB_URL, SIGNUP_URL } from "../lib/site";
@@ -174,8 +175,11 @@ const faqSchema = {
 	schema={[faqSchema]}
 >
 	<div slot="meta" class="tp-pricing-actions">
-		<GlowButton href={SIGNUP_URL}>Get started free</GlowButton>
-		<a href="#compare-plans" class="tp-btn-ghost">Compare plans</a>
+		<ButtonGroup
+			label="Get started"
+			primary={{ href: SIGNUP_URL, label: "Get started free" }}
+			secondary={{ href: "#compare-plans", label: "Compare plans" }}
+		/>
 	</div>
 
 	<!-- 1. Plan Columns -->
@@ -363,30 +367,7 @@ const faqSchema = {
 
 <style>
 	.tp-pricing-actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 12px;
 		margin-top: 4px;
-	}
-
-	.tp-btn-ghost {
-		display: inline-flex;
-		align-items: center;
-		height: 40px;
-		padding: 0 18px;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		font-size: 14px;
-		font-weight: 500;
-		color: var(--text);
-		text-decoration: none;
-		transition: border-color 150ms ease, background-color 150ms ease;
-	}
-
-	.tp-btn-ghost:hover {
-		border-color: rgb(var(--ink) / 0.25);
-		background: rgb(var(--ink) / 0.03);
 	}
 
 	.tp-plans {
