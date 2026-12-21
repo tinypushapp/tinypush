@@ -42,7 +42,7 @@ export const notificationRoutes = [
 	route({
 		method: "post",
 		path: "/v1/notifications/broadcast",
-		summary: "Broadcast to every known user (stored + SSE, no web push)",
+		summary: "Send a live toast to every connected user (SSE only, not stored)",
 		tags,
 		auth: "apiKey",
 		headers: sendHeaders,

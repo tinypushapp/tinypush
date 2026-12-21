@@ -268,7 +268,7 @@ export const sendNotification = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Broadcast to every known user (stored + SSE, no web push)
+ * Send a live toast to every connected user (SSE only, not stored)
  */
 export const broadcastNotification = <ThrowOnError extends boolean = false>(options: Options<BroadcastNotificationData, ThrowOnError>): RequestResult<BroadcastNotificationResponses, BroadcastNotificationErrors, ThrowOnError> => (options.client ?? client).post<BroadcastNotificationResponses, BroadcastNotificationErrors, ThrowOnError>({
     security: [{ name: 'X-API-Key', type: 'apiKey' }],

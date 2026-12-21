@@ -3,6 +3,7 @@ import type {
 	InboxCounts,
 	InboxItem,
 	NotificationPayload,
+	Toast,
 } from "@tinypush/js";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTinyPush } from "./context";
@@ -64,4 +65,14 @@ export function useNotificationEvents<P = NotificationPayload>(
 	const ref = useRef(handler);
 	ref.current = handler;
 	useEffect(() => tp.onNotification((item) => ref.current(item)), [tp]);
+}
+
+/** Calls `handler` for each toast (a broadcast to everyone connected) while mounted. */
+export function useToastEvents<P = NotificationPayload>(
+	handler: (toast: Toast<P>) => void,
+): void {
+	const tp = useTinyPush<P>();
+	const ref = useRef(handler);
+	ref.current = handler;
+	useEffect(() => tp.onToast((toast) => ref.current(toast)), [tp]);
 }

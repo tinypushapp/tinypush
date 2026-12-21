@@ -5,6 +5,8 @@ import { API_BASE_URL } from "../../../lib/config.ts";
 import { type InboxTab, testbedService } from "../services/testbed.service.ts";
 
 export type InboxItem = ListInboxResponse["data"][number];
+/** What the pop-up shows: a stored notification or a broadcast toast. */
+export type ToastItem = Pick<InboxItem, "id" | "category" | "payload">;
 export type StreamStatus = "connecting" | "live" | "reconnecting";
 
 export function useTestbedInbox(
@@ -15,7 +17,7 @@ export function useTestbedInbox(
 ) {
 	const qc = useQueryClient();
 	const [streamStatus, setStreamStatus] = useState<StreamStatus>("connecting");
-	const [latestToast, setLatestToast] = useState<InboxItem | null>(null);
+	const [latestToast, setLatestToast] = useState<ToastItem | null>(null);
 	const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const autoMarkRef = useRef(isAutoMarkSeen);
 	autoMarkRef.current = isAutoMarkSeen;
@@ -89,6 +91,12 @@ export function useTestbedInbox(
 		const seenIds = new Set<string>();
 		let source: EventSource | null = null;
 
+		const showToast = (item: ToastItem) => {
+			setLatestToast(item);
+			clearTimeout(toastTimer.current);
+			toastTimer.current = setTimeout(() => setLatestToast(null), 5000);
+		};
+
 		const open = () => {
 			const streamUrl = `${API_BASE_URL}/v1/inbox/stream?token=${encodeURIComponent(token)}`;
 			source = new EventSource(streamUrl);
@@ -112,9 +120,7 @@ export function useTestbedInbox(
 				void qc.invalidateQueries({
 					queryKey: ["projects", projectId, "notifications"],
 				});
-				setLatestToast(item);
-				clearTimeout(toastTimer.current);
-				toastTimer.current = setTimeout(() => setLatestToast(null), 5000);
+				showToast(item);
 
 				if (autoMarkRef.current && !item.seenAt) {
 					void testbedService
@@ -129,6 +135,10 @@ export function useTestbedInbox(
 							void qc.invalidateQueries({ queryKey: ["projects", projectId] });
 						});
 				}
+			});
+
+			source.addEventListener("toast", (e) => {
+				showToast(JSON.parse(e.data) as ToastItem);
 			});
 
 			source.onerror = () => {

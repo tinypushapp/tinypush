@@ -1959,7 +1959,7 @@
     "/v1/notifications/broadcast": {
       "post": {
         "operationId": "broadcastNotification",
-        "summary": "Broadcast to every known user (stored + SSE, no web push)",
+        "summary": "Send a live toast to every connected user (SSE only, not stored)",
         "tags": [
           "Notifications"
         ],
@@ -2011,7 +2011,7 @@
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
-                      "description": "How many users received a copy of the notification."
+                      "description": "Approximately how many users were connected."
                     }
                   },
                   "required": [

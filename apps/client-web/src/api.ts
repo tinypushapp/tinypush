@@ -1,7 +1,12 @@
 // Stands in for YOUR backend. In a real app these calls hold the project API
 // key on the server; the browser only ever sees end-user tokens. Everything
 // the end user's browser does goes through @tinypush/js and @tinypush/react.
-import { configure, createEndUserToken, sendNotification } from "@tinypush/sdk";
+import {
+	broadcastNotification,
+	configure,
+	createEndUserToken,
+	sendNotification,
+} from "@tinypush/sdk";
 import { loadSession, type Session, saveSession } from "./session.ts";
 
 export const API_URL = import.meta.env.VITE_API_URL ?? location.origin;
@@ -75,6 +80,15 @@ export function sendTest(n: TestNotification) {
 				...(n.category && { category: n.category }),
 				webPush: true,
 			},
+		}),
+	);
+}
+
+/** Your backend sending a toast to everyone online (nothing is stored). */
+export function broadcastToast(title: string, body: string) {
+	return unwrap(
+		broadcastNotification({
+			body: { payload: { title, ...(body && { body }) } },
 		}),
 	);
 }

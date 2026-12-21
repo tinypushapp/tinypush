@@ -48,6 +48,18 @@ export interface InboxItem<P = NotificationPayload> {
 	archivedAt: string | null;
 }
 
+/**
+ * A broadcast to everyone connected. It is not in the inbox: show it now
+ * or never, and don't pass its id to the inbox methods.
+ */
+export interface Toast<P = NotificationPayload> {
+	id: string;
+	category: string | null;
+	payload: P;
+	metadata: unknown;
+	createdAt: string;
+}
+
 export interface InboxPage<P = NotificationPayload> {
 	data: InboxItem<P>[];
 	nextCursor: string | null;
