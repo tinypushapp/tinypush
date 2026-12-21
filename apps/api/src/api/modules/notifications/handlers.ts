@@ -4,6 +4,10 @@ import type { z } from "zod";
 import { type Db, db, schema } from "../../../core/db/index.js";
 import { publish } from "../../../core/events.js";
 import { enqueue } from "../../../core/jobs.js";
+import {
+	assertNotOverLimit,
+	recordAndCheckNotifications,
+} from "../../../core/limits.js";
 import { PRESENCE_STALE_SECONDS } from "../../../core/presence.js";
 import {
 	type ApiKeyAuth,
@@ -91,6 +95,8 @@ async function send(
 				return { response: claim.response, replayed: true };
 		}
 
+		await assertNotOverLimit(tx, organizationId, body.userIds.length);
+
 		const subCounts = new Map<string, number>();
 		if (body.webPush) {
 			const counts = await tx
@@ -131,6 +137,10 @@ async function send(
 			webPush: body.webPush,
 		});
 
+		// Update the usage counter last so the usage_monthly row lock is held
+		// only until commit (429 still rolls back the entire transaction).
+		await recordAndCheckNotifications(tx, organizationId, body.userIds.length);
+
 		const subscriptions = [...subCounts.values()].reduce((a, b) => a + b, 0);
 		const response: SendResponse = {
 			data,
@@ -167,6 +177,8 @@ async function broadcast(
 			if (claim.kind === "replay")
 				return { response: claim.response, replayed: true };
 		}
+
+		await assertNotOverLimit(tx, organizationId);
 
 		const [sent] = (await tx.execute(sql`
 			with inserted as (
@@ -206,6 +218,8 @@ async function broadcast(
 				createdAt: sent.created_at,
 			});
 		}
+
+		await recordAndCheckNotifications(tx, organizationId, recipients);
 
 		const response = { recipients };
 		if (key) await saveIdempotentResponse(tx, projectId, key, response);
