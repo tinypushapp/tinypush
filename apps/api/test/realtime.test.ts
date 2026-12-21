@@ -62,12 +62,6 @@ describe("RealtimeHub", () => {
 			ids.map((id) => ({ id })),
 		),
 		counts: vi.fn(async () => ({ unread: 1 })),
-		broadcastItems: vi.fn(async (_b: unknown, userIds: string[]) => {
-			return new Map(userIds.map((u) => [u, { id: `n-${u}` }]));
-		}),
-		countsByUser: vi.fn(async (_p: string, userIds: string[]) => {
-			return new Map(userIds.map((u) => [u, { unread: 1 }]));
-		}),
 	};
 	const event = (userId: string): RealtimeEvent => ({
 		type: "notification.created",
@@ -99,38 +93,34 @@ describe("RealtimeHub", () => {
 		expect(loaders.notifications).not.toHaveBeenCalled();
 	});
 
-	it("delivers a broadcast to every local user of the project with one load", async () => {
-		const hub = new RealtimeHub(loaders);
-		loaders.broadcastItems.mockClear();
-		loaders.countsByUser.mockClear();
+	it("sends a toast to every tab in the project, with no id and no loads", async () => {
+		// Own mocks: tests in this file run concurrently and share `loaders`.
+		const unused = {
+			notifications: vi.fn(async () => []),
+			counts: vi.fn(async () => ({})),
+		};
+		const hub = new RealtimeHub(unused);
 		const projectId = event("u1").projectId;
-		const u1a = fakeConnection();
-		const u1b = fakeConnection();
-		const u2 = fakeConnection();
+		const tabs = [fakeConnection(), fakeConnection(), fakeConnection()];
 		const elsewhere = fakeConnection();
-		hub.add({ projectId, userId: "u1" }, u1a.conn);
-		hub.add({ projectId, userId: "u1" }, u1b.conn);
-		hub.add({ projectId, userId: "u2" }, u2.conn);
+		for (const [i, tab] of tabs.entries())
+			hub.add({ projectId, userId: i < 2 ? "u1" : "u2" }, tab.conn);
 		hub.add({ projectId: "other", userId: "u1" }, elsewhere.conn);
+		const toast = {
+			id: "00000000-0000-4000-8000-00000000000a",
+			category: null,
+			payload: { title: "Hi" },
+			metadata: {},
+			createdAt: "2026-12-21T10:00:00.000Z",
+		};
 
-		await hub.dispatch({
-			type: "broadcast.created",
-			projectId,
-			fromId: "00000000-0000-7000-8000-00000000000a",
-			toId: "00000000-0000-7000-8000-00000000000b",
-			createdAt: "2026-12-14 10:00:00.123456+00",
-		});
+		await hub.dispatch({ type: "toast.created", projectId, toast });
 
-		expect(loaders.broadcastItems).toHaveBeenCalledOnce();
-		expect(loaders.broadcastItems.mock.calls[0]?.[1]).toEqual(["u1", "u2"]);
-		expect(loaders.countsByUser).toHaveBeenCalledOnce();
-		for (const tab of [u1a, u1b])
-			expect(tab.sent.map((m) => [m.event, m.id])).toEqual([
-				["notification", "n-u1"],
-				["counts", undefined],
-			]);
-		expect(u2.sent[0]?.id).toBe("n-u2");
+		for (const tab of tabs)
+			expect(tab.sent).toEqual([{ event: "toast", data: toast }]);
 		expect(elsewhere.sent).toEqual([]);
+		for (const load of Object.values(unused))
+			expect(load).not.toHaveBeenCalled();
 	});
 
 	it("forgets closed connections", () => {
@@ -241,30 +231,30 @@ async function fetchStatus(app: Express, path: string) {
 // ---------- end to end: worker → NOTIFY → LISTEN → hub → stream (committed data)
 
 describe("realtime end to end", () => {
-	it("a broadcast reaches open streams with one event", async () => {
+	it("a broadcast reaches open streams and leaves the inbox alone", async () => {
 		const app = createApp();
 		const hub = getHub({ app } as never);
 		const unlisten = await listenForEvents(sqlClient, (e) => hub.dispatch(e));
 		const { api, projectId, token } = await seed(app, rootDb, "e2e-b1");
 		try {
-			// A first send makes e2e-b1 a known user.
-			await send(api, ["e2e-b1"]);
 			const s = await openStream(app, "/v1/inbox/stream", {
 				authorization: `Bearer ${token}`,
 			});
 			try {
 				await s.next("counts");
-				const res = await api
-					.post("/v1/notifications/broadcast")
-					.send({ payload: { title: "Everyone" } });
-				expect(res.body).toEqual({ recipients: 1 });
-				expect((await s.next("notification")).data).toMatchObject({
-					payload: { title: "Everyone" },
-				});
-				expect((await s.next("counts")).data).toEqual({
-					unread: 2,
-					unseen: 2,
-				});
+				// The largest toast allowed still fits in one NOTIFY.
+				const toast = {
+					category: "é".repeat(100),
+					payload: { t: "x".repeat(4_086) },
+				};
+				await api.post("/v1/notifications/broadcast").send(toast).expect(201);
+				const received = await s.next("toast");
+				expect(received.data).toMatchObject(toast);
+				expect(received.id).toBeUndefined();
+				const count = await request(app)
+					.get("/v1/inbox/count")
+					.set("authorization", `Bearer ${token}`);
+				expect(count.body).toEqual({ unread: 0, unseen: 0 });
 			} finally {
 				await s.close();
 			}

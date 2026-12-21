@@ -47,7 +47,7 @@ The stream picked up features without picking up much code:
 
 - **Catch-up on reconnect.** Each notification event carries an `id`. When the browser reconnects, it sends `Last-Event-ID`, and the server replays anything missed. The client deduplicates by id.
 - **One connection per browser.** The [`@tinypush/js`](/docs/sdk/js) client elects one leader tab to hold the stream and share events with the others. Ten open tabs cost the server one connection, not ten.
-- **Broadcasts.** A [broadcast](/docs/sending#broadcasting-to-everyone) is a single event for a whole project. Each process loads the copies for _its own_ connected users in two queries, however many users that is.
+- **Broadcasts.** A [broadcast](/docs/sending#broadcasting-to-everyone) is a single event for a whole project. It carries the content itself, so each process pushes it to _its own_ connected users without a single query, however many users that is.
 
 The last two changes cut the number of connections and queries. Neither changed what each connection costs to keep open. So we measured that.
 

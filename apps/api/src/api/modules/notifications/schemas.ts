@@ -3,6 +3,8 @@ import { page, pageQuery } from "../../http/pagination.js";
 import { projectParams } from "../projects/schemas.js";
 
 const MAX_PAYLOAD_BYTES = 16 * 1024;
+/** Payload + metadata of a broadcast, which must fit in one NOTIFY (8000 bytes). */
+const MAX_TOAST_BYTES = 4 * 1024;
 const jsonObject = z
 	.record(z.string(), z.unknown())
 	.refine((v) => Buffer.byteLength(JSON.stringify(v)) <= MAX_PAYLOAD_BYTES, {
@@ -33,13 +35,24 @@ export const sendBody = z.object({
 		),
 });
 
-export const broadcastBody = sendBody.omit({ userIds: true, webPush: true });
+export const broadcastBody = sendBody
+	.omit({ userIds: true, webPush: true })
+	.refine(
+		(b) =>
+			Buffer.byteLength(JSON.stringify(b.payload)) +
+				Buffer.byteLength(JSON.stringify(b.metadata)) <=
+			MAX_TOAST_BYTES,
+		{
+			path: ["payload"],
+			message: `payload and metadata must total at most ${MAX_TOAST_BYTES} bytes as JSON`,
+		},
+	);
 
 export const broadcastResponse = z.object({
 	recipients: z
 		.number()
 		.int()
-		.describe("How many users received a copy of the notification."),
+		.describe("Approximately how many users were connected."),
 });
 
 export const sendHeaders = z.object({

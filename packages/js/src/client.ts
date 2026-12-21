@@ -12,6 +12,7 @@ import type {
 	MarkAllAction,
 	NotificationPayload,
 	TinyPushConfig,
+	Toast,
 } from "./types";
 
 /** A client from createTinyPush(); `P` is your notification payload type. */
@@ -49,6 +50,7 @@ export function createTinyPush<P = NotificationPayload>(
 			});
 
 	const onNotification = on("notification");
+	const onToastEvent = on("toast");
 	const onCountsEvent = on("counts");
 	const onStatus = on("status");
 
@@ -134,6 +136,9 @@ export function createTinyPush<P = NotificationPayload>(
 		push,
 		/** New notifications, live. Opens the shared connection while any handler is subscribed. */
 		onNotification: onItem,
+		/** Toasts (broadcasts to everyone connected), live only: never in the inbox or counts. */
+		onToast: (handler: (toast: Toast<P>) => void) =>
+			onToastEvent((e) => handler(e.toast as Toast<P>)),
 		/**
 		 * Unread/unseen counts: from the server (pushed on connect and after every
 		 * change) and, optimistically, from changes made through an InboxList.
