@@ -23,6 +23,7 @@ export const jobs = {
 	 * does the same work either way. The worker looks up the user.
 	 */
 	send_password_reset: z.object({ email: z.email() }),
+	send_signup_link: z.object({ email: z.email(), name: z.string() }),
 } as const;
 
 export type JobName = keyof typeof jobs;

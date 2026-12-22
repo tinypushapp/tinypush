@@ -1,37 +1,48 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { session } from "../../../session.ts";
-import { authService, type LoginInput } from "../services/auth.service.ts";
+import {
+	type AuthResult,
+	authService,
+	type LoginInput,
+	type StartSignupInput,
+} from "../services/auth.service.ts";
 
 export type AuthMode = "login" | "signup";
 
-export function useAuthMutation(mode: AuthMode) {
+/** Stores the session and opens the dashboard, or setup for a new account. */
+function useEnterDashboard() {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
+	return (res: AuthResult) => {
+		// This browser may have been signed in to another account.
+		session.clear();
+		queryClient.clear();
+		session.set(res.token);
+		queryClient.setQueryData(["me"], res.user);
+		navigate(res.user.onboardingCompleted ? "/home" : "/onboarding", {
+			replace: true,
+		});
+	};
+}
 
+export function useLogin() {
 	return useMutation({
-		mutationFn: (values: Record<string, string>) => {
-			const credentials: LoginInput = {
-				email: values.email ?? "",
-				password: values.password ?? "",
-			};
+		mutationFn: (input: LoginInput) => authService.login(input),
+		onSuccess: useEnterDashboard(),
+	});
+}
 
-			if (mode === "login") {
-				return authService.login(credentials);
-			}
+export function useStartSignup() {
+	return useMutation({
+		mutationFn: (input: StartSignupInput) => authService.startSignup(input),
+	});
+}
 
-			return authService.signup({
-				...credentials,
-				// Hidden field the Turnstile widget adds inside the form.
-				turnstileToken: values["cf-turnstile-response"] || undefined,
-			});
-		},
-		onSuccess: (res) => {
-			session.set(res.token);
-			queryClient.setQueryData(["me"], res.user);
-			navigate(res.user.onboardingCompleted ? "/home" : "/onboarding", {
-				replace: true,
-			});
-		},
+export function useCompleteSignup() {
+	return useMutation({
+		mutationFn: (v: { token: string; password: string }) =>
+			authService.completeSignup(v.token, v.password),
+		onSuccess: useEnterDashboard(),
 	});
 }

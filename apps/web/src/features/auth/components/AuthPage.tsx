@@ -1,19 +1,13 @@
-import type { FormEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { ApiError } from "../../../api.ts";
-import { ErrorBanner } from "../../../components/shared/index.ts";
-import {
-	PRIVACY_URL,
-	TERMS_URL,
-	TURNSTILE_SITE_KEY,
-} from "../../../lib/config.ts";
-import { readFormValues } from "../../../lib/form.ts";
+import { PRIVACY_URL, TERMS_URL } from "../../../lib/config.ts";
 import { session } from "../../../session.ts";
-import { type AuthMode, useAuthMutation } from "../hooks/useAuthMutation.ts";
+import type { AuthMode } from "../hooks/useAuthMutation.ts";
 import { authService, type OAuthProvider } from "../services/auth.service.ts";
 import { AuthShell } from "./AuthShell.tsx";
+import { LoginForm } from "./LoginForm.tsx";
+import { SignupForm } from "./SignupForm.tsx";
 import { SocialAuthButtons } from "./SocialAuthButtons.tsx";
-import { TurnstileWidget } from "./TurnstileWidget.tsx";
 
 interface AuthPageProps {
 	mode: AuthMode;
@@ -21,18 +15,11 @@ interface AuthPageProps {
 
 export function AuthPage({ mode }: AuthPageProps) {
 	const [searchParams] = useSearchParams();
-	const submit = useAuthMutation(mode);
 
 	if (session.get()) return <Navigate to="/home" replace />;
 
 	const oauthErrorCode = searchParams.get("error");
-	const authError =
-		submit.error ?? (oauthErrorCode ? new ApiError(400, oauthErrorCode) : null);
-
-	function handleSubmit(e: FormEvent<HTMLFormElement>) {
-		e.preventDefault();
-		submit.mutate(readFormValues(e.currentTarget));
-	}
+	const oauthError = oauthErrorCode ? new ApiError(400, oauthErrorCode) : null;
 
 	function handleSocialClick(provider: "Google" | "GitHub") {
 		const target = provider.toLowerCase() as OAuthProvider;
@@ -62,59 +49,11 @@ export function AuthPage({ mode }: AuthPageProps) {
 				<span>or continue with email</span>
 			</div>
 
-			<form className="tp-auth-form" onSubmit={handleSubmit}>
-				<label className="tp-field">
-					<span>Email</span>
-					<input
-						name="email"
-						type="email"
-						placeholder="you@company.com"
-						autoComplete="email"
-						required
-					/>
-				</label>
-
-				<label className="tp-field">
-					<span>Password</span>
-					<input
-						name="password"
-						type="password"
-						placeholder="••••••••"
-						autoComplete={isLogin ? "current-password" : "new-password"}
-						minLength={8}
-						required
-					/>
-				</label>
-
-				{isLogin && (
-					<Link className="tp-auth-forgot" to="/forgot-password">
-						Forgot password?
-					</Link>
-				)}
-
-				{!isLogin && TURNSTILE_SITE_KEY && (
-					<TurnstileWidget
-						siteKey={TURNSTILE_SITE_KEY}
-						resetSignal={submit.error}
-					/>
-				)}
-
-				<ErrorBanner error={authError} />
-
-				<button
-					type="submit"
-					className="tp-auth-submit"
-					disabled={submit.isPending}
-				>
-					{submit.isPending
-						? isLogin
-							? "Signing in..."
-							: "Creating account..."
-						: isLogin
-							? "Log in"
-							: "Create account"}
-				</button>
-			</form>
+			{isLogin ? (
+				<LoginForm oauthError={oauthError} />
+			) : (
+				<SignupForm oauthError={oauthError} />
+			)}
 
 			{!isLogin && (
 				<p className="tp-auth-legal-note">

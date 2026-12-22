@@ -5,10 +5,12 @@ import { config } from "../../../core/config.js";
 export interface UserClaims {
 	sub: string;
 	org: string;
+	/** users.session_version when the token was issued. */
+	sv: number;
 }
 
 export const signUserToken = (c: UserClaims) =>
-	new SignJWT({ org: c.org })
+	new SignJWT({ org: c.org, sv: c.sv })
 		.setProtectedHeader({ alg: "HS256" })
 		.setSubject(c.sub)
 		.setIssuedAt()
@@ -23,7 +25,9 @@ export async function verifyUserToken(token: string): Promise<UserClaims> {
 	if (payload.aud !== undefined) throw new Error("not a dashboard token");
 	if (typeof payload.sub !== "string" || typeof payload.org !== "string")
 		throw new Error("bad claims");
-	return { sub: payload.sub, org: payload.org };
+	// Tokens from before session versions have none, which counts as 0.
+	const sv = typeof payload.sv === "number" ? payload.sv : 0;
+	return { sub: payload.sub, org: payload.org, sv };
 }
 
 /** Audience of end-user (inbox) tokens. */
