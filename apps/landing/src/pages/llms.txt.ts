@@ -35,7 +35,7 @@ Key facts:
 - [Web push](${url("/docs/web-push/")}): service worker and subscriptions
 - [Alerts from scripts and servers](${url("/docs/alerts/")}): cron, uptime, job and error alerts
 - [API reference](${API_DOCS_URL}): every integration endpoint
-- [Use cases](${url("/use-cases/")}): what you can build, with implementation strategies
+- [Use cases](${url("/use-cases/")}): in-app notification center, order updates, AI agent approvals, Stripe alerts, cron and backup failures
 - [Pricing](${url("/pricing/")}): hosted plans from $0/month and free self-hosting
 - [Changelog](${url("/changelog/")}): release notes
 - [About](${url("/about/")}): the team and why tinypush exists

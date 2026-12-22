@@ -1,120 +1,54 @@
 ---
 import PostClosingCta from "../../components/blog/PostClosingCta.astro";
+import UseCaseArt from "../../components/UseCaseArt.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import {
-	USE_CASE_GROUPS,
-	USE_CASES,
-	type UseCaseGroup,
-} from "../../lib/useCases";
-
-const groups = Object.entries(USE_CASE_GROUPS).map(([id, meta]) => ({
-	id,
-	...meta,
-	items: USE_CASES.filter((u) => u.group === (id as UseCaseGroup)),
-}));
+import { USE_CASES } from "../../lib/useCases";
 
 const schema = [
 	{
 		"@context": "https://schema.org",
 		"@type": "ItemList",
 		name: "tinypush use cases",
-		itemListElement: groups
-			.flatMap((g) => g.items)
-			.map((u, i) => ({
-				"@type": "ListItem",
-				position: i + 1,
-				name: u.title,
-				url: new URL(`/use-cases/${u.slug}/`, Astro.site).href,
-			})),
+		itemListElement: USE_CASES.map((u, i) => ({
+			"@type": "ListItem",
+			position: i + 1,
+			name: u.title,
+			url: new URL(`/use-cases/${u.slug}/`, Astro.site).href,
+		})),
 	},
 ];
 ---
 
 <PageLayout
-	title="Use Cases: In-App Notifications, Alerts & Webhooks"
-	description="What you can build with tinypush: in-app notification centers, order updates and approvals, plus uptime, cron, error, Stripe and AI agent alerts."
+	title="Use Cases: In-App Notifications, Order Updates & Alerts"
+	description="What developers build with tinypush: in-app notification centers, order updates, AI agent approvals, and alerts for Stripe payments and failed cron jobs."
 	eyebrow="Use cases"
 	heading="Notify your users, or yourself."
-	lede="If your code knows something, tinypush can tell a person about it: live in the browser, in an inbox that survives reconnects, and as web push when the tab is closed. Here's what developers build with it."
+	lede="Five problems tinypush solves well. Each page has one command to try it in a minute, and the code to use it for real."
 	schema={schema}
 >
-	<nav class="tp-uc-jump" aria-label="Use case groups">
-		{groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
-	</nav>
+	<ul class="tp-uc-grid">
+		{USE_CASES.map((uc) => (
+			<li class="tp-uc-card">
+				<UseCaseArt useCase={uc} />
+				<div class="tp-uc-body">
+					<h2 class="tp-uc-title">
+						<a href={`/use-cases/${uc.slug}`}>{uc.title}</a>
+					</h2>
+					<p class="tp-uc-summary">{uc.summary}</p>
+				</div>
+			</li>
+		))}
+	</ul>
 
-	{groups.map((g) => (
-		<section id={g.id} class="tp-uc-group">
-			<h2 class="tp-uc-group-title">{g.title}</h2>
-			<p class="tp-uc-group-blurb">{g.blurb}</p>
-			<ul class="tp-uc-grid">
-				{g.items.map((uc) => (
-					<li class="tp-uc-card">
-						<img
-							src={`/use-cases/${uc.slug}.webp`}
-							alt={`Example notification: ${uc.toast.title}`}
-							width="800"
-							height="420"
-							loading="lazy"
-							decoding="async"
-							class="tp-uc-img"
-						/>
-						<div class="tp-uc-body">
-							<h3 class="tp-uc-title">
-								<a href={`/use-cases/${uc.slug}`}>{uc.title}</a>
-							</h3>
-							<p class="tp-uc-summary">{uc.summary}</p>
-						</div>
-					</li>
-				))}
-			</ul>
-		</section>
-	))}
+	<p class="tp-uc-more">
+		Something else? If your code can make an HTTP request, it can <a href="/docs/sending">send a notification</a>. For uptime, disk space and failed builds, see <a href="/docs/alerts">Alerts from scripts and servers</a>.
+	</p>
 
 	<PostClosingCta />
 </PageLayout>
 
 <style>
-	.tp-uc-jump {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-bottom: 16px;
-	}
-
-	.tp-uc-jump a {
-		padding: 6px 14px;
-		border: 1px solid var(--border-strong);
-		border-radius: 999px;
-		font-size: 13px;
-		color: var(--text-secondary);
-		text-decoration: none;
-	}
-
-	.tp-uc-jump a:hover {
-		border-color: var(--accent);
-		color: var(--accent-muted);
-	}
-
-	.tp-uc-group {
-		margin-top: 56px;
-		scroll-margin-top: 96px;
-	}
-
-	.tp-uc-group-title {
-		margin: 0 0 6px;
-		font-family: var(--font-display);
-		font-size: 24px;
-		font-weight: 600;
-		letter-spacing: -0.02em;
-	}
-
-	.tp-uc-group-blurb {
-		max-width: 640px;
-		margin: 0 0 24px;
-		color: var(--text-secondary);
-		font-size: 15px;
-	}
-
 	.tp-uc-grid {
 		display: grid;
 		gap: 20px;
@@ -127,11 +61,24 @@ const schema = [
 		.tp-uc-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
+
+		.tp-uc-card:first-child {
+			grid-column: 1 / -1;
+		}
 	}
 
+	/* Two cards, then three. */
 	@media (min-width: 960px) {
 		.tp-uc-grid {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+
+		.tp-uc-card {
+			grid-column: span 2;
+		}
+
+		.tp-uc-card:nth-child(-n + 2) {
+			grid-column: span 3;
 		}
 	}
 
@@ -151,14 +98,6 @@ const schema = [
 	.tp-uc-card:hover {
 		border-color: rgb(var(--ink) / 0.25);
 		transform: translateY(-2px);
-	}
-
-	.tp-uc-img {
-		display: block;
-		width: 100%;
-		height: auto;
-		aspect-ratio: 800 / 420;
-		border-bottom: 1px solid var(--border);
 	}
 
 	.tp-uc-body {
@@ -195,12 +134,16 @@ const schema = [
 		color: var(--text-secondary);
 	}
 
-	.tp-uc-cta {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 16px;
-		margin-top: 64px;
+	.tp-uc-more {
+		max-width: 640px;
+		margin: 32px 0 0;
+		font-size: 15px;
+		line-height: 1.6;
 		color: var(--text-secondary);
+	}
+
+	.tp-uc-more a {
+		color: var(--accent-muted);
+		text-underline-offset: 3px;
 	}
 </style>

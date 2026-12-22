@@ -6,7 +6,7 @@ order: 10
 ---
 import CodeBlock from "../../components/CodeBlock.astro";
 import { DASHBOARD_URL } from "../../lib/site";
-import { SEND_CURL, SEND_NODE, SEND_PYTHON, SEND_BASH } from "../../lib/snippets";
+import { SEND_CURL, SEND_PYTHON, SEND_BASH } from "../../lib/snippets";
 
 All sending goes through `POST /v1/notifications` with your project's API key in the `X-API-Key` header. Get a key from the <a href={DASHBOARD_URL}>dashboard</a>.
 
@@ -26,13 +26,7 @@ It is typed, and it can retry safely when you pass an idempotency key. See [`@ti
 
 ## Copy-paste helpers
 
-Each helper is a small, complete function with no dependencies. Open the one for your language and paste it into your codebase.
-
-<details>
-<summary>Node.js</summary>
-
-<CodeBlock snippet={SEND_NODE} />
-</details>
+For other languages, paste one of these. The Python one needs `requests`, and the bash one needs `curl` and `jq`.
 
 <details>
 <summary>Python</summary>
@@ -61,6 +55,8 @@ The response lists the created notification ids: `{ "data": [{ "id", "userId" }]
 ## Retries and idempotency
 
 Send an `Idempotency-Key` header when a send could be retried: webhook handlers, job workers, scripts in a loop. A repeat with the same key returns the original response instead of notifying again. Good keys are ids that already exist: the webhook event id, the job id, `order-123-shipped`.
+
+Keys are remembered for 24 hours. Using the same key with a different body is refused with a `422`, so build the key from everything that changes.
 
 ## Sending to many users
 

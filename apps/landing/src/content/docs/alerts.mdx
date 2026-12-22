@@ -6,19 +6,23 @@ order: 13
 ---
 import CodeBlock from "../../components/CodeBlock.astro";
 import { DASHBOARD_URL } from "../../lib/site";
-import { ENV, SEND_BASH, PERSONAL_INBOX } from "../../lib/snippets";
+import { SEND_BASH, INSTALL_BASH, PERSONAL_INBOX, SITE_DOWN_BASH, DISK_BASH, BUILD_FAILED_YAML } from "../../lib/snippets";
 
 For monitoring, the recipient is you. Pick a user id for yourself or your team, such as `ops`, send alerts to it from anywhere, and read them in one inbox with desktop push.
 
-## 1. Set your key on each machine
+## 1. Install the helper
 
-<CodeBlock snippet={ENV} />
-
-Get the key from the <a href={DASHBOARD_URL}>dashboard</a>. In CI, store it as a secret.
-
-## 2. Install the helper
+Save this script on the machine that sends alerts. It needs `curl` and `jq`:
 
 <CodeBlock snippet={SEND_BASH} />
+
+Then make it executable and store your API key, which you create in the <a href={DASHBOARD_URL}>dashboard</a>:
+
+<CodeBlock snippet={INSTALL_BASH} />
+
+The key goes in a file because cron doesn't load your shell profile, so a key you `export` there is never seen. The file belongs to one user: create it as the user that runs the job, such as `root` for root's crontab.
+
+## 2. Send an alert
 
 Now any script can alert you:
 
@@ -27,11 +31,11 @@ tinypush "Backup failed on db-1" "pg_dump exited 1" backup
 some-command || tinypush "some-command failed" "" cron
 ```
 
-It needs `curl` and `jq`, and uses `jq` to make sure quotes and newlines in messages are always valid JSON.
+## 3. Read your alerts
 
-## 3. Run your inbox
+The quickest way is **Live testbed** in the dashboard. Set **Acting as user** to `ops`, and alerts appear as they arrive.
 
-This is a small Node server, a single file with no dependencies. It lists your alerts, shows new ones live and turns on desktop push. Run it with `node inbox.mjs` and open [localhost:8080](http://localhost:8080).
+For desktop notifications while the dashboard is closed, run your own inbox. This is a small Node server, a single file with no dependencies. It lists your alerts, shows new ones live and turns on desktop push. Run it with `node inbox.mjs` and open [localhost:8080](http://localhost:8080).
 
 <details>
 <summary>inbox.mjs</summary>
@@ -43,21 +47,27 @@ Leave it running on your laptop, or deploy it behind your own login and HTTPS to
 
 ## Recipes
 
-Each of these has a complete page with code:
+For cron jobs and backups, see [Failed cron jobs and backups](/use-cases/cron-job-monitoring). For Stripe, see [Sales, failed payments and disputes](/use-cases/stripe-payment-alerts).
 
-- [Website down alerts](/use-cases/uptime-monitoring-alerts)
-- [Cron job failures](/use-cases/cron-job-monitoring)
-- [Background job failures](/use-cases/background-job-failure-alerts)
-- [Errors and exceptions](/use-cases/error-exception-alerts)
-- [CI/CD and deploys](/use-cases/deploy-notifications)
-- [Disk, CPU and memory](/use-cases/server-resource-alerts)
-- [Backups](/use-cases/backup-job-alerts)
-- [SSL expiry](/use-cases/ssl-certificate-expiry-alerts)
-- [Script finished](/use-cases/script-finished-notifications)
-- [SSH logins](/use-cases/security-login-alerts)
+### Website down
+
+<CodeBlock snippet={SITE_DOWN_BASH} />
+
+Run it from a different machine than the one hosting the site.
+
+### Disk almost full
+
+<CodeBlock snippet={DISK_BASH} />
+
+### Failed builds
+
+Add your key as an Actions secret named `TINYPUSH_API_KEY`, then add this step:
+
+<CodeBlock snippet={BUILD_FAILED_YAML} />
 
 ## Avoiding alert floods
 
 - Alert on **state changes**, not on every check.
-- Reuse an **Idempotency-Key** for the same incident, such as `disk-db1-2026121314` (host and hour).
+- Reuse an **idempotency key** for the same problem, such as `disk-db1-2026-12-23`. Keys are remembered for 24 hours.
+- Keep the text the same when you reuse a key. A changing number, like the exact disk usage, makes it a different request, which is refused with a `422`.
 - Use **categories** so you can mark a whole noisy category read at once.
