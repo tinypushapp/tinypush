@@ -7,11 +7,13 @@ import { pruneInstances } from "./prune-instances.js";
 import { pruneNotifications } from "./prune-notifications.js";
 import { prunePresence } from "./prune-presence.js";
 import { reportOverage } from "./report-overage.js";
+import { sendPasswordReset } from "./send-password-reset.js";
 import { sendWebPush } from "./send-web-push.js";
 
 export const taskList = {
 	deliver_notifications: deliverNotifications,
 	send_web_push: sendWebPush,
+	send_password_reset: sendPasswordReset,
 	report_overage: reportOverage,
 	prune_idempotency_keys: pruneIdempotencyKeys,
 	prune_presence: prunePresence,

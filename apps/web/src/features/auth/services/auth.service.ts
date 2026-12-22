@@ -1,4 +1,10 @@
-import { completeOnboarding, login, signup } from "@tinypush/sdk";
+import {
+	completeOnboarding,
+	forgotPassword,
+	login,
+	resetPassword,
+	signup,
+} from "@tinypush/sdk";
 import { unwrap } from "../../../api.ts";
 import { API_BASE_URL } from "../../../lib/config.ts";
 
@@ -26,6 +32,12 @@ export const authService = {
 	},
 	signup(body: SignupInput) {
 		return unwrap(signup({ body }));
+	},
+	forgotPassword(email: string) {
+		return unwrap(forgotPassword({ body: { email } }));
+	},
+	resetPassword(token: string, newPassword: string) {
+		return unwrap(resetPassword({ body: { token, newPassword } }));
 	},
 	completeOnboarding(body: OnboardingInput) {
 		return unwrap(completeOnboarding({ body }));

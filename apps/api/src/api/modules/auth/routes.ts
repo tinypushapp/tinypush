@@ -2,21 +2,25 @@ import { route } from "../../http/route.js";
 import {
 	changePassword,
 	completeOnboarding,
+	forgotPassword,
 	login,
 	me,
 	oauthCallback,
 	oauthStart,
+	resetPassword,
 	signup,
 } from "./handlers.js";
 import {
 	authResponse,
 	changePasswordBody,
 	credentials,
+	forgotPasswordBody,
 	oauthCallbackQuery,
 	oauthProviderParams,
 	oauthStartQuery,
 	onboardingBody,
 	publicUser,
+	resetPasswordBody,
 	signupBody,
 } from "./schemas.js";
 
@@ -43,6 +47,25 @@ export const authRoutes = [
 		body: credentials,
 		response: authResponse,
 		handler: login,
+	}),
+	route({
+		method: "post",
+		path: "/v1/auth/forgot-password",
+		summary:
+			"Email a password reset link. Answers the same whether or not the account exists",
+		tags,
+		auth: "none",
+		body: forgotPasswordBody,
+		handler: forgotPassword,
+	}),
+	route({
+		method: "post",
+		path: "/v1/auth/reset-password",
+		summary: "Set a new password with the token from the reset email",
+		tags,
+		auth: "none",
+		body: resetPasswordBody,
+		handler: resetPassword,
 	}),
 	route({
 		method: "get",

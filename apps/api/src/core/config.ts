@@ -20,6 +20,11 @@ const schema = z.object({
 	GITHUB_CLIENT_SECRET: optionalEnvString(),
 	// Cloudflare Turnstile on signup; the check is skipped when unset.
 	TURNSTILE_SECRET_KEY: optionalEnvString(),
+	// Outgoing email (password resets) through Resend. Off unless both
+	// are set, and APP_URL too: links in emails must not point at its default.
+	RESEND_API_KEY: optionalEnvString(),
+	// Sender on a domain verified in Resend, e.g. tinypush <noreply@example.com>
+	EMAIL_FROM: optionalEnvString(),
 	// Comma-separated browser origins allowed to call the API, or * for any.
 	// Bearer tokens (no cookies) make * safe; inbox widgets run on customer sites.
 	CORS_ORIGINS: z.string().default("*"),
@@ -138,6 +143,10 @@ export const config = {
 				: undefined,
 	},
 	turnstileSecretKey: env.TURNSTILE_SECRET_KEY,
+	email:
+		env.RESEND_API_KEY && env.EMAIL_FROM && process.env.APP_URL
+			? { resendApiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM }
+			: undefined,
 	workerConcurrency: env.WORKER_CONCURRENCY,
 	encryptionKey: Buffer.from(env.ENCRYPTION_KEY, "base64"),
 	vapidSubject: env.VAPID_SUBJECT,

@@ -55,24 +55,24 @@ The schema is defined in `apps/api/src/core/db/schema.ts`.
 
 The full spec is served at `/openapi.json`, with interactive docs at `/docs`.
 
-| Area            | Endpoints                                                                                                            | Auth                                 | Status |
-| --------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------ |
-| Account         | `POST /v1/auth/signup`, `POST /v1/auth/login`, `GET /v1/me`, `POST /v1/me/password`                                  | none / dashboard JWT                 | ✓      |
-| Google, GitHub  | `GET /v1/auth/oauth/:provider`, `GET /v1/auth/oauth/:provider/callback`                                              | none                                 | ✓      |
-| Organization    | `GET`, `PATCH /v1/organization`                                                                                      | dashboard JWT                        | ✓      |
-| Billing         | `POST /v1/billing/checkout`, `/portal`, `/change-plan`, `GET /v1/billing/history` (hosted edition, Dodo Payments)    | dashboard JWT                        | ✓      |
-| Projects        | `/v1/projects[/:projectId]` (CRUD)                                                                                   | dashboard JWT                        | ✓      |
-| API keys        | `/v1/projects/:projectId/api-keys[/:keyId]`                                                                          | dashboard JWT                        | ✓      |
-| Presence        | `GET /v1/projects/:projectId/presence` (who is connected to the live stream right now)                               | dashboard JWT                        | ✓      |
-| Dashboard reads | `GET /v1/projects/:projectId/notifications[/:id]`, `/stats`, `/users`                                                | dashboard JWT                        | ✓      |
-| Send and manage | `POST`, `GET /v1/notifications`, `GET`, `DELETE /v1/notifications/:id`                                               | project API key                      | ✓      |
-| Broadcast       | `POST /v1/notifications/broadcast` (live toast to every connected user; SSE only, not stored)                        | project API key                      | ✓      |
-| End-user tokens | `POST /v1/end-user-tokens` (your backend issues a short-lived token for one user)                                    | project API key                      | ✓      |
-| End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all` | end-user token                       | ✓      |
-| Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification`, `toast` and `counts` events, Last-Event-ID catch-up)     | end-user token (header or `?token=`) | ✓      |
-| System health   | `GET /v1/system/health` (API, database, worker heartbeat and job queue; shared by every organization)                | dashboard JWT                        | ✓      |
-| Web push        | `GET /v1/inbox/push/config`, `POST /v1/inbox/push/subscriptions`, `POST /v1/inbox/push/unsubscribe`                  | end-user token                       | ✓      |
-| Admin           | `/v1/admin/*` (organizations, projects, users, logs, suspension)                                                     | dashboard JWT, admin role            | ✓      |
+| Area            | Endpoints                                                                                                                                  | Auth                                 | Status |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | ------ |
+| Account         | `POST /v1/auth/signup`, `POST /v1/auth/login`, `GET /v1/me`, `POST /v1/me/password`, `/v1/auth/forgot-password`, `/v1/auth/reset-password` | none / dashboard JWT                 | ✓      |
+| Google, GitHub  | `GET /v1/auth/oauth/:provider`, `GET /v1/auth/oauth/:provider/callback`                                                                    | none                                 | ✓      |
+| Organization    | `GET`, `PATCH /v1/organization`                                                                                                            | dashboard JWT                        | ✓      |
+| Billing         | `POST /v1/billing/checkout`, `/portal`, `/change-plan`, `GET /v1/billing/history` (hosted edition, Dodo Payments)                          | dashboard JWT                        | ✓      |
+| Projects        | `/v1/projects[/:projectId]` (CRUD)                                                                                                         | dashboard JWT                        | ✓      |
+| API keys        | `/v1/projects/:projectId/api-keys[/:keyId]`                                                                                                | dashboard JWT                        | ✓      |
+| Presence        | `GET /v1/projects/:projectId/presence` (who is connected to the live stream right now)                                                     | dashboard JWT                        | ✓      |
+| Dashboard reads | `GET /v1/projects/:projectId/notifications[/:id]`, `/stats`, `/users`                                                                      | dashboard JWT                        | ✓      |
+| Send and manage | `POST`, `GET /v1/notifications`, `GET`, `DELETE /v1/notifications/:id`                                                                     | project API key                      | ✓      |
+| Broadcast       | `POST /v1/notifications/broadcast` (live toast to every connected user; SSE only, not stored)                                              | project API key                      | ✓      |
+| End-user tokens | `POST /v1/end-user-tokens` (your backend issues a short-lived token for one user)                                                          | project API key                      | ✓      |
+| End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all`                       | end-user token                       | ✓      |
+| Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification`, `toast` and `counts` events, Last-Event-ID catch-up)                           | end-user token (header or `?token=`) | ✓      |
+| System health   | `GET /v1/system/health` (API, database, worker heartbeat and job queue; shared by every organization)                                      | dashboard JWT                        | ✓      |
+| Web push        | `GET /v1/inbox/push/config`, `POST /v1/inbox/push/subscriptions`, `POST /v1/inbox/push/unsubscribe`                                        | end-user token                       | ✓      |
+| Admin           | `/v1/admin/*` (organizations, projects, users, logs, suspension)                                                                           | dashboard JWT, admin role            | ✓      |
 
 End-user tokens use a separate JWT audience, so the API rejects them on dashboard routes and rejects dashboard tokens on inbox routes.
 
@@ -168,7 +168,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - [x] Usage metering, plan limits and billing (hosted edition): Hobby, Pro and Scale through Dodo Payments, with opt-in overages
 - [x] Google and GitHub sign-in
 - [x] Admin area: organizations, projects, users, logs and suspension
-- [ ] Password reset by email
+- [x] Password reset by email, sent with Resend
 - [ ] Invites to join an organization (one user per organization today)
 - [ ] Delivery logs
 - [ ] Webhooks, digests and scheduled sends
@@ -185,6 +185,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - End-user inbox: tokens, list, counts, read, seen, archive and mark-all
 - Live delivery over SSE through the worker, with catch-up on reconnect and badge sync across tabs
 - Broadcast toasts to everyone connected
+- Password reset by email (needs a Resend API key)
 - Client packages on npm: `@tinypush/js`, `@tinypush/react` and `@tinypush/inbox`
 - Presence: who is online, across API instances
 - Web push: VAPID keys for each project, subscribe and unsubscribe endpoints, and a push worker that removes dead subscriptions
@@ -202,7 +203,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 **Next up, in order:**
 
 1. `@tinypush/node` with token handlers (Phase 3)
-2. Password reset and organization invites (Phase 6)
+2. Organization invites (Phase 6)
 3. Refresh other tabs' open lists after a read or archive (Phase 2)
 4. Web push: delay the push and skip it if the notification was already read (Phase 4)
 5. Docker images and one-command self-hosting (Phase 6)
@@ -303,13 +304,14 @@ cp apps/api/.env.example apps/api/.env
 cp apps/api/.env.test.example apps/api/.env.test
 ```
 
-| Variable         | Purpose                                                                                                                      |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `PORT`           | API port (3000 for dev, 3001 for tests)                                                                                      |
-| `DATABASE_URL`   | Postgres connection string                                                                                                   |
-| `JWT_SECRET`     | Signs dashboard tokens. At least 32 characters; use a random value outside local dev.                                        |
-| `ENCRYPTION_KEY` | Encrypts web push keys in the database. Required and blank in the example file: generate one with `openssl rand -base64 32`. |
-| `EDITION`        | `self-hosted` has no usage limits or billing. `hosted` turns on plans, limits and retention.                                 |
+| Variable                       | Purpose                                                                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                         | API port (3000 for dev, 3001 for tests)                                                                                      |
+| `DATABASE_URL`                 | Postgres connection string                                                                                                   |
+| `JWT_SECRET`                   | Signs dashboard tokens. At least 32 characters; use a random value outside local dev.                                        |
+| `ENCRYPTION_KEY`               | Encrypts web push keys in the database. Required and blank in the example file: generate one with `openssl rand -base64 32`. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Sends password reset emails through Resend. Leave blank to turn them off.                                                    |
+| `EDITION`                      | `self-hosted` has no usage limits or billing. `hosted` turns on plans, limits and retention.                                 |
 
 The values are validated when the API starts, and an invalid value stops it with an error.
 

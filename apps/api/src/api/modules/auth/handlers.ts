@@ -1,7 +1,11 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Request, Response } from "express";
 import type { z } from "zod";
+import { TtlCache } from "../../../core/cache.js";
 import { type Db, db, schema } from "../../../core/db/index.js";
+import { isEmailConfigured } from "../../../core/email.js";
+import { enqueue } from "../../../core/jobs.js";
+import { verifyPasswordResetToken } from "../../../core/password-reset.js";
 import { first, type UserAuth } from "../../http/auth-context.js";
 import { HttpError } from "../../http/errors.js";
 import { clientIp } from "../../http/rate-limit.js";
@@ -21,11 +25,13 @@ import type {
 	authResponse,
 	changePasswordBody,
 	credentials,
+	forgotPasswordBody,
 	oauthCallbackQuery,
 	oauthProviderParams,
 	oauthStartQuery,
 	onboardingBody,
 	publicUser,
+	resetPasswordBody,
 	signupBody,
 } from "./schemas.js";
 import { verifyTurnstile } from "./turnstile.js";
@@ -326,6 +332,65 @@ export async function changePassword({
 		.update(users)
 		.set({ passwordHash: await hashPassword(body.newPassword) })
 		.where(eq(users.id, auth.userId));
+}
+
+/** One reset email per address a minute, so the form can't flood an inbox. */
+const recentResets = new TtlCache<true>(60_000);
+
+/**
+ * Always succeeds, so the answer never reveals which addresses have accounts.
+ * The worker looks the user up and sends the email.
+ */
+export async function forgotPassword({
+	body,
+}: {
+	body: z.output<typeof forgotPasswordBody>;
+}) {
+	if (!isEmailConfigured()) throw new HttpError(503, "email_not_configured");
+	if (recentResets.get(body.email)) return;
+	recentResets.set(body.email, true);
+	// Few attempts: a link that arrives an hour late is no use to anyone.
+	await enqueue(
+		db,
+		"send_password_reset",
+		{ email: body.email },
+		{ maxAttempts: 5 },
+	);
+}
+
+/** Also gives accounts that signed up with Google or GitHub a first password. */
+export async function resetPassword({
+	body,
+}: {
+	body: z.output<typeof resetPasswordBody>;
+}) {
+	const invalid = new HttpError(400, "invalid_reset_token");
+	const reset = await verifyPasswordResetToken(body.token).catch(() => {
+		throw invalid;
+	});
+	const user = first(
+		await db
+			.select({ id: users.id, passwordHash: users.passwordHash })
+			.from(users)
+			.where(eq(users.id, reset.userId)),
+		invalid,
+	);
+	if (!reset.matchesPassword(user)) throw invalid;
+	const passwordHash = await hashPassword(body.newPassword);
+	// Rechecks the old hash, so two requests can't both use the same token.
+	first(
+		await db
+			.update(users)
+			.set({ passwordHash })
+			.where(
+				and(
+					eq(users.id, user.id),
+					sql`${users.passwordHash} is not distinct from ${user.passwordHash}`,
+				),
+			)
+			.returning({ id: users.id }),
+		invalid,
+	);
 }
 
 const redirectWithQuery = (

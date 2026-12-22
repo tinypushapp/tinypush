@@ -57,6 +57,17 @@ describe("auth", () => {
 		).toBe(400);
 	});
 
+	// The rest of the reset flow is in password-reset.test.ts, with email on.
+	test("password reset says so when the server can't send email", async ({
+		app,
+	}) => {
+		const res = await request(app)
+			.post("/v1/auth/forgot-password")
+			.send({ email: "anyone@example.com" });
+		expect(res.status).toBe(503);
+		expect(res.body.error).toBe("email_not_configured");
+	});
+
 	test("GET /v1/me returns the current user without the password hash", async ({
 		app,
 	}) => {

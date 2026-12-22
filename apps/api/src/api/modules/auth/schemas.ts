@@ -43,6 +43,13 @@ export const changePasswordBody = z.object({
 	newPassword: z.string().min(8).max(128),
 });
 
+export const forgotPasswordBody = credentials.pick({ email: true });
+
+export const resetPasswordBody = z.object({
+	token: z.string().min(1).max(2048),
+	newPassword: z.string().min(8).max(128),
+});
+
 export const authResponse = z.object({ user: publicUser, token: z.string() });
 
 export const oauthProviderParams = z.object({
