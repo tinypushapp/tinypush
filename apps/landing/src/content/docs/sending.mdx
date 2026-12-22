@@ -69,6 +69,7 @@ Everyone connected to the live stream gets a `toast` event. Handle it with `tp.o
 - **Nothing is stored.** Broadcasts don't appear in the inbox, the unread counts or your notification history, and are never sent as web push.
 - **Delivery is best effort.** Users who are offline or reconnecting miss it, and it is not replayed. For anything people must see, [send it to their ids](#sending-to-many-users) instead.
 - **Smaller payloads.** `payload` and `metadata` together can be at most 4 KB.
+- **Usage.** On hosted plans, each recipient counts towards your monthly notifications.
 
 The response is `{ "recipients": 1234 }`, approximately how many users were connected. `Idempotency-Key` works the same as for single sends.
 

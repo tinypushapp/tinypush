@@ -35,6 +35,18 @@ const messages: Record<string, string> = {
 	cannot_suspend_own_organization: "You can’t suspend your own organization.",
 	cannot_delete_own_organization: "You can’t delete your own organization.",
 	cannot_demote_yourself: "You can’t remove your own admin role.",
+	billing_not_configured:
+		"Billing isn’t available yet. Please try again later.",
+	billing_product_not_configured:
+		"This plan isn’t available yet. Please try again later.",
+	subscription_exists:
+		"You already have a subscription. Use Manage billing to change it.",
+	no_active_subscription: "There is no active subscription to change.",
+	subscription_on_hold:
+		"Your last payment failed. Update your payment method first.",
+	already_on_plan: "You’re already on this plan.",
+	project_limit_exceeded:
+		"You’ve reached your plan’s project limit. Upgrade in Settings to add more.",
 	request_failed: "Couldn’t reach the server. Check your connection.",
 };
 

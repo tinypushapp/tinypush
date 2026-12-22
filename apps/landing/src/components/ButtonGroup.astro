@@ -1,0 +1,68 @@
+---
+interface Action {
+	href: string;
+	label: string;
+}
+
+interface Props {
+	primary: Action;
+	secondary: Action;
+	label: string;
+}
+
+const { primary, secondary, label } = Astro.props;
+---
+
+<div class="tp-btn-group" role="group" aria-label={label}>
+	<a href={primary.href} class="tp-group-btn is-primary">{primary.label}</a>
+	<a href={secondary.href} class="tp-group-btn">{secondary.label}</a>
+</div>
+
+<style>
+	.tp-btn-group {
+		display: inline-grid;
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.tp-group-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		height: 44px;
+		padding: 0 24px;
+		font-size: 15px;
+		line-height: 1;
+		white-space: nowrap;
+		font-weight: 500;
+		color: var(--text);
+		background: var(--card);
+		border: 1px solid var(--border-strong);
+		transition: background-color 150ms ease;
+	}
+
+	/* Share the middle edge so it reads as one 1px line. */
+	.tp-group-btn + .tp-group-btn {
+		border-left: 0;
+	}
+
+	.tp-group-btn:hover {
+		background: var(--surface);
+	}
+
+	.tp-group-btn.is-primary {
+		color: var(--on-dark);
+		background: var(--dark);
+		border-color: var(--dark);
+	}
+
+	.tp-group-btn.is-primary:hover {
+		background: var(--dark-hover);
+	}
+
+	@media (max-width: 479px) {
+		.tp-group-btn {
+			padding: 0 16px;
+			font-size: 14px;
+		}
+	}
+</style>

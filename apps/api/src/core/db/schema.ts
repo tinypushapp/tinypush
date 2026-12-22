@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+	boolean,
 	index,
 	integer,
 	jsonb,
@@ -33,6 +34,18 @@ export const organizations = pgTable("organizations", {
 	// Orgs from the free early preview keep its limits until this date
 	// (at least 30 days' notice was promised). Null for newer orgs.
 	previewUntil: timestamp("preview_until", { withTimezone: true }),
+	allowOverage: boolean("allow_overage").notNull().default(false),
+	billingCustomerId: text("billing_customer_id"),
+	// The one Dodo subscription that decides `plan`. Kept while it is on hold
+	// or paused (it can resume), cleared once it has ended.
+	billingSubscriptionId: text("billing_subscription_id"),
+	// Dodo's timestamp of the last applied event, to skip late deliveries.
+	billingEventAt: timestamp("billing_event_at", { withTimezone: true }),
+	// Payment failed: the plan is kept for a grace period from this moment.
+	billingOnHoldSince: timestamp("billing_on_hold_since", {
+		withTimezone: true,
+	}),
+	planUpdatedAt: timestamp("plan_updated_at", { withTimezone: true }),
 	// Set by a super admin: API keys, inbox tokens and dashboard access are
 	// refused until cleared. Data is kept.
 	suspendedAt: timestamp("suspended_at", { withTimezone: true }),
@@ -47,6 +60,12 @@ export const usageMonthly = pgTable(
 		organizationId: orgRef(),
 		period: text("period").notNull(), // UTC YYYY-MM
 		notificationsSent: integer("notifications_sent").notNull().default(0),
+		// Sent past the included quota by orgs that allow overage.
+		overageUnits: integer("overage_units").notNull().default(0),
+		// Units covered by the report in flight, and by reports Dodo accepted.
+		// See worker/tasks/report-overage.ts.
+		overageClaimed: integer("overage_claimed").notNull().default(0),
+		overageReported: integer("overage_reported").notNull().default(0),
 		updatedAt: timestamp("updated_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),

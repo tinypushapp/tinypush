@@ -83,6 +83,17 @@ const schema = z.object({
 			(v) => !/localhost/i.test(v),
 			"must not be a localhost address (Apple rejects it)",
 		),
+	// Dodo Payments billing (used only when EDITION=hosted).
+	DODO_PAYMENTS_API_KEY: optionalEnvString(),
+	DODO_PAYMENTS_WEBHOOK_KEY: optionalEnvString(),
+	DODO_PAYMENTS_ENVIRONMENT: z
+		.enum(["test_mode", "live_mode"])
+		.default("test_mode"),
+	DODO_PRO_PRODUCT_ID: optionalEnvString(),
+	DODO_SCALE_PRODUCT_ID: optionalEnvString(),
+	// Usage meter event name. Overage stays unavailable until this is set; the
+	// meter must be a Sum over the `units` property.
+	DODO_OVERAGE_EVENT_NAME: optionalEnvString(),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -143,4 +154,12 @@ export const config = {
 	discordMentionUserId: env.DISCORD_MENTION_USER_ID,
 	alertEnv: env.ALERT_ENV,
 	logDir: env.LOG_DIR,
+	billing: {
+		dodoApiKey: env.DODO_PAYMENTS_API_KEY,
+		dodoWebhookKey: env.DODO_PAYMENTS_WEBHOOK_KEY,
+		dodoEnvironment: env.DODO_PAYMENTS_ENVIRONMENT,
+		proProductId: env.DODO_PRO_PRODUCT_ID,
+		scaleProductId: env.DODO_SCALE_PRODUCT_ID,
+		overageEventName: env.DODO_OVERAGE_EVENT_NAME,
+	},
 };

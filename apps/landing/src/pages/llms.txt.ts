@@ -11,7 +11,7 @@ export const GET: APIRoute = ({ site }) => {
 
 > tinypush is a lightweight API for sending real-time in-app and web push notifications to your users. Your backend sends notifications over a REST API; tinypush stores them and delivers them live to every open browser tab over Server-Sent Events (SSE), sends a web push to subscribed browsers, and replays anything missed after a reconnect.
 
-Status: early preview. The hosted service is live and free during the preview (sign up at the console). Self-hosting is free; the source is at https://github.com/tinypushapp/tinypush. APIs may still change.
+Status: live. Hosted plans start free (Hobby) and scale from $19/month; self-hosting is free with the source at https://github.com/tinypushapp/tinypush.
 
 Key facts:
 - Send: \`POST /v1/notifications\` with an API key from your backend. Idempotency keys and cursor pagination are supported.
@@ -36,7 +36,7 @@ Key facts:
 - [Alerts from scripts and servers](${url("/docs/alerts/")}): cron, uptime, job and error alerts
 - [API reference](${API_DOCS_URL}): every integration endpoint
 - [Use cases](${url("/use-cases/")}): what you can build, with implementation strategies
-- [Pricing](${url("/pricing/")}): free during early preview
+- [Pricing](${url("/pricing/")}): hosted plans from $0/month and free self-hosting
 - [Changelog](${url("/changelog/")}): release notes
 - [About](${url("/about/")}): the team and why tinypush exists
 

@@ -70,13 +70,24 @@ export const isHostedEdition = (edition: Edition = config.edition) =>
 export const currentPeriod = (now = new Date()) =>
 	now.toISOString().slice(0, 7);
 
+/** Days a paid plan is kept after a failed payment puts it on hold. */
+export const ON_HOLD_GRACE_DAYS = 7;
+/** Days after a plan change before its (possibly shorter) retention applies. */
+export const RETENTION_GRACE_DAYS = 14;
+
+/** Overage can be sold only once Dodo and its usage meter are configured. */
+export const isOverageConfigured = (edition: Edition = config.edition) =>
+	isHostedEdition(edition) &&
+	Boolean(config.billing.dodoApiKey && config.billing.overageEventName);
+
 export interface OrgPlanState {
 	plan: PlanName;
+	allowOverage: boolean;
 	previewUntil: Date | null;
 }
 
 export function limitsForOrg(
-	{ plan, previewUntil }: OrgPlanState,
+	{ plan, previewUntil }: Pick<OrgPlanState, "plan" | "previewUntil">,
 	edition: Edition = config.edition,
 ): PlanLimits {
 	if (!isHostedEdition(edition)) return UNLIMITED_LIMITS;
@@ -104,13 +115,17 @@ export async function getOrgPlanState(
 		const [row] = await conn
 			.select({
 				plan: schema.organizations.plan,
+				allowOverage: schema.organizations.allowOverage,
 				previewUntil: schema.organizations.previewUntil,
 			})
 			.from(schema.organizations)
 			.where(eq(schema.organizations.id, organizationId));
-		return row ?? { plan: "free", previewUntil: null };
+		return row ?? { plan: "free", allowOverage: false, previewUntil: null };
 	});
 }
+
+const canUseOverage = (state: OrgPlanState, edition: Edition) =>
+	state.plan !== "free" && state.allowOverage && isOverageConfigured(edition);
 
 /**
  * Fast-fail guard run before inserting notifications so orgs already known to
@@ -131,6 +146,7 @@ export async function assertNotOverLimit(
 
 	if (amount === undefined || amount <= 0) return;
 	const state = await getOrgPlanState(organizationId, tx);
+	if (canUseOverage(state, edition)) return;
 	const limit = limitsForOrg(state, edition).monthlyNotifications;
 	if (limit !== null && amount > limit) {
 		throw new LimitExceededError(429, "monthly_notification_limit_exceeded");
@@ -141,6 +157,8 @@ export async function assertNotOverLimit(
  * Atomically increments monthly notification usage inside the caller's
  * transaction using a single conditional upsert (`setWhere`). Call as late as
  * possible before commit to minimize row-lock hold time on `usage_monthly`.
+ * Paid orgs that allow overage are never rejected: units past the quota add up
+ * in `overage_units`, which a cron job reports to Dodo.
  * No-op in self-hosted mode.
  */
 export async function recordAndCheckNotifications(
@@ -156,6 +174,28 @@ export async function recordAndCheckNotifications(
 	if (limit === null) return;
 
 	const period = currentPeriod();
+	const { usageMonthly } = schema;
+
+	if (canUseOverage(state, edition)) {
+		await tx
+			.insert(usageMonthly)
+			.values({
+				organizationId,
+				period,
+				notificationsSent: amount,
+				overageUnits: Math.max(0, amount - limit),
+			})
+			.onConflictDoUpdate({
+				target: [usageMonthly.organizationId, usageMonthly.period],
+				set: {
+					notificationsSent: sql`${usageMonthly.notificationsSent} + ${amount}`,
+					overageUnits: sql`${usageMonthly.overageUnits} + greatest(0, least(${amount}, ${usageMonthly.notificationsSent} + ${amount} - ${limit}))`,
+					updatedAt: sql`now()`,
+				},
+			});
+		return;
+	}
+
 	// ON CONFLICT ... DO UPDATE ... setWhere does not run on initial INSERT.
 	if (amount > limit) {
 		throw new LimitExceededError(429, "monthly_notification_limit_exceeded");
@@ -208,4 +248,18 @@ export async function assertCanCreateProject(
 	if ((row?.total ?? 0) >= maxProjects) {
 		throw new LimitExceededError(403, "project_limit_exceeded");
 	}
+}
+
+/**
+ * Concurrent stream limit for an org, or null when unlimited. Returns the
+ * number so the caller can compare and add the stream without an `await` in
+ * between, which would let simultaneous connections slip past.
+ */
+export async function maxConcurrentSse(
+	organizationId: string,
+	edition: Edition = config.edition,
+): Promise<number | null> {
+	if (!isHostedEdition(edition)) return null;
+	const state = await getOrgPlanState(organizationId);
+	return limitsForOrg(state, edition).maxConcurrentSse;
 }

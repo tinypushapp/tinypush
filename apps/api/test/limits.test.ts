@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/core/config.js", () => ({
-	config: { edition: "hosted" },
+	config: { edition: "hosted", billing: {} },
 }));
 
 vi.mock("../src/core/db/index.js", () => ({

@@ -1,5 +1,6 @@
 import type { z } from "zod";
-import { openSse } from "../../../realtime/sse.js";
+import { LimitExceededError, maxConcurrentSse } from "../../../core/limits.js";
+import { openSse, sseRetryMs } from "../../../realtime/sse.js";
 import type { EndUserAuth } from "../../http/auth-context.js";
 import { getHub } from "../../realtime.js";
 import * as inbox from "./queries.js";
@@ -29,8 +30,14 @@ export async function streamInbox({
 	res: Parameters<typeof openSse>[1];
 }) {
 	const lastEventId = req.get("last-event-id") ?? query.since;
-	const sse = openSse(req, res);
-	getHub(req).add(auth, sse);
+	const hub = getHub(req);
+	const maxSse = await maxConcurrentSse(auth.organizationId);
+	// No `await` from this check to hub.add. Counts this API process only.
+	if (maxSse !== null && hub.connectionsForOrg(auth.organizationId) >= maxSse) {
+		throw new LimitExceededError(429, "sse_connection_limit_exceeded");
+	}
+	const sse = openSse(req, res, { retryMs: sseRetryMs(hub.size) });
+	hub.add(auth, sse);
 
 	if (lastEventId) {
 		for (const item of await inbox.itemsAfter(

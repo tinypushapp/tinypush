@@ -7,7 +7,7 @@ export interface Faq {
 export const FAQS: Faq[] = [
 	{
 		q: "Is tinypush an open-source alternative to Knock or Novu?",
-		a: "For in-app and web push notifications, yes. tinypush stays small on purpose: a notification inbox with live delivery, web push, unread/unseen counts, and an OpenAPI-generated SDK. There are no workflows, templates, email or SMS, and it is still an early preview.",
+		a: "For in-app and web push notifications, yes. tinypush stays small on purpose: a notification inbox with live delivery, web push, unread/unseen counts, and an OpenAPI-generated SDK. There are no workflows, templates, email or SMS.",
 	},
 	{
 		q: "Do my users get notified when the app is closed?",
@@ -23,6 +23,6 @@ export const FAQS: Faq[] = [
 	},
 	{
 		q: "How much does it cost? Can I self-host?",
-		a: "tinypush is free during the early preview. Self-hosting is free too: the source is on GitHub at github.com/tinypushapp/tinypush.",
+		a: "tinypush starts free on the Hobby plan (25,000 notifications/month), with paid plans from $19/month. Self-hosting is free too: the source is on GitHub at github.com/tinypushapp/tinypush.",
 	},
 ];
