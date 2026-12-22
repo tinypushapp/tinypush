@@ -1,0 +1,394 @@
+---
+const PRESETS = [
+	{
+		label: "Order",
+		title: "Order #1042 shipped",
+		body: "It should arrive tomorrow before noon.",
+	},
+	{
+		label: "Mention",
+		title: "Priya mentioned you",
+		body: "“Can you check the launch copy before 5?”",
+	},
+	{
+		label: "Billing",
+		title: "Invoice paid",
+		body: "We received $49.00 for the Pro plan.",
+	},
+];
+const first = PRESETS[0];
+---
+
+<div class="tp-live" data-live-demo>
+	<div class="tp-live-grid">
+		<form class="tp-live-panel tp-live-send" data-composer>
+			<div class="tp-live-bar">
+				<span class="tp-live-kicker">Your backend</span>
+			</div>
+			<div class="tp-live-body">
+				<div class="tp-live-presets" role="group" aria-label="Example notifications">
+					{PRESETS.map((preset, index) => (
+						<button
+							type="button"
+							data-title={preset.title}
+							data-body={preset.body}
+							aria-pressed={index === 0 ? "true" : "false"}
+						>
+							{preset.label}
+						</button>
+					))}
+				</div>
+				<label class="tp-live-label" for="tp-live-title">Title</label>
+				<input id="tp-live-title" class="tp-live-input" value={first.title} maxlength="80" autocomplete="off" required />
+				<pre class="tp-live-code"><code>{`POST /v1/notifications
+{
+  "userIds": ["user_42"],
+  "payload": {
+    "title": `}<span data-code-title>{JSON.stringify(first.title)}</span>{`
+  }
+}`}</code></pre>
+				<button type="submit" class="tp-live-submit">Send notification</button>
+			</div>
+		</form>
+
+		<div class="tp-live-panel tp-live-app">
+			<div class="tp-live-bar">
+				<span class="tp-live-kicker">Your app · tab 1</span>
+				<tinypush-inbox data-tab="1"></tinypush-inbox>
+			</div>
+			<div class="tp-live-page" aria-hidden="true">
+				<span class="is-title"></span><span></span><span></span><span class="is-short"></span>
+			</div>
+		</div>
+
+		<div class="tp-live-panel tp-live-other">
+			<div class="tp-live-bar">
+				<span class="tp-live-kicker">Your app · tab 2</span>
+				<tinypush-inbox data-tab="2" align="right"></tinypush-inbox>
+			</div>
+			<div class="tp-live-page" aria-hidden="true">
+				<span class="is-title"></span><span class="is-short"></span>
+			</div>
+			<p class="tp-live-toast" data-toast role="status"></p>
+		</div>
+	</div>
+	<p class="tp-live-note">
+		This is the real <a href="/docs/sdk/inbox"><code>&lt;tinypush-inbox&gt;</code></a> on sample data. It runs in your browser, and nothing is sent.
+	</p>
+</div>
+
+<script>
+	import { defineInbox } from "@tinypush/inbox";
+	import { createDemoInbox, createDemoItem } from "../lib/demoInbox";
+
+	const TOAST_MS = 3500;
+
+	// Called explicitly: a bare import of the package source is tree-shaken from
+	// the build, because its package.json only lists dist files as side effects.
+	defineInbox();
+
+	function initLiveInbox(root: HTMLElement) {
+		const composer = root.querySelector<HTMLFormElement>("[data-composer]");
+		const input = root.querySelector<HTMLInputElement>("#tp-live-title");
+		const codeTitle = root.querySelector<HTMLElement>("[data-code-title]");
+		const toast = root.querySelector<HTMLElement>("[data-toast]");
+		const presets = [...root.querySelectorAll<HTMLButtonElement>("[data-title]")];
+		if (!composer || !input || !codeTitle || !toast) return;
+
+		const demo = createDemoInbox([
+			createDemoItem("seed-1", { title: "Sam approved your expense", body: "Team dinner, $240." }, 4),
+			createDemoItem("seed-2", { title: "Your export is ready", body: "customers.csv has 1,204 rows." }, 38),
+			createDemoItem("seed-3", { title: "New sign-in from Firefox on Linux", body: "If this wasn't you, change your password." }, 190, true),
+		]);
+		for (const inbox of root.querySelectorAll("tinypush-inbox")) inbox.client = demo.createClient();
+
+		const showTitle = () => {
+			codeTitle.textContent = JSON.stringify(input.value);
+		};
+		const selectPreset = (selected?: HTMLButtonElement) => {
+			for (const preset of presets) preset.setAttribute("aria-pressed", String(preset === selected));
+		};
+
+		for (const preset of presets) {
+			preset.addEventListener("click", () => {
+				input.value = preset.dataset.title ?? "";
+				selectPreset(preset);
+				showTitle();
+			});
+		}
+		input.addEventListener("input", () => {
+			selectPreset();
+			showTitle();
+		});
+
+		// The popover closes on an outside mousedown. Keep it open while composing,
+		// so visitors see the notification land in the list.
+		composer.addEventListener("mousedown", (e) => e.stopPropagation());
+		composer.addEventListener("submit", (e) => {
+			e.preventDefault();
+			const preset = presets.find((p) => p.getAttribute("aria-pressed") === "true");
+			demo.send({ title: input.value, body: preset?.dataset.body });
+		});
+
+		let hideToast = 0;
+		demo.onNotification((item) => {
+			toast.textContent = item.payload.title ?? "";
+			toast.classList.add("is-shown");
+			clearTimeout(hideToast);
+			hideToast = window.setTimeout(() => toast.classList.remove("is-shown"), TOAST_MS);
+		});
+
+		// Start with the first tab's inbox open. The element renders in a microtask.
+		if (matchMedia("(min-width: 900px)").matches)
+			requestAnimationFrame(() => {
+				root
+					.querySelector("tinypush-inbox[data-tab='1']")
+					?.shadowRoot?.querySelector<HTMLButtonElement>(".trigger")
+					?.click();
+			});
+	}
+
+	const demoRoot = document.querySelector<HTMLElement>("[data-live-demo]");
+	if (demoRoot) initLiveInbox(demoRoot);
+</script>
+
+<style>
+	.tp-live {
+		width: 100%;
+		max-width: 960px;
+		text-align: left;
+	}
+
+	.tp-live-grid {
+		display: grid;
+		gap: 14px;
+		padding: 14px;
+		background: var(--stage);
+		border-radius: 16px;
+	}
+
+	@media (min-width: 900px) {
+		.tp-live-grid {
+			grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+			grid-template-rows: auto 1fr;
+			gap: 20px;
+			padding: 28px;
+		}
+
+		.tp-live-app {
+			grid-column: 2;
+			grid-row: 1 / span 2;
+			min-height: 500px;
+		}
+	}
+
+	.tp-live-panel {
+		position: relative;
+		background: var(--card);
+		border: 1px solid var(--stage-edge);
+		border-radius: 12px;
+		box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+	}
+
+	/* Above the panels below it, so an open inbox covers them. */
+	.tp-live-app {
+		z-index: 2;
+	}
+
+	.tp-live-other {
+		min-height: 128px;
+		z-index: 1;
+	}
+
+	.tp-live-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 48px;
+		padding: 4px 10px 4px 16px;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.tp-live-kicker {
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--text-secondary);
+	}
+
+	.tp-live-body {
+		padding: 16px;
+	}
+
+	.tp-live-presets {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-bottom: 14px;
+	}
+
+	.tp-live-presets button {
+		padding: 5px 11px;
+		font-size: 13px;
+		color: var(--text-secondary);
+		background: transparent;
+		border: 1px solid var(--border-strong);
+		border-radius: 999px;
+		cursor: pointer;
+	}
+
+	.tp-live-presets button[aria-pressed="true"] {
+		color: var(--accent-muted);
+		background: var(--accent-tint);
+		border-color: rgb(255 103 0 / 0.4);
+	}
+
+	.tp-live-label {
+		display: block;
+		margin-bottom: 6px;
+		font-size: 13px;
+		color: var(--text-secondary);
+	}
+
+	.tp-live-input {
+		width: 100%;
+		height: 40px;
+		padding: 0 12px;
+		font: inherit;
+		/* 16px keeps iOS from zooming in on focus. */
+		font-size: 16px;
+		color: var(--text);
+		background: var(--bg);
+		border: 1px solid var(--border-strong);
+		border-radius: 8px;
+	}
+
+	.tp-live-code {
+		margin: 12px 0;
+		padding: 12px;
+		overflow-x: auto;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		line-height: 1.6;
+		color: var(--text-secondary);
+		background: var(--surface-elevated);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+	}
+
+	.tp-live-code span {
+		color: var(--success);
+	}
+
+	.tp-live-submit {
+		width: 100%;
+		height: 42px;
+		font-size: 15px;
+		font-weight: 500;
+		color: var(--on-dark);
+		background: var(--dark);
+		border: 0;
+		border-radius: 8px;
+		cursor: pointer;
+	}
+
+	.tp-live-submit:hover {
+		background: var(--dark-hover);
+	}
+
+	.tp-live-presets button:focus-visible,
+	.tp-live-input:focus-visible,
+	.tp-live-submit:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	.tp-live-page {
+		display: grid;
+		gap: 10px;
+		padding: 20px 16px;
+	}
+
+	.tp-live-page span {
+		height: 10px;
+		background: var(--surface);
+		border-radius: 5px;
+	}
+
+	.tp-live-page .is-title {
+		width: 40%;
+		height: 16px;
+	}
+
+	.tp-live-page .is-short {
+		width: 65%;
+	}
+
+	.tp-live-toast {
+		position: absolute;
+		right: 12px;
+		bottom: 12px;
+		max-width: calc(100% - 24px);
+		margin: 0;
+		padding: 9px 14px;
+		overflow: hidden;
+		font-size: 13px;
+		font-weight: 500;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--on-dark);
+		background: var(--dark);
+		border-radius: 8px;
+		opacity: 0;
+		transform: translateY(6px);
+		transition:
+			opacity 180ms ease,
+			transform 180ms ease;
+	}
+
+	.tp-live-toast.is-shown {
+		opacity: 1;
+		transform: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tp-live-toast {
+			transition: none;
+		}
+	}
+
+	.tp-live-note {
+		margin: 14px 0 0;
+		font-size: 13px;
+		text-align: center;
+		color: var(--text-muted);
+	}
+
+	.tp-live-note a {
+		color: var(--text-secondary);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	.tp-live-note code {
+		font-family: var(--font-mono);
+		font-size: 12px;
+	}
+
+	tinypush-inbox {
+		/* Reserves the bell's space until the script loads. */
+		min-width: 38px;
+		min-height: 38px;
+		--tp-width: min(380px, calc(100vw - 82px));
+		--tp-accent: var(--accent-muted);
+		--tp-badge-bg: var(--accent);
+		--tp-badge-fg: #0a0a0a;
+		--tp-max-height: 420px;
+	}
+
+	:global(:root[data-theme="dark"]) tinypush-inbox {
+		--tp-fg: #fafafa;
+		--tp-muted: #a1a1aa;
+		--tp-bg: #161618;
+		--tp-border: #2a2a2e;
+	}
+</style>

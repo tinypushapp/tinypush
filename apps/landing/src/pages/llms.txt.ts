@@ -19,7 +19,7 @@ Key facts:
 - Durability: every notification is written to Postgres before it is pushed. On reconnect, the stream replays missed notifications using \`Last-Event-ID\`.
 - Web push: browsers that subscribe get a push notification even when the app is closed.
 - Multi-tab: read state and unread badges stay in sync across every open tab.
-- Headless: payloads are opaque JSON (up to 16 KB), rendered with your own UI components.
+- UI: a drop-in bell and inbox (\`<tinypush-inbox>\` from \`@tinypush/inbox\`), React hooks (\`@tinypush/react\`) and a framework-free client (\`@tinypush/js\`), or your own UI. Payloads are any JSON up to 16 KB.
 - Stack: Node.js and TypeScript API, a background worker, Postgres (LISTEN/NOTIFY for fan-out). No Redis required.
 - Scope: in-app and web push notifications only. No email, SMS, workflows or templates, unlike Knock or Novu.
 

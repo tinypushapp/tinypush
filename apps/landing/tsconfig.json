@@ -1,5 +1,11 @@
 {
 	"extends": "astro/tsconfigs/strict",
+	"compilerOptions": {
+		"paths": {
+			"@tinypush/js": ["../../packages/js/src/index.ts"],
+			"@tinypush/inbox": ["../../packages/inbox/src/index.ts"]
+		}
+	},
 	"include": [".astro/types.d.ts", "**/*"],
 	"exclude": ["dist"]
 }

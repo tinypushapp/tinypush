@@ -1,28 +1,41 @@
 ---
 import Prose from "../components/Prose.astro";
 import PageLayout from "../layouts/PageLayout.astro";
-import { CONTACT_EMAIL, LEGAL_UPDATED } from "../lib/site";
+import { CONTACT_EMAIL, GITHUB_URL, LEGAL_UPDATED } from "../lib/site";
 ---
 
 <PageLayout
 	title="Terms of Service"
-	description="The terms for using the tinypush website and how they relate to the self-hosted tinypush software, which is in early preview."
+	description="The terms for using the tinypush website and hosted service, including accounts, acceptable use, plans, limits and cancellation."
 	eyebrow="Legal"
 	heading="Terms of Service"
 	lede={`Last updated ${LEGAL_UPDATED}`}
 >
 	<Prose>
 		<h2>Agreement</h2>
-		<p>These terms apply to your use of this website. By using it, you agree to them.</p>
+		<p>These terms apply to this website and to the hosted tinypush service. By using either, you agree to them.</p>
 
-		<h2>The software</h2>
-		<p>The tinypush source code is published at https://github.com/tinypushapp/tinypush; your use of the self-hosted software is governed by the license in that repository, not by these terms.</p>
+		<h2>Self-hosted software</h2>
+		<p>The tinypush source code is published on <a href={GITHUB_URL}>GitHub</a> under the MIT license. That license, not these terms, governs your use of the software on your own servers.</p>
 
-		<h2>Hosted service</h2>
-		<p>Hosted plans are billed via Dodo Payments and subject to the usage limits shown on the pricing page.</p>
+		<h2>Your account</h2>
+		<p>Keep your password and API keys secret. You are responsible for what is done with them. If a key leaks, revoke it in the dashboard.</p>
 
-		<h2>Website content</h2>
-		<p>Content on this website is provided "as is" for information only, without warranties of any kind. To the fullest extent permitted by law, we are not liable for any loss arising from its use.</p>
+		<h2>Acceptable use</h2>
+		<p>Don't use the hosted service to send spam, malware, phishing or anything illegal, to notify people who haven't agreed to it, or to disrupt the service or get around its limits. We may suspend an account that does.</p>
+
+		<h2>Your data</h2>
+		<p>The content you send stays yours. You allow us to store and deliver it so that we can run the service, and you confirm that you have the right to send it. The <a href="/privacy">privacy policy</a> explains what we keep and for how long.</p>
+
+		<h2>Plans, limits and payment</h2>
+		<p>Each plan's limits are on the <a href="/pricing">pricing page</a>. When you reach your monthly limit, new sends are refused unless you have turned on pay-as-you-go overages. Notifications older than your plan's retention period are deleted.</p>
+		<p>Paid plans are monthly subscriptions, billed through Dodo Payments. You can cancel at any time from the customer portal in Settings. If a payment fails, we keep your plan for a 7-day grace period and then move you to the free plan.</p>
+
+		<h2>Availability</h2>
+		<p>We work to keep the service running, but we don't promise a specific uptime. Features and APIs may change, and we list changes in the <a href="/changelog">changelog</a>.</p>
+
+		<h2>No warranty</h2>
+		<p>This website and the hosted service are provided "as is", without warranties of any kind. To the fullest extent permitted by law, we are not liable for any loss arising from their use.</p>
 
 		<h2>Changes</h2>
 		<p>We may update these terms. We will post changes here and update the date above.</p>

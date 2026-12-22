@@ -6,27 +6,70 @@ import { CONTACT_EMAIL, LEGAL_UPDATED } from "../lib/site";
 
 <PageLayout
 	title="Privacy Policy"
-	description="How the tinypush website handles your data: no cookies, no analytics or ad trackers, and nothing collected from self-hosted deployments."
+	description="What tinypush collects on its website and hosted service, who processes it, how long it is kept, and how to have it deleted."
 	eyebrow="Legal"
 	heading="Privacy Policy"
 	lede={`Last updated ${LEGAL_UPDATED}`}
 >
 	<Prose>
-		<h2>Who we are</h2>
-		<p>tinypush is an open-source, self-hosted in-app notification service. This policy covers this website. We do not currently run a hosted version of tinypush.</p>
+		<h2>Who this covers</h2>
+		<p>This policy covers the tinypush website (tinypush.app) and the hosted service: the dashboard at console.tinypush.app and the API at api.tinypush.app. If you run tinypush yourself, see <a href="#self-hosted">Self-hosted deployments</a>.</p>
 
-		<h2>What we collect</h2>
-		<p>This website is static. It sets no cookies and runs no analytics or advertising trackers. Our hosting provider may keep standard request logs, such as IP address and browser type, for security and reliability.</p>
-		<p>The site loads fonts from Google Fonts, which receives your IP address when fonts are fetched. Team avatars are loaded from GitHub.</p>
+		<h2>This website</h2>
+		<p>The website is static. We set no cookies on it and run no analytics or advertising trackers. It remembers your light or dark theme in your browser. Fonts are loaded from Google Fonts and team avatars from GitHub, so both receive your IP address.</p>
 
-		<h2>Self-hosted deployments</h2>
-		<p>When you run tinypush on your own infrastructure, all data, including your users and their notifications, stays with you. We receive none of it.</p>
+		<h2>Your account</h2>
+		<p>When you sign up for the hosted service, we store:</p>
+		<ul>
+			<li>your email address and organization name</li>
+			<li>a hash of your password, or your Google or GitHub account id if you sign in that way</li>
+			<li>your answers to the onboarding questions, if you give them</li>
+			<li>your plan, monthly usage and billing references. Card details go to our payment provider, and we never see them.</li>
+		</ul>
+		<p>The dashboard keeps you signed in with a token in your browser's local storage.</p>
+
+		<h2>Data you send through tinypush</h2>
+		<p>If you use the hosted service to notify your own users, we store and process that data for you:</p>
+		<ul>
+			<li>the user ids you choose, and the notification content and metadata you send</li>
+			<li>when each notification was seen, read or archived</li>
+			<li>which user ids are connected to the live stream right now</li>
+			<li>browser push subscriptions, for users who turn on web push</li>
+		</ul>
+		<p>We use it to deliver notifications and to run and fix the service. We don't sell it or use it for advertising. You decide what goes into a notification, so please leave out sensitive personal data, and tell your own users that you use tinypush.</p>
+
+		<h2>Logs</h2>
+		<p>We log requests that change data, fail or are slow. Logs of failed requests include the IP address, browser type and the request's contents, with passwords, keys and tokens removed. We use them for security and debugging.</p>
+
+		<h2>Who processes data for us</h2>
+		<ul>
+			<li><strong>Amazon Web Services</strong> hosts the API, the database and backups.</li>
+			<li><strong>Cloudflare</strong> serves the website and dashboard, sits in front of the API, and checks sign-ups for bots.</li>
+			<li><strong>Dodo Payments</strong> handles checkout, subscriptions and invoices.</li>
+			<li><strong>Google and GitHub</strong>, if you choose to sign in with them. Google also serves our fonts.</li>
+			<li><strong>Browser push services</strong> run by Google, Mozilla, Apple and others deliver web pushes. Their content is encrypted for the recipient's browser.</li>
+			<li><strong>Discord</strong> receives our internal error alerts, which can include details of the request that failed.</li>
+		</ul>
+
+		<h2>How long we keep it</h2>
+		<ul>
+			<li><strong>Notifications:</strong> 14 days on Hobby, 90 days on Pro and 365 days on Scale, then they are deleted. Accounts from the early preview keep theirs until their notice period ends, and we wait 14 days after a plan change before applying a new limit.</li>
+			<li><strong>Projects:</strong> deleting a project in the dashboard deletes its notifications, API keys and push subscriptions.</li>
+			<li><strong>Accounts:</strong> kept until you ask us to delete them.</li>
+			<li><strong>Logs and backups:</strong> kept for a limited time, so deleted data can remain in them until they expire.</li>
+		</ul>
+
+		<h2>Your choices</h2>
+		<p>Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to get a copy of your data, correct it, or delete your account. If you received a notification from an app that uses tinypush, please contact that app first, because it controls that data.</p>
+
+		<h2 id="self-hosted">Self-hosted deployments</h2>
+		<p>When you run tinypush on your own infrastructure, your users and their notifications stay with you. We receive none of it.</p>
 
 		<h2>If you email us</h2>
 		<p>We use your email address and message only to reply to you.</p>
 
 		<h2>Changes</h2>
-		<p>If we launch a hosted service, we will update this policy before it goes live and change the date above.</p>
+		<p>We will post changes here and update the date above.</p>
 
 		<h2>Contact</h2>
 		<p>Questions about this policy: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>

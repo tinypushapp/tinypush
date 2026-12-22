@@ -18,21 +18,23 @@ const schema = [
 		"@context": "https://schema.org",
 		"@type": "ItemList",
 		name: "tinypush use cases",
-		itemListElement: USE_CASES.map((u, i) => ({
-			"@type": "ListItem",
-			position: i + 1,
-			name: u.title,
-			url: new URL(`/use-cases/${u.slug}/`, Astro.site).href,
-		})),
+		itemListElement: groups
+			.flatMap((g) => g.items)
+			.map((u, i) => ({
+				"@type": "ListItem",
+				position: i + 1,
+				name: u.title,
+				url: new URL(`/use-cases/${u.slug}/`, Astro.site).href,
+			})),
 	},
 ];
 ---
 
 <PageLayout
-	title="Use Cases: Push Notification API for Alerts, Webhooks & Apps"
-	description="What you can build with tinypush: uptime and cron alerts, job failure and error notifications, webhook and Stripe alerts, AI agent approvals, and in-app notification centers."
+	title="Use Cases: In-App Notifications, Alerts & Webhooks"
+	description="What you can build with tinypush: in-app notification centers, order updates and approvals, plus uptime, cron, error, Stripe and AI agent alerts."
 	eyebrow="Use cases"
-	heading="One API call. Any alert, anywhere."
+	heading="Notify your users, or yourself."
 	lede="If your code knows something, tinypush can tell a person about it: live in the browser, in an inbox that survives reconnects, and as web push when the tab is closed. Here's what developers build with it."
 	schema={schema}
 >

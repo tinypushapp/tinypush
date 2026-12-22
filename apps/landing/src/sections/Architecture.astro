@@ -84,10 +84,29 @@ const pillars = [
 				</div>
 			))}
 		</div>
+
+		<p class="tp-arch-proof">
+			We load-tested our stream code to 40,000 idle connections in one Node.js process, at about 14 KB each.{" "}
+			<a href="/blog/sse-memory-per-connection">Read the results</a>
+		</p>
 	</div>
 </section>
 
 <style>
+	.tp-arch-proof {
+		margin: 28px 0 0;
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--text-secondary);
+	}
+
+	.tp-arch-proof a {
+		color: var(--accent-muted);
+		font-weight: 500;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
 	.tp-arch-wrap {
 		padding: 48px 24px 64px;
 	}

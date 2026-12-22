@@ -6,6 +6,11 @@ export const USE_CASE_GROUPS: Record<
 	UseCaseGroup,
 	{ title: string; blurb: string }
 > = {
+	product: {
+		title: "In-app notifications for your users",
+		blurb:
+			"Give your own users a live notification bell, inbox and web push without building the real-time stack.",
+	},
 	monitoring: {
 		title: "Monitoring & DevOps alerts",
 		blurb:
@@ -15,11 +20,6 @@ export const USE_CASE_GROUPS: Record<
 		title: "Business events & webhooks",
 		blurb:
 			"Turn webhooks and app events into instant alerts: new sales, signups, leads and anything your agents or scrapers find.",
-	},
-	product: {
-		title: "In-app notifications for your users",
-		blurb:
-			"Give your own users a live notification bell, inbox and web push without building the real-time stack.",
 	},
 };
 

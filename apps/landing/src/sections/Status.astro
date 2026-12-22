@@ -5,14 +5,18 @@ const rows = [
 	{
 		name: "Managed cloud",
 		detail: "Hosted API, worker and database",
-		value: "Available · free to start",
+		value: "Free to start",
 	},
 	{
 		name: "Self-hosted",
 		detail: "Run the API, worker and Postgres yourself",
 		value: "Source on GitHub",
 	},
-	{ name: "Pricing", detail: "Plans and limits", value: "From $0 / month" },
+	{
+		name: "Paid plans",
+		detail: "Higher limits, longer history",
+		value: "From $19 / month",
+	},
 	{ name: "License", detail: "Open-source license", value: "MIT" },
 ];
 ---
@@ -21,12 +25,12 @@ const rows = [
 	<div class="tp-container tp-pricing-grid">
 		<div data-reveal="pending" class="tp-pricing-left">
 			<div class="tp-pricing-copy">
-				<span class="tp-eyebrow tp-fade">Status</span>
+				<span class="tp-eyebrow tp-fade">Hosting</span>
 				<h2 class="tp-heading tp-fade" style="--d: 80ms">
-					Still early. Free to start.
+					Our cloud or your servers.
 				</h2>
 				<p class="tp-pricing-sub tp-fade" style="--d: 160ms">
-					The core works today: send, inbox, live delivery with catch-up, web push, and the dashboard. APIs may still change. The source is public on GitHub, so you can run it yourself.
+					Start on the hosted service, or run the same open-source code yourself with Node and Postgres. tinypush is young and moves quickly, and every change is in the changelog.
 				</p>
 			</div>
 
