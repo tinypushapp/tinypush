@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { ORG_ROLES } from "../../../core/db/schema.js";
 
 export const credentials = z.object({
 	email: z.email().transform((e) => e.toLowerCase()),
 	password: z.string().min(8).max(128),
 });
 
-const personName = z.string().trim().min(1).max(100);
+export const personName = z.string().trim().min(1).max(100);
 
 export const startSignupBody = z.object({
 	name: personName,
@@ -34,7 +35,8 @@ export const publicUser = z.object({
 	id: z.uuid(),
 	email: z.email(),
 	name: z.string().nullable(),
-	organizationId: z.uuid(),
+	organizationId: z.uuid().describe("The organization open in this session"),
+	organizationRole: z.enum(ORG_ROLES),
 	role: z.enum(["member", "admin"]),
 	isSuperAdmin: z.boolean().describe("Can open the admin console"),
 	organizationSuspended: z

@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { CopyCode, ErrorBanner } from "../../../components/shared/index.ts";
 import { DOCS_URL } from "../../../lib/config.ts";
 import { readFormValues } from "../../../lib/form.ts";
+import { useCurrentUser } from "../../admin/index.ts";
 import {
 	useDeleteProject,
 	useProject,
@@ -14,6 +15,7 @@ export function ProjectSettingsPage() {
 	const projectId = useProjectId();
 	const projectQuery = useProject(projectId);
 	const project = projectQuery.data;
+	const me = useCurrentUser();
 	const [confirmName, setConfirmName] = useState("");
 
 	const rename = useUpdateProject(projectId);
@@ -119,47 +121,49 @@ export function ProjectSettingsPage() {
 				</div>
 			</section>
 
-			<section className="tp-card-danger">
-				<div className="tp-card-head">
-					<div>
-						<h2
-							className="tp-card-title"
-							style={{ color: "var(--danger-text)" }}
+			{me.data?.organizationRole === "owner" && (
+				<section className="tp-card-danger">
+					<div className="tp-card-head">
+						<div>
+							<h2
+								className="tp-card-title"
+								style={{ color: "var(--danger-text)" }}
+							>
+								Delete project
+							</h2>
+							<p className="tp-card-desc">
+								Permanently deletes this project, all API keys, and every
+								notification record. Type <strong>{project.name}</strong> to
+								confirm.
+							</p>
+						</div>
+					</div>
+
+					<div className="tp-inline-form">
+						<input
+							className="tp-input"
+							value={confirmName}
+							onChange={(e) => setConfirmName(e.target.value)}
+							placeholder={project.name}
+							aria-label="Confirm project name"
+						/>
+						<button
+							type="button"
+							className="tp-btn tp-btn-danger"
+							disabled={confirmName !== project.name || remove.isPending}
+							onClick={() => remove.mutate()}
 						>
-							Delete project
-						</h2>
-						<p className="tp-card-desc">
-							Permanently deletes this project, all API keys, and every
-							notification record. Type <strong>{project.name}</strong> to
-							confirm.
-						</p>
+							{remove.isPending ? "Deleting..." : "Delete project"}
+						</button>
 					</div>
-				</div>
 
-				<div className="tp-inline-form">
-					<input
-						className="tp-input"
-						value={confirmName}
-						onChange={(e) => setConfirmName(e.target.value)}
-						placeholder={project.name}
-						aria-label="Confirm project name"
-					/>
-					<button
-						type="button"
-						className="tp-btn tp-btn-danger"
-						disabled={confirmName !== project.name || remove.isPending}
-						onClick={() => remove.mutate()}
-					>
-						{remove.isPending ? "Deleting..." : "Delete project"}
-					</button>
-				</div>
-
-				{remove.error && (
-					<div style={{ marginTop: 12 }}>
-						<ErrorBanner error={remove.error} />
-					</div>
-				)}
-			</section>
+					{remove.error && (
+						<div style={{ marginTop: 12 }}>
+							<ErrorBanner error={remove.error} />
+						</div>
+					)}
+				</section>
+			)}
 		</div>
 	);
 }

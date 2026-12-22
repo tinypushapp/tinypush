@@ -1,9 +1,11 @@
 import type { Request } from "express";
+import type { OrgRole } from "../../core/db/schema.js";
 import { HttpError } from "./errors.js";
 
 export interface UserAuth {
 	kind: "user";
 	organizationId: string;
+	organizationRole: OrgRole;
 	userId: string;
 	/** Set by the admin auth mode only. */
 	isSuperAdmin?: boolean;

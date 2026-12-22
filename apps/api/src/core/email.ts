@@ -18,17 +18,20 @@ interface LinkEmail {
 	note: string;
 }
 
+const escapeHtml = (s: string) =>
+	s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 /**
  * One sentence, one button. Never put text a visitor typed (such as a name) in
  * here: the forms accept any address, so that would let strangers send their
- * own words from our domain. It also isn't escaped.
+ * own words from our domain.
  */
 export const sendLinkEmail = (m: LinkEmail) =>
 	sendEmail({
 		to: m.to,
 		subject: m.subject,
 		text: `${m.intro}\n\n${m.link}\n\n${m.note}\n`,
-		html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a;max-width:480px"><p>${m.intro}</p><p><a href="${m.link}" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#1a1a1a;color:#ffffff;text-decoration:none">${m.button}</a></p><p style="color:#666666;font-size:13px">${m.note}</p></div>`,
+		html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a;max-width:480px"><p>${escapeHtml(m.intro)}</p><p><a href="${m.link}" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#1a1a1a;color:#ffffff;text-decoration:none">${m.button}</a></p><p style="color:#666666;font-size:13px">${escapeHtml(m.note)}</p></div>`,
 	});
 
 /** Throws on failure, so the job is retried. */

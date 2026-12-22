@@ -50,6 +50,19 @@ const messages: Record<string, string> = {
 	subscription_on_hold:
 		"Your last payment failed. Update your payment method first.",
 	already_on_plan: "You’re already on this plan.",
+	owner_only: "Only an owner of this organization can do that.",
+	last_owner:
+		"An organization needs an owner. Make someone else an owner first.",
+	already_member: "This person is already on your team.",
+	team_limit_exceeded:
+		"This organization has reached its plan’s team size. An owner can upgrade in Settings.",
+	invitation_just_sent:
+		"An invitation was just sent to this address. Wait a minute before sending another.",
+	too_many_invitations: "Too many invitations sent. Try again in an hour.",
+	invalid_invitation:
+		"This invitation has expired, was cancelled or was already used. Ask for a new one.",
+	invitation_for_someone_else:
+		"This invitation was sent to a different email address.",
 	project_limit_exceeded:
 		"You’ve reached your plan’s project limit. Upgrade in Settings to add more.",
 	request_failed: "Couldn’t reach the server. Check your connection.",

@@ -24,6 +24,7 @@ export const jobs = {
 	 */
 	send_password_reset: z.object({ email: z.email() }),
 	send_signup_link: z.object({ email: z.email(), name: z.string() }),
+	send_invitation: z.object({ invitationId: z.uuid() }),
 } as const;
 
 export type JobName = keyof typeof jobs;

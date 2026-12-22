@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { ApiError, unwrap } from "../../../api.ts";
 import { ErrorBanner } from "../../../components/shared/index.ts";
 import { session } from "../../../session.ts";
+import { entryPath } from "../hooks/useAuthMutation.ts";
 import { AuthBrandPanel } from "./AuthBrandPanel.tsx";
 import "../auth.css";
 
@@ -24,9 +25,7 @@ export function OAuthCallbackPage() {
 			.then((user) => {
 				if (isCancelled) return;
 				queryClient.setQueryData(["me"], user);
-				navigate(user.onboardingCompleted ? "/home" : "/onboarding", {
-					replace: true,
-				});
+				navigate(entryPath(user), { replace: true });
 			})
 			.catch(() => {
 				if (!isCancelled) navigate("/home", { replace: true });

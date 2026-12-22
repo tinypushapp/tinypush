@@ -77,6 +77,8 @@ export const users = pgTable(
 	"users",
 	{
 		id: id(),
+		// The organization opened at sign-in, always one the user is a member of.
+		// The session token says which one is open now.
 		organizationId: orgRef(),
 		email: text("email").notNull().unique(),
 		name: text("name"),
@@ -102,6 +104,44 @@ export const users = pgTable(
 		createdAt: createdAt(),
 	},
 	(t) => [index().on(t.organizationId)],
+);
+
+/** What someone may do in an organization. Unrelated to users.role. */
+export const ORG_ROLES = ["owner", "member"] as const;
+export type OrgRole = (typeof ORG_ROLES)[number];
+
+/** Who belongs to which organization. Every organization keeps an owner. */
+export const memberships = pgTable(
+	"memberships",
+	{
+		organizationId: orgRef(),
+		userId: uuid("user_id")
+			.notNull()
+			.references(() => users.id, { onDelete: "cascade" }),
+		role: text("role", { enum: ORG_ROLES }).notNull(),
+		createdAt: createdAt(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.organizationId, t.userId] }),
+		index().on(t.userId),
+	],
+);
+
+/** Open invitations. Accepting or cancelling one deletes the row. */
+export const invitations = pgTable(
+	"invitations",
+	{
+		id: id(),
+		organizationId: orgRef(),
+		email: text("email").notNull(),
+		role: text("role", { enum: ORG_ROLES }).notNull(),
+		invitedBy: uuid("invited_by").references(() => users.id, {
+			onDelete: "set null",
+		}),
+		expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+		createdAt: createdAt(),
+	},
+	(t) => [uniqueIndex().on(t.organizationId, t.email)],
 );
 
 export const oauthAccounts = pgTable(

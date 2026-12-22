@@ -14,7 +14,7 @@ import { HttpError } from "../../http/errors.js";
 import { getHub } from "../../realtime.js";
 import type { updateOrganizationBody } from "./schemas.js";
 
-const { organizations, projects, usageMonthly, users } = schema;
+const { memberships, organizations, projects, usageMonthly } = schema;
 
 type Organization = typeof organizations.$inferSelect;
 
@@ -50,8 +50,8 @@ async function getOrganizationUsage(org: Organization, concurrentSse: number) {
 			.where(eq(projects.organizationId, organizationId)),
 		db
 			.select({ total: count() })
-			.from(users)
-			.where(eq(users.organizationId, organizationId)),
+			.from(memberships)
+			.where(eq(memberships.organizationId, organizationId)),
 	]);
 
 	const limits = limitsForOrg(org);

@@ -7,6 +7,7 @@ import {
 	TimeDisplay,
 } from "../../../components/shared/index.ts";
 import { readFormValues } from "../../../lib/form.ts";
+import { TeamCard } from "../../team/index.ts";
 import { useOrgSettings } from "../hooks/useOrgSettings.ts";
 import { ChangePasswordCard } from "./ChangePasswordCard.tsx";
 import { PlanBillingCard } from "./PlanBillingCard.tsx";
@@ -19,6 +20,7 @@ export function SettingsPage() {
 		org,
 		billingHistory,
 		user,
+		isOwner,
 		renameOrg,
 		toggleOverage,
 		updatePassword,
@@ -121,11 +123,12 @@ export function SettingsPage() {
 										defaultValue={org.data.name}
 										required
 										maxLength={100}
+										disabled={!isOwner}
 									/>
 									<button
 										type="submit"
 										className="tp-btn"
-										disabled={renameOrg.isPending}
+										disabled={renameOrg.isPending || !isOwner}
 									>
 										{renameOrg.isPending ? "Saving..." : "Rename"}
 									</button>
@@ -138,8 +141,18 @@ export function SettingsPage() {
 					)
 				)}
 
+				{org.data && user.data && (
+					<TeamCard
+						organizationName={org.data.name}
+						memberLimit={org.data.usage.teamMemberLimit}
+						currentUserId={user.data.id}
+						isOwner={isOwner}
+					/>
+				)}
+
 				{org.data?.usage && (
 					<PlanBillingCard
+						canManage={isOwner}
 						usage={org.data.usage}
 						history={billingHistory.data?.items}
 						historyLoading={billingHistory.isLoading}
@@ -187,7 +200,7 @@ export function SettingsPage() {
 								<dt>Email</dt>
 								<dd className="tp-mono">{user.data.email}</dd>
 								<dt>Role</dt>
-								<dd>{user.data.isSuperAdmin ? "Super admin" : "Owner"}</dd>
+								<dd>{isOwner ? "Owner" : "Member"}</dd>
 								<dt>Member since</dt>
 								<dd>
 									<TimeDisplay value={user.data.createdAt} />

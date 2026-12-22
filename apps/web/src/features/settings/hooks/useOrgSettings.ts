@@ -10,15 +10,16 @@ export function useOrgSettings() {
 		queryFn: () => settingsService.getOrganization(),
 	});
 
-	const billingHistory = useQuery({
-		queryKey: ["billing-history"],
-		queryFn: () => settingsService.getBillingHistory(),
-		enabled: org.data?.usage.edition === "hosted",
-	});
-
 	const user = useQuery({
 		queryKey: ["me"],
 		queryFn: () => settingsService.getMe(),
+	});
+	const isOwner = user.data?.organizationRole === "owner";
+
+	const billingHistory = useQuery({
+		queryKey: ["billing-history"],
+		queryFn: () => settingsService.getBillingHistory(),
+		enabled: isOwner && org.data?.usage.edition === "hosted",
 	});
 
 	const renameOrg = useMutation({
@@ -65,6 +66,7 @@ export function useOrgSettings() {
 		org,
 		billingHistory,
 		user,
+		isOwner,
 		renameOrg,
 		toggleOverage,
 		updatePassword,

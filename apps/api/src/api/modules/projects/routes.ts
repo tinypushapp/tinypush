@@ -59,6 +59,7 @@ export const projectRoutes = [
 		tags,
 		auth: "user",
 		params: projectParams,
+		ownerOnly: true,
 		handler: deleteProject,
 	}),
 ];

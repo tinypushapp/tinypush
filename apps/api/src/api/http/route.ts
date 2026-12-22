@@ -5,6 +5,7 @@ import {
 	requireAdmin,
 	requireApiKey,
 	requireEndUser,
+	requireOwner,
 	requireUser,
 } from "../modules/auth/middleware.js";
 import {
@@ -70,6 +71,8 @@ export interface RouteDef<
 	redirect?: boolean;
 	/** user routes only: still answer for a suspended organization (e.g. /v1/me). */
 	allowSuspended?: boolean;
+	/** user routes only: members of the organization who don't own it get a 403. */
+	ownerOnly?: boolean;
 	/** endUser routes only: also accept the token as ?token= (for EventSource). */
 	tokenInQuery?: boolean;
 	handler: (ctx: HandlerContext<B, P, Q, H, A>) => Promise<z.input<R>>;
@@ -93,7 +96,11 @@ export const route = <
 const authMiddleware = (r: AnyRoute) => {
 	switch (r.auth as AuthMode) {
 		case "user":
-			return r.allowSuspended ? [requireUser] : [requireUser, requireActiveOrg];
+			return [
+				requireUser,
+				...(r.allowSuspended ? [] : [requireActiveOrg]),
+				...(r.ownerOnly ? [requireOwner] : []),
+			];
 		case "admin":
 			return [requireUser, requireAdmin];
 		case "apiKey":

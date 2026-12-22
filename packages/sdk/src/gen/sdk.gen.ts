@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { BroadcastNotificationData, BroadcastNotificationErrors, BroadcastNotificationResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ChangePlanData, ChangePlanErrors, ChangePlanResponses, CompleteOnboardingData, CompleteOnboardingErrors, CompleteOnboardingResponses, CompleteSignupData, CompleteSignupErrors, CompleteSignupResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCheckoutSessionData, CreateCheckoutSessionErrors, CreateCheckoutSessionResponses, CreateEndUserTokenData, CreateEndUserTokenErrors, CreateEndUserTokenResponses, CreatePortalSessionData, CreatePortalSessionErrors, CreatePortalSessionResponses, CreateProjectData, CreateProjectEndUserTokenData, CreateProjectEndUserTokenErrors, CreateProjectEndUserTokenResponses, CreateProjectErrors, CreateProjectResponses, DeleteAdminOrganizationData, DeleteAdminOrganizationErrors, DeleteAdminOrganizationResponses, DeleteAdminProjectData, DeleteAdminProjectErrors, DeleteAdminProjectResponses, DeleteNotificationData, DeleteNotificationErrors, DeleteNotificationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeletePushSubscriptionData, DeletePushSubscriptionErrors, DeletePushSubscriptionResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetNotificationData, GetNotificationErrors, GetNotificationResponses, GetOrganizationData, GetOrganizationErrors, GetOrganizationResponses, GetProjectData, GetProjectErrors, GetProjectNotificationData, GetProjectNotificationErrors, GetProjectNotificationResponses, GetProjectPresenceData, GetProjectPresenceErrors, GetProjectPresenceResponses, GetProjectResponses, GetProjectStatsData, GetProjectStatsErrors, GetProjectStatsResponses, GetPushConfigData, GetPushConfigErrors, GetPushConfigResponses, GetSystemHealthData, GetSystemHealthErrors, GetSystemHealthResponses, InboxCountsData, InboxCountsErrors, InboxCountsResponses, ListAdminOrganizationsData, ListAdminOrganizationsErrors, ListAdminOrganizationsResponses, ListAdminProjectsData, ListAdminProjectsErrors, ListAdminProjectsResponses, ListAdminUsersData, ListAdminUsersErrors, ListAdminUsersResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListBillingHistoryData, ListBillingHistoryErrors, ListBillingHistoryResponses, ListInboxData, ListInboxErrors, ListInboxResponses, ListLogsData, ListLogsErrors, ListLogsResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListProjectNotificationsData, ListProjectNotificationsErrors, ListProjectNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectUsersData, ListProjectUsersErrors, ListProjectUsersResponses, LoginData, LoginErrors, LoginResponses, MarkAllInboxData, MarkAllInboxErrors, MarkAllInboxResponses, MeData, MeErrors, MeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, OauthStartData, OauthStartErrors, OauthStartResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, SavePushSubscriptionData, SavePushSubscriptionErrors, SavePushSubscriptionResponses, SendNotificationData, SendNotificationErrors, SendNotificationResponses, SendProjectNotificationData, SendProjectNotificationErrors, SendProjectNotificationResponses, StartSignupData, StartSignupErrors, StartSignupResponses, StreamInboxData, StreamInboxErrors, StreamInboxResponse, StreamInboxResponses, SuspendAdminOrganizationData, SuspendAdminOrganizationErrors, SuspendAdminOrganizationResponses, UnsuspendAdminOrganizationData, UnsuspendAdminOrganizationErrors, UnsuspendAdminOrganizationResponses, UpdateAdminUserData, UpdateAdminUserErrors, UpdateAdminUserResponses, UpdateInboxItemData, UpdateInboxItemErrors, UpdateInboxItemResponses, UpdateOrganizationData, UpdateOrganizationErrors, UpdateOrganizationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses } from './types.gen';
+import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, BroadcastNotificationData, BroadcastNotificationErrors, BroadcastNotificationResponses, CancelInvitationData, CancelInvitationErrors, CancelInvitationResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ChangePlanData, ChangePlanErrors, ChangePlanResponses, CompleteOnboardingData, CompleteOnboardingErrors, CompleteOnboardingResponses, CompleteSignupData, CompleteSignupErrors, CompleteSignupResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCheckoutSessionData, CreateCheckoutSessionErrors, CreateCheckoutSessionResponses, CreateEndUserTokenData, CreateEndUserTokenErrors, CreateEndUserTokenResponses, CreateInvitationData, CreateInvitationErrors, CreateInvitationResponses, CreatePortalSessionData, CreatePortalSessionErrors, CreatePortalSessionResponses, CreateProjectData, CreateProjectEndUserTokenData, CreateProjectEndUserTokenErrors, CreateProjectEndUserTokenResponses, CreateProjectErrors, CreateProjectResponses, DeleteAdminOrganizationData, DeleteAdminOrganizationErrors, DeleteAdminOrganizationResponses, DeleteAdminProjectData, DeleteAdminProjectErrors, DeleteAdminProjectResponses, DeleteNotificationData, DeleteNotificationErrors, DeleteNotificationResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeletePushSubscriptionData, DeletePushSubscriptionErrors, DeletePushSubscriptionResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetInvitationData, GetInvitationErrors, GetInvitationResponses, GetNotificationData, GetNotificationErrors, GetNotificationResponses, GetOrganizationData, GetOrganizationErrors, GetOrganizationResponses, GetProjectData, GetProjectErrors, GetProjectNotificationData, GetProjectNotificationErrors, GetProjectNotificationResponses, GetProjectPresenceData, GetProjectPresenceErrors, GetProjectPresenceResponses, GetProjectResponses, GetProjectStatsData, GetProjectStatsErrors, GetProjectStatsResponses, GetPushConfigData, GetPushConfigErrors, GetPushConfigResponses, GetSystemHealthData, GetSystemHealthErrors, GetSystemHealthResponses, InboxCountsData, InboxCountsErrors, InboxCountsResponses, JoinOrganizationData, JoinOrganizationErrors, JoinOrganizationResponses, LeaveOrganizationData, LeaveOrganizationErrors, LeaveOrganizationResponses, ListAdminOrganizationsData, ListAdminOrganizationsErrors, ListAdminOrganizationsResponses, ListAdminProjectsData, ListAdminProjectsErrors, ListAdminProjectsResponses, ListAdminUsersData, ListAdminUsersErrors, ListAdminUsersResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListBillingHistoryData, ListBillingHistoryErrors, ListBillingHistoryResponses, ListInboxData, ListInboxErrors, ListInboxResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListLogsData, ListLogsErrors, ListLogsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListOrganizationsData, ListOrganizationsErrors, ListOrganizationsResponses, ListProjectNotificationsData, ListProjectNotificationsErrors, ListProjectNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectUsersData, ListProjectUsersErrors, ListProjectUsersResponses, LoginData, LoginErrors, LoginResponses, MarkAllInboxData, MarkAllInboxErrors, MarkAllInboxResponses, MeData, MeErrors, MeResponses, OauthCallbackData, OauthCallbackErrors, OauthCallbackResponses, OauthStartData, OauthStartErrors, OauthStartResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, SavePushSubscriptionData, SavePushSubscriptionErrors, SavePushSubscriptionResponses, SendNotificationData, SendNotificationErrors, SendNotificationResponses, SendProjectNotificationData, SendProjectNotificationErrors, SendProjectNotificationResponses, StartSignupData, StartSignupErrors, StartSignupResponses, StreamInboxData, StreamInboxErrors, StreamInboxResponse, StreamInboxResponses, SuspendAdminOrganizationData, SuspendAdminOrganizationErrors, SuspendAdminOrganizationResponses, SwitchOrganizationData, SwitchOrganizationErrors, SwitchOrganizationResponses, UnsuspendAdminOrganizationData, UnsuspendAdminOrganizationErrors, UnsuspendAdminOrganizationResponses, UpdateAdminUserData, UpdateAdminUserErrors, UpdateAdminUserResponses, UpdateInboxItemData, UpdateInboxItemErrors, UpdateInboxItemResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdateOrganizationData, UpdateOrganizationErrors, UpdateOrganizationResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -120,6 +120,8 @@ export const changePassword = <ThrowOnError extends boolean = false>(options: Op
 
 /**
  * Complete post-signup onboarding
+ *
+ * Organization owners only.
  */
 export const completeOnboarding = <ThrowOnError extends boolean = false>(options: Options<CompleteOnboardingData, ThrowOnError>): RequestResult<CompleteOnboardingResponses, CompleteOnboardingErrors, ThrowOnError> => (options.client ?? client).post<CompleteOnboardingResponses, CompleteOnboardingErrors, ThrowOnError>({
     security: [{
@@ -150,6 +152,8 @@ export const getOrganization = <ThrowOnError extends boolean = false>(options?: 
 
 /**
  * Rename your organization
+ *
+ * Organization owners only.
  */
 export const updateOrganization = <ThrowOnError extends boolean = false>(options: Options<UpdateOrganizationData, ThrowOnError>): RequestResult<UpdateOrganizationResponses, UpdateOrganizationErrors, ThrowOnError> => (options.client ?? client).patch<UpdateOrganizationResponses, UpdateOrganizationErrors, ThrowOnError>({
     security: [{
@@ -166,7 +170,189 @@ export const updateOrganization = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * List the members of your organization
+ */
+export const listMembers = <ThrowOnError extends boolean = false>(options?: Options<ListMembersData, ThrowOnError>): RequestResult<ListMembersResponses, ListMembersErrors, ThrowOnError> => (options?.client ?? client).get<ListMembersResponses, ListMembersErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/organization/members',
+    ...options
+});
+
+/**
+ * Remove a member. API keys keep working
+ *
+ * Organization owners only.
+ */
+export const removeMember = <ThrowOnError extends boolean = false>(options: Options<RemoveMemberData, ThrowOnError>): RequestResult<RemoveMemberResponses, RemoveMemberErrors, ThrowOnError> => (options.client ?? client).delete<RemoveMemberResponses, RemoveMemberErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/organization/members/{userId}',
+    ...options
+});
+
+/**
+ * Change a member's role. An organization keeps at least one owner
+ *
+ * Organization owners only.
+ */
+export const updateMember = <ThrowOnError extends boolean = false>(options: Options<UpdateMemberData, ThrowOnError>): RequestResult<UpdateMemberResponses, UpdateMemberErrors, ThrowOnError> => (options.client ?? client).patch<UpdateMemberResponses, UpdateMemberErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/organization/members/{userId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Leave the organization. Returns a session for your next one
+ */
+export const leaveOrganization = <ThrowOnError extends boolean = false>(options?: Options<LeaveOrganizationData, ThrowOnError>): RequestResult<LeaveOrganizationResponses, LeaveOrganizationErrors, ThrowOnError> => (options?.client ?? client).post<LeaveOrganizationResponses, LeaveOrganizationErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/organization/leave',
+    ...options
+});
+
+/**
+ * List open invitations
+ *
+ * Organization owners only.
+ */
+export const listInvitations = <ThrowOnError extends boolean = false>(options?: Options<ListInvitationsData, ThrowOnError>): RequestResult<ListInvitationsResponses, ListInvitationsErrors, ThrowOnError> => (options?.client ?? client).get<ListInvitationsResponses, ListInvitationsErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/organization/invitations',
+    ...options
+});
+
+/**
+ * Email an invitation to join your organization. Inviting an address again renews it
+ *
+ * Organization owners only.
+ */
+export const createInvitation = <ThrowOnError extends boolean = false>(options: Options<CreateInvitationData, ThrowOnError>): RequestResult<CreateInvitationResponses, CreateInvitationErrors, ThrowOnError> => (options.client ?? client).post<CreateInvitationResponses, CreateInvitationErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/organization/invitations',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Cancel an invitation. Its link stops working
+ *
+ * Organization owners only.
+ */
+export const cancelInvitation = <ThrowOnError extends boolean = false>(options: Options<CancelInvitationData, ThrowOnError>): RequestResult<CancelInvitationResponses, CancelInvitationErrors, ThrowOnError> => (options.client ?? client).delete<CancelInvitationResponses, CancelInvitationErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/organization/invitations/{invitationId}',
+    ...options
+});
+
+/**
+ * Look up an invitation with the token from the email
+ */
+export const getInvitation = <ThrowOnError extends boolean = false>(options: Options<GetInvitationData, ThrowOnError>): RequestResult<GetInvitationResponses, GetInvitationErrors, ThrowOnError> => (options.client ?? client).post<GetInvitationResponses, GetInvitationErrors, ThrowOnError>({
+    url: '/v1/auth/invitation',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Accept an invitation by creating an account
+ */
+export const acceptInvitation = <ThrowOnError extends boolean = false>(options: Options<AcceptInvitationData, ThrowOnError>): RequestResult<AcceptInvitationResponses, AcceptInvitationErrors, ThrowOnError> => (options.client ?? client).post<AcceptInvitationResponses, AcceptInvitationErrors, ThrowOnError>({
+    url: '/v1/auth/invitation/accept',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Accept an invitation with the account you're signed in to
+ */
+export const joinOrganization = <ThrowOnError extends boolean = false>(options: Options<JoinOrganizationData, ThrowOnError>): RequestResult<JoinOrganizationResponses, JoinOrganizationErrors, ThrowOnError> => (options.client ?? client).post<JoinOrganizationResponses, JoinOrganizationErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/auth/invitation/join',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List the organizations you belong to
+ */
+export const listOrganizations = <ThrowOnError extends boolean = false>(options?: Options<ListOrganizationsData, ThrowOnError>): RequestResult<ListOrganizationsResponses, ListOrganizationsErrors, ThrowOnError> => (options?.client ?? client).get<ListOrganizationsResponses, ListOrganizationsErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/me/organizations',
+    ...options
+});
+
+/**
+ * Switch to another of your organizations. Returns a new session
+ */
+export const switchOrganization = <ThrowOnError extends boolean = false>(options: Options<SwitchOrganizationData, ThrowOnError>): RequestResult<SwitchOrganizationResponses, SwitchOrganizationErrors, ThrowOnError> => (options.client ?? client).post<SwitchOrganizationResponses, SwitchOrganizationErrors, ThrowOnError>({
+    security: [{
+            key: 'userJwt',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/v1/me/organization',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * List recent Dodo Payments charges for your organization
+ *
+ * Organization owners only.
  */
 export const listBillingHistory = <ThrowOnError extends boolean = false>(options?: Options<ListBillingHistoryData, ThrowOnError>): RequestResult<ListBillingHistoryResponses, ListBillingHistoryErrors, ThrowOnError> => (options?.client ?? client).get<ListBillingHistoryResponses, ListBillingHistoryErrors, ThrowOnError>({
     security: [{
@@ -180,6 +366,8 @@ export const listBillingHistory = <ThrowOnError extends boolean = false>(options
 
 /**
  * Create a Dodo Payments checkout session to upgrade your plan
+ *
+ * Organization owners only.
  */
 export const createCheckoutSession = <ThrowOnError extends boolean = false>(options: Options<CreateCheckoutSessionData, ThrowOnError>): RequestResult<CreateCheckoutSessionResponses, CreateCheckoutSessionErrors, ThrowOnError> => (options.client ?? client).post<CreateCheckoutSessionResponses, CreateCheckoutSessionErrors, ThrowOnError>({
     security: [{
@@ -197,6 +385,8 @@ export const createCheckoutSession = <ThrowOnError extends boolean = false>(opti
 
 /**
  * Move your existing subscription to another paid plan (prorated)
+ *
+ * Organization owners only.
  */
 export const changePlan = <ThrowOnError extends boolean = false>(options: Options<ChangePlanData, ThrowOnError>): RequestResult<ChangePlanResponses, ChangePlanErrors, ThrowOnError> => (options.client ?? client).post<ChangePlanResponses, ChangePlanErrors, ThrowOnError>({
     security: [{
@@ -214,6 +404,8 @@ export const changePlan = <ThrowOnError extends boolean = false>(options: Option
 
 /**
  * Open the Dodo Payments customer portal to manage billing
+ *
+ * Organization owners only.
  */
 export const createPortalSession = <ThrowOnError extends boolean = false>(options?: Options<CreatePortalSessionData, ThrowOnError>): RequestResult<CreatePortalSessionResponses, CreatePortalSessionErrors, ThrowOnError> => (options?.client ?? client).post<CreatePortalSessionResponses, CreatePortalSessionErrors, ThrowOnError>({
     security: [{
@@ -257,6 +449,8 @@ export const createProject = <ThrowOnError extends boolean = false>(options: Opt
 
 /**
  * Delete a project with its API keys and notifications
+ *
+ * Organization owners only.
  */
 export const deleteProject = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectData, ThrowOnError>): RequestResult<DeleteProjectResponses, DeleteProjectErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectResponses, DeleteProjectErrors, ThrowOnError>({
     security: [{

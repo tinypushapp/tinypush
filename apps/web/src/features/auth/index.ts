@@ -1,3 +1,4 @@
+export { AcceptInvitePage } from "./components/AcceptInvitePage.tsx";
 export { AuthPage } from "./components/AuthPage.tsx";
 export { ForgotPasswordPage } from "./components/ForgotPasswordPage.tsx";
 export { OAuthCallbackPage } from "./components/OAuthCallbackPage.tsx";

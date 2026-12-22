@@ -1,6 +1,10 @@
+import type { OrganizationSummary } from "../../features/team/index.ts";
+
 interface SuspendedNoticeProps {
 	orgName: string | undefined;
 	reason: string | null | undefined;
+	organizations: OrganizationSummary[];
+	onSwitch: (organizationId: string) => void;
 	onLogout: () => void;
 }
 
@@ -8,6 +12,8 @@ interface SuspendedNoticeProps {
 export function SuspendedNotice({
 	orgName,
 	reason,
+	organizations,
+	onSwitch,
 	onLogout,
 }: SuspendedNoticeProps) {
 	return (
@@ -27,6 +33,25 @@ export function SuspendedNotice({
 				<p className="muted small">
 					Contact support to appeal or ask for details.
 				</p>
+				{organizations.length > 1 && (
+					<label className="tp-field">
+						<span className="tp-label">Open another organization</span>
+						<select
+							className="tp-select"
+							value=""
+							onChange={(e) => onSwitch(e.target.value)}
+						>
+							<option value="" disabled>
+								Choose...
+							</option>
+							{organizations.map((o) => (
+								<option key={o.id} value={o.id}>
+									{o.name}
+								</option>
+							))}
+						</select>
+					</label>
+				)}
 				<button type="button" className="tp-btn" onClick={onLogout}>
 					Log out
 				</button>

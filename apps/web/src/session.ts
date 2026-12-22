@@ -1,4 +1,5 @@
 const TOKEN_KEY = "tinypush.token";
+const INVITE_KEY = "tinypush.invite";
 const PROJECT_KEY = "tinypush.projectId";
 const SETUP_WIDGET_DISMISSED_KEY = "tinypush.setupWidgetDismissed";
 const QUICKSTART_DISMISSED_KEY = "tinypush.quickstartDismissed";
@@ -9,6 +10,19 @@ export const session = {
 	clear: () => {
 		localStorage.removeItem(TOKEN_KEY);
 		localStorage.removeItem(PROJECT_KEY);
+	},
+	/** Continues in another organization, dropping everything loaded so far. */
+	reopen: (token: string) => {
+		session.clear();
+		session.set(token);
+		window.location.assign("/home");
+	},
+	/** An invitation opened in this tab, to come back to after logging in. */
+	setInvite: (token: string) => sessionStorage.setItem(INVITE_KEY, token),
+	takeInvite: () => {
+		const token = sessionStorage.getItem(INVITE_KEY);
+		sessionStorage.removeItem(INVITE_KEY);
+		return token;
 	},
 	getProjectId: () => localStorage.getItem(PROJECT_KEY),
 	setProjectId: (id: string) => localStorage.setItem(PROJECT_KEY, id),

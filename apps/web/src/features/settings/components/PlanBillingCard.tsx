@@ -77,6 +77,8 @@ function UsageMeterRow({
 }
 
 interface PlanBillingCardProps {
+	/** Owners only: plan changes, overages and billing history. */
+	canManage: boolean;
 	usage: GetOrganizationResponse["usage"];
 	history: ListBillingHistoryResponse["items"] | undefined;
 	historyLoading: boolean;
@@ -95,6 +97,7 @@ interface PlanBillingCardProps {
 }
 
 export function PlanBillingCard({
+	canManage,
 	usage,
 	history,
 	historyLoading,
@@ -198,7 +201,7 @@ export function PlanBillingCard({
 								Plans &amp; limits →
 							</a>
 						</p>
-						{usage.overageAvailable && (
+						{canManage && usage.overageAvailable && (
 							<div className="tp-overage-toggle">
 								<div className="tp-overage-toggle-copy">
 									<span
@@ -228,56 +231,58 @@ export function PlanBillingCard({
 								</button>
 							</div>
 						)}
-						<div className="tp-inline-form" style={{ marginTop: 4, gap: 8 }}>
-							{canCheckout && (
-								<button
-									type="button"
-									className="tp-btn tp-btn-accent"
-									disabled={checkoutPendingPlan !== null}
-									onClick={() => onUpgrade("pro")}
-								>
-									{checkoutPendingPlan === "pro"
-										? "Redirecting..."
-										: "Upgrade to Pro ($19/mo)"}
-								</button>
-							)}
-							{(canCheckout || usage.plan === "pro") && (
-								<button
-									type="button"
-									className="tp-btn tp-btn-secondary"
-									disabled={
-										checkoutPendingPlan !== null ||
-										changePlanPending ||
-										isAwaitingPlan ||
-										usage.paymentOnHold
-									}
-									onClick={() =>
-										canCheckout
-											? onUpgrade("scale")
-											: setIsConfirmingScale(true)
-									}
-								>
-									{checkoutPendingPlan === "scale"
-										? "Redirecting..."
-										: "Upgrade to Scale ($59/mo)"}
-								</button>
-							)}
-							{(usage.plan !== "free" || usage.hasSubscription) && (
-								<button
-									type="button"
-									className="tp-btn tp-btn-secondary"
-									disabled={portalPending}
-									onClick={onManageBilling}
-								>
-									{portalPending ? "Opening..." : "Manage billing"}
-								</button>
-							)}
-						</div>
+						{canManage && (
+							<div className="tp-inline-form" style={{ marginTop: 4, gap: 8 }}>
+								{canCheckout && (
+									<button
+										type="button"
+										className="tp-btn tp-btn-accent"
+										disabled={checkoutPendingPlan !== null}
+										onClick={() => onUpgrade("pro")}
+									>
+										{checkoutPendingPlan === "pro"
+											? "Redirecting..."
+											: "Upgrade to Pro ($19/mo)"}
+									</button>
+								)}
+								{(canCheckout || usage.plan === "pro") && (
+									<button
+										type="button"
+										className="tp-btn tp-btn-secondary"
+										disabled={
+											checkoutPendingPlan !== null ||
+											changePlanPending ||
+											isAwaitingPlan ||
+											usage.paymentOnHold
+										}
+										onClick={() =>
+											canCheckout
+												? onUpgrade("scale")
+												: setIsConfirmingScale(true)
+										}
+									>
+										{checkoutPendingPlan === "scale"
+											? "Redirecting..."
+											: "Upgrade to Scale ($59/mo)"}
+									</button>
+								)}
+								{(usage.plan !== "free" || usage.hasSubscription) && (
+									<button
+										type="button"
+										className="tp-btn tp-btn-secondary"
+										disabled={portalPending}
+										onClick={onManageBilling}
+									>
+										{portalPending ? "Opening..." : "Manage billing"}
+									</button>
+								)}
+							</div>
+						)}
 					</>
 				)}
 			</div>
 
-			{isHosted && (
+			{isHosted && canManage && (
 				<div className="tp-billing-history">
 					<h3 className="tp-billing-history-title">Billing history</h3>
 					{historyLoading ? (

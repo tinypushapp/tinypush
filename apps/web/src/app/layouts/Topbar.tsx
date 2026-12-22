@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ThemeToggle } from "../../components/shared/index.ts";
+import type { OrganizationSummary } from "../../features/team/index.ts";
 import { type ProjectSummary, ProjectSwitcher } from "./ProjectSwitcher.tsx";
 
 interface TopbarProps {
 	orgName: string | undefined;
+	organizations: OrganizationSummary[];
+	activeOrganizationId: string | undefined;
+	onSwitchOrganization: (organizationId: string) => void;
 	userEmail: string | undefined;
 	projects: ProjectSummary[];
 	activeProject: ProjectSummary | undefined;
@@ -17,6 +21,9 @@ interface TopbarProps {
 
 export function Topbar({
 	orgName,
+	organizations,
+	activeOrganizationId,
+	onSwitchOrganization,
 	userEmail,
 	projects,
 	activeProject,
@@ -134,6 +141,38 @@ export function Topbar({
 									<span className="tp-user-email">{userEmail ?? ""}</span>
 								</div>
 								<div className="tp-dropdown-divider" />
+								{organizations.length > 1 && (
+									<>
+										<span className="tp-dropdown-label">
+											Switch organization
+										</span>
+										{organizations.map((o) => {
+											const isCurrent = o.id === activeOrganizationId;
+											return (
+												<button
+													key={o.id}
+													type="button"
+													role="menuitem"
+													className={`tp-dropdown-item ${isCurrent ? "is-current" : ""}`}
+													onClick={() => {
+														setIsUserMenuOpen(false);
+														if (!isCurrent) onSwitchOrganization(o.id);
+													}}
+												>
+													<span className="tp-dropdown-item-name">
+														{o.name}
+													</span>
+													{isCurrent && (
+														<span className="tp-check-mark" aria-hidden="true">
+															✓
+														</span>
+													)}
+												</button>
+											);
+										})}
+										<div className="tp-dropdown-divider" />
+									</>
+								)}
 								<Link
 									to="/settings"
 									role="menuitem"
