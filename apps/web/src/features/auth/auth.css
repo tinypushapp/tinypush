@@ -324,6 +324,26 @@
 	text-underline-offset: 3px;
 }
 
+.tp-auth-forgot {
+	align-self: flex-end;
+	font-size: 13px;
+	color: rgb(var(--ink) / 0.6);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.tp-auth-notice {
+	margin: 0;
+	padding: 12px 14px;
+	font-size: 13.5px;
+	line-height: 1.5;
+	color: rgb(var(--ink) / 0.8);
+	background: rgb(var(--ink) / 0.04);
+	border: 1px solid rgb(var(--ink) / 0.1);
+	border-radius: 8px;
+	overflow-wrap: anywhere;
+}
+
 .tp-auth-legal-note {
 	margin: -8px 0 0;
 	font-size: 12px;

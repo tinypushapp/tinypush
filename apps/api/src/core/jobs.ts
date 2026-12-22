@@ -18,6 +18,12 @@ export const jobs = {
 	}),
 	/** Enqueued by deliver_notifications when web push is on. */
 	send_web_push: notificationBatch,
+	/**
+	 * Carries the address as typed, whether or not it has an account, so the API
+	 * does the same work either way. The worker looks up the user.
+	 */
+	send_password_reset: z.object({ email: z.email() }),
+	send_signup_link: z.object({ email: z.email(), name: z.string() }),
 } as const;
 
 export type JobName = keyof typeof jobs;

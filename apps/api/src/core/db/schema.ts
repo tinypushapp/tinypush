@@ -79,7 +79,13 @@ export const users = pgTable(
 		id: id(),
 		organizationId: orgRef(),
 		email: text("email").notNull().unique(),
+		name: text("name"),
 		passwordHash: text("password_hash"),
+		// Set once the owner proved the address is theirs: an emailed link, or
+		// Google / GitHub. Null for accounts from before links were emailed.
+		emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
+		// Carried by dashboard tokens. Raising it signs out every session.
+		sessionVersion: integer("session_version").notNull().default(0),
 		// "admin" users can see and manage every organization (super admin).
 		role: text("role", { enum: ["member", "admin"] })
 			.notNull()

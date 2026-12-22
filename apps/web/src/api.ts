@@ -21,7 +21,12 @@ const messages: Record<string, string> = {
 	invalid_token: "Your session expired. Please log in again.",
 	rate_limited: "Too many requests. Please wait a minute and try again.",
 	wrong_password: "Your current password is incorrect.",
-	password_not_set: "This account uses OAuth sign-in and has no password set.",
+	password_not_set:
+		"This account has no password yet. To add one, log out and choose “Forgot password?”.",
+	invalid_reset_token:
+		"This reset link has expired or was already used. Please get a new one.",
+	invalid_signup_token:
+		"This sign-up link has expired or isn’t valid. Please sign up again.",
 	oauth_not_configured: "This sign-in provider isn’t configured yet.",
 	oauth_access_denied: "Sign-in was cancelled.",
 	oauth_email_unverified:

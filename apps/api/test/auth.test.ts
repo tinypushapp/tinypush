@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import request from "supertest";
 import { describe, expect } from "vitest";
@@ -7,24 +6,14 @@ import { test } from "./helpers/db.js";
 import { password, signup } from "./helpers/fixtures.js";
 
 describe("auth", () => {
-	test("signup lowercases email and creates org + default project", async ({
+	test("signup creates an organization with a default project", async ({
 		app,
 	}) => {
-		const email = `Mixed-${randomUUID()}@Example.com`;
-		const { user, as } = await signup(app, email);
-		expect(user.email).toBe(email.toLowerCase());
+		const { user, as } = await signup(app);
 		const projects = await as.get("/v1/projects");
 		expect(projects.body.data).toMatchObject([
 			{ name: "Default", organizationId: user.organizationId },
 		]);
-	});
-
-	test("rejects duplicate email", async ({ app }) => {
-		const { email } = await signup(app);
-		const res = await request(app)
-			.post("/v1/auth/signup")
-			.send({ email, password, organizationName: "X" });
-		expect(res.status).toBe(409);
 	});
 
 	test("isolates data between concurrent tests", async ({ app, tx }) => {
@@ -33,7 +22,7 @@ describe("auth", () => {
 		expect(
 			await tx.$count(
 				schema.organizations,
-				eq(schema.organizations.name, "Acme"),
+				eq(schema.organizations.name, "Acme's Workspace"),
 			),
 		).toBe(1);
 	});
@@ -51,10 +40,10 @@ describe("auth", () => {
 	});
 
 	test("rejects invalid input", async ({ app }) => {
-		expect(
-			(await request(app).post("/v1/auth/signup").send({ email: "nope" }))
-				.status,
-		).toBe(400);
+		for (const body of [{ name: "A", email: "nope" }, { email: "a@b.co" }]) {
+			const res = await request(app).post("/v1/auth/signup/start").send(body);
+			expect(res.status).toBe(400);
+		}
 	});
 
 	test("GET /v1/me returns the current user without the password hash", async ({
@@ -67,33 +56,17 @@ describe("auth", () => {
 		expect((await request(app).get("/v1/me")).status).toBe(401);
 	});
 
-	test("signup works without organizationName and onboarding updates org + profile", async ({
-		app,
-	}) => {
-		const email = `dev-${randomUUID()}@acme-corp.io`;
-		const signupRes = await request(app)
-			.post("/v1/auth/signup")
-			.send({ email, password, acceptedTerms: true });
-		expect(signupRes.status).toBe(201);
-		expect(signupRes.body.user.termsAccepted).toBe(true);
-		expect(signupRes.body.user.onboardingCompleted).toBe(false);
+	test("onboarding updates the organization and profile", async ({ app }) => {
+		const { user, as } = await signup(app);
+		expect(user.termsAccepted).toBe(true);
+		expect(user.onboardingCompleted).toBe(false);
 
-		const as = request(app);
-		const token = `Bearer ${signupRes.body.token}`;
-		const orgBefore = await as
-			.get("/v1/organization")
-			.set("authorization", token);
-		expect(orgBefore.body.name).toBe("Acme Corp");
-
-		const onboard = await as
-			.post("/v1/me/onboarding")
-			.set("authorization", token)
-			.send({
-				organizationName: "Acme Notifications",
-				techStack: "node",
-				useCase: "in_app_bell",
-				projectStage: "prototyping",
-			});
+		const onboard = await as.post("/v1/me/onboarding").send({
+			organizationName: "Acme Notifications",
+			techStack: "node",
+			useCase: "in_app_bell",
+			projectStage: "prototyping",
+		});
 		expect(onboard.status).toBe(200);
 		expect(onboard.body.onboardingCompleted).toBe(true);
 		expect(onboard.body.onboardingProfile).toEqual({
@@ -102,27 +75,7 @@ describe("auth", () => {
 			projectStage: "prototyping",
 		});
 
-		const orgAfter = await as
-			.get("/v1/organization")
-			.set("authorization", token);
-		expect(orgAfter.body.name).toBe("Acme Notifications");
-	});
-
-	test("signup records termsAccepted by default", async ({ app }) => {
-		const email = `oauth-like-${randomUUID()}@example.com`;
-		const signupRes = await request(app)
-			.post("/v1/auth/signup")
-			.send({ email, password });
-		expect(signupRes.status).toBe(201);
-		expect(signupRes.body.user.termsAccepted).toBe(true);
-
-		const token = `Bearer ${signupRes.body.token}`;
-		const ok = await request(app)
-			.post("/v1/me/onboarding")
-			.set("authorization", token)
-			.send({ organizationName: "My Team" });
-		expect(ok.status).toBe(200);
-		expect(ok.body.termsAccepted).toBe(true);
-		expect(ok.body.onboardingCompleted).toBe(true);
+		const org = await as.get("/v1/organization");
+		expect(org.body.name).toBe("Acme Notifications");
 	});
 });

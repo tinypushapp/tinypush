@@ -24,6 +24,7 @@ The [inbox guide](https://tinypush.app/docs/inbox) has the full steps. The clien
 | [`@tinypush/inbox`](packages/inbox) | `<tinypush-inbox>`, a drop-in bell and inbox for any website       |
 | [`@tinypush/react`](packages/react) | React hooks and an `<Inbox />` component                           |
 | [`@tinypush/js`](packages/js)       | Browser client with no dependencies: inbox, live updates, web push |
+| [`@tinypush/node`](packages/node)   | Server client: send notifications and add the token endpoint       |
 
 ## Principles
 
@@ -55,24 +56,24 @@ The schema is defined in `apps/api/src/core/db/schema.ts`.
 
 The full spec is served at `/openapi.json`, with interactive docs at `/docs`.
 
-| Area            | Endpoints                                                                                                            | Auth                                 | Status |
-| --------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------ |
-| Account         | `POST /v1/auth/signup`, `POST /v1/auth/login`, `GET /v1/me`, `POST /v1/me/password`                                  | none / dashboard JWT                 | ✓      |
-| Google, GitHub  | `GET /v1/auth/oauth/:provider`, `GET /v1/auth/oauth/:provider/callback`                                              | none                                 | ✓      |
-| Organization    | `GET`, `PATCH /v1/organization`                                                                                      | dashboard JWT                        | ✓      |
-| Billing         | `POST /v1/billing/checkout`, `/portal`, `/change-plan`, `GET /v1/billing/history` (hosted edition, Dodo Payments)    | dashboard JWT                        | ✓      |
-| Projects        | `/v1/projects[/:projectId]` (CRUD)                                                                                   | dashboard JWT                        | ✓      |
-| API keys        | `/v1/projects/:projectId/api-keys[/:keyId]`                                                                          | dashboard JWT                        | ✓      |
-| Presence        | `GET /v1/projects/:projectId/presence` (who is connected to the live stream right now)                               | dashboard JWT                        | ✓      |
-| Dashboard reads | `GET /v1/projects/:projectId/notifications[/:id]`, `/stats`, `/users`                                                | dashboard JWT                        | ✓      |
-| Send and manage | `POST`, `GET /v1/notifications`, `GET`, `DELETE /v1/notifications/:id`                                               | project API key                      | ✓      |
-| Broadcast       | `POST /v1/notifications/broadcast` (live toast to every connected user; SSE only, not stored)                        | project API key                      | ✓      |
-| End-user tokens | `POST /v1/end-user-tokens` (your backend issues a short-lived token for one user)                                    | project API key                      | ✓      |
-| End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all` | end-user token                       | ✓      |
-| Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification`, `toast` and `counts` events, Last-Event-ID catch-up)     | end-user token (header or `?token=`) | ✓      |
-| System health   | `GET /v1/system/health` (API, database, worker heartbeat and job queue; shared by every organization)                | dashboard JWT                        | ✓      |
-| Web push        | `GET /v1/inbox/push/config`, `POST /v1/inbox/push/subscriptions`, `POST /v1/inbox/push/unsubscribe`                  | end-user token                       | ✓      |
-| Admin           | `/v1/admin/*` (organizations, projects, users, logs, suspension)                                                     | dashboard JWT, admin role            | ✓      |
+| Area            | Endpoints                                                                                                                                                                    | Auth                                 | Status |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------ |
+| Account         | `POST /v1/auth/signup/start`, `/v1/auth/signup/complete`, `POST /v1/auth/login`, `GET /v1/me`, `POST /v1/me/password`, `/v1/auth/forgot-password`, `/v1/auth/reset-password` | none / dashboard JWT                 | ✓      |
+| Google, GitHub  | `GET /v1/auth/oauth/:provider`, `GET /v1/auth/oauth/:provider/callback`                                                                                                      | none                                 | ✓      |
+| Organization    | `GET`, `PATCH /v1/organization`                                                                                                                                              | dashboard JWT                        | ✓      |
+| Billing         | `POST /v1/billing/checkout`, `/portal`, `/change-plan`, `GET /v1/billing/history` (hosted edition, Dodo Payments)                                                            | dashboard JWT                        | ✓      |
+| Projects        | `/v1/projects[/:projectId]` (CRUD)                                                                                                                                           | dashboard JWT                        | ✓      |
+| API keys        | `/v1/projects/:projectId/api-keys[/:keyId]`                                                                                                                                  | dashboard JWT                        | ✓      |
+| Presence        | `GET /v1/projects/:projectId/presence` (who is connected to the live stream right now)                                                                                       | dashboard JWT                        | ✓      |
+| Dashboard reads | `GET /v1/projects/:projectId/notifications[/:id]`, `/stats`, `/users`                                                                                                        | dashboard JWT                        | ✓      |
+| Send and manage | `POST`, `GET /v1/notifications`, `GET`, `DELETE /v1/notifications/:id`                                                                                                       | project API key                      | ✓      |
+| Broadcast       | `POST /v1/notifications/broadcast` (live toast to every connected user; SSE only, not stored)                                                                                | project API key                      | ✓      |
+| End-user tokens | `POST /v1/end-user-tokens` (your backend issues a short-lived token for one user)                                                                                            | project API key                      | ✓      |
+| End-user inbox  | `GET /v1/inbox/notifications`, `GET /v1/inbox/count`, `PATCH /v1/inbox/notifications/:id`, `POST /v1/inbox/mark-all`                                                         | end-user token                       | ✓      |
+| Live stream     | `GET /v1/inbox/stream` (Server-Sent Events: `notification`, `toast` and `counts` events, Last-Event-ID catch-up)                                                             | end-user token (header or `?token=`) | ✓      |
+| System health   | `GET /v1/system/health` (API, database, worker heartbeat and job queue; shared by every organization)                                                                        | dashboard JWT                        | ✓      |
+| Web push        | `GET /v1/inbox/push/config`, `POST /v1/inbox/push/subscriptions`, `POST /v1/inbox/push/unsubscribe`                                                                          | end-user token                       | ✓      |
+| Admin           | `/v1/admin/*` (organizations, projects, users, logs, suspension)                                                                                                             | dashboard JWT, admin role            | ✓      |
 
 End-user tokens use a separate JWT audience, so the API rejects them on dashboard routes and rejects dashboard tokens on inbox routes.
 
@@ -130,7 +131,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - [x] `apps/client-web` runs on the new packages
 - [x] Packages published to npm
 - [ ] Versioning with changesets
-- [ ] `@tinypush/node`: server helper for sending, with ready-made token handlers for Next.js and Express
+- [x] `@tinypush/node`: server client for sending, with ready-made token handlers for Next.js and Express
 
 ### Phase 3b: Docs for developers and LLMs
 
@@ -168,7 +169,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - [x] Usage metering, plan limits and billing (hosted edition): Hobby, Pro and Scale through Dodo Payments, with opt-in overages
 - [x] Google and GitHub sign-in
 - [x] Admin area: organizations, projects, users, logs and suspension
-- [ ] Password reset by email
+- [x] Sign-up by emailed link and password reset, sent with Resend, or written to the worker's log when Resend isn't set
 - [ ] Invites to join an organization (one user per organization today)
 - [ ] Delivery logs
 - [ ] Webhooks, digests and scheduled sends
@@ -185,6 +186,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - End-user inbox: tokens, list, counts, read, seen, archive and mark-all
 - Live delivery over SSE through the worker, with catch-up on reconnect and badge sync across tabs
 - Broadcast toasts to everyone connected
+- Sign-up by emailed link and password reset (through Resend, or the worker's log without it)
 - Client packages on npm: `@tinypush/js`, `@tinypush/react` and `@tinypush/inbox`
 - Presence: who is online, across API instances
 - Web push: VAPID keys for each project, subscribe and unsubscribe endpoints, and a push worker that removes dead subscriptions
@@ -195,17 +197,16 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - System health: a dashboard page and a top-bar status dot showing the API, database, worker and job queue
 - Dashboard: stats by date and category, notifications, users with online status, send from the UI
 - Demo client app with a live bell and toasts; OpenAPI docs at `/docs`; generated SDK
-- 143 API tests, run in parallel, each in its own rolled-back transaction
+- 158 tests of the API and the server client, run in parallel, each in its own rolled-back transaction
 
 **Design decision:** every notification takes one path: send → job queue → worker → `pg_notify` → API → SSE. Later channels (web push, email) plug into the worker step. The catch is that live updates need the worker running, so the dashboard shows a banner and a red System dot when no worker is alive.
 
 **Next up, in order:**
 
-1. `@tinypush/node` with token handlers (Phase 3)
-2. Password reset and organization invites (Phase 6)
-3. Refresh other tabs' open lists after a read or archive (Phase 2)
-4. Web push: delay the push and skip it if the notification was already read (Phase 4)
-5. Docker images and one-command self-hosting (Phase 6)
+1. Organization invites (Phase 6)
+2. Refresh other tabs' open lists after a read or archive (Phase 2)
+3. Web push: delay the push and skip it if the notification was already read (Phase 4)
+4. Docker images and one-command self-hosting (Phase 6)
 
 **Pending, not scheduled:** `job_key` per send, a header-based stream client (keeps the token out of URLs), bulk updates by metadata, rate limits for each organization and API key, and Redis fan-out.
 
@@ -245,6 +246,7 @@ apps/web        Dashboard (Vite + React): stats, users, notifications, API keys,
 apps/landing    Landing page, docs and blog (Astro, static)
 apps/client-web Demo end-user app: a notification bell and inbox, for testing the client side
 packages/js     @tinypush/js, the browser client
+packages/node   @tinypush/node, the server client
 packages/react  @tinypush/react, hooks and <Inbox />
 packages/inbox  @tinypush/inbox, the <tinypush-inbox> web component
 packages/sdk    TypeScript client generated from the OpenAPI spec (internal, used by the dashboard)
@@ -303,13 +305,14 @@ cp apps/api/.env.example apps/api/.env
 cp apps/api/.env.test.example apps/api/.env.test
 ```
 
-| Variable         | Purpose                                                                                                                      |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `PORT`           | API port (3000 for dev, 3001 for tests)                                                                                      |
-| `DATABASE_URL`   | Postgres connection string                                                                                                   |
-| `JWT_SECRET`     | Signs dashboard tokens. At least 32 characters; use a random value outside local dev.                                        |
-| `ENCRYPTION_KEY` | Encrypts web push keys in the database. Required and blank in the example file: generate one with `openssl rand -base64 32`. |
-| `EDITION`        | `self-hosted` has no usage limits or billing. `hosted` turns on plans, limits and retention.                                 |
+| Variable                       | Purpose                                                                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                         | API port (3000 for dev, 3001 for tests)                                                                                      |
+| `DATABASE_URL`                 | Postgres connection string                                                                                                   |
+| `JWT_SECRET`                   | Signs dashboard tokens. At least 32 characters; use a random value outside local dev.                                        |
+| `ENCRYPTION_KEY`               | Encrypts web push keys in the database. Required and blank in the example file: generate one with `openssl rand -base64 32`. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Sends sign-up links and password resets through Resend. Leave blank to write emails to the worker's log instead.             |
+| `EDITION`                      | `self-hosted` has no usage limits or billing. `hosted` turns on plans, limits and retention.                                 |
 
 The values are validated when the API starts, and an invalid value stops it with an error.
 
@@ -331,7 +334,7 @@ npm run dev:landing   # http://localhost:4321
 npm run dev:client    # http://localhost:5174 (demo end-user app with a notification bell)
 ```
 
-Open the dashboard and sign up. This creates your organization and a "Default" project. Then:
+Open the dashboard and sign up. Without Resend set up, the link to set your password is printed in the worker's output, so keep the worker running. Opening it creates your organization and a "Default" project. Then:
 
 1. Create an API key in **Project → API keys**.
 2. Send a notification from your backend:
@@ -363,6 +366,7 @@ Open the dashboard and sign up. This creates your organization and a "Default" p
 - **`role "…" does not exist` / password errors:** step 2 hasn't run, or `DATABASE_URL` doesn't match the role it created.
 - **`schema "graphile_worker" does not exist` when sending:** run `npm run db:migrate -w @tinypush/api`.
 - **`function uuidv7() does not exist`:** your Postgres is older than 18.
+- **No sign-up or reset email arrives:** the worker sends them, so it must be running. Without `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL`, they are written to its log instead.
 - **The API exits on start with a zod error:** `.env` is missing or a value is invalid (check the `JWT_SECRET` length and that `ENCRYPTION_KEY` is set).
 - **The bell doesn't update live / no toast:** the worker isn't running. Start it with `npm run worker -w @tinypush/api`. Queued jobs are delivered when it comes back.
 - **The worker keeps restarting:** the supervisor logs `supervisor: worker exited …; restarting in Nms`, and the error just before that line is the cause. The delay doubles up to 30 s while it keeps crashing.

@@ -5,11 +5,18 @@ export const credentials = z.object({
 	password: z.string().min(8).max(128),
 });
 
-export const signupBody = credentials.extend({
-	organizationName: z.string().trim().min(1).max(100).optional(),
-	acceptedTerms: z.boolean().optional(),
+const personName = z.string().trim().min(1).max(100);
+
+export const startSignupBody = z.object({
+	name: personName,
+	email: credentials.shape.email,
 	/** Cloudflare Turnstile token; required when the server has a Turnstile key. */
 	turnstileToken: z.string().max(2048).optional(),
+});
+
+export const completeSignupBody = z.object({
+	token: z.string().min(1).max(2048),
+	password: credentials.shape.password,
 });
 
 export const onboardingProfile = z.object({
@@ -26,6 +33,7 @@ export const onboardingBody = onboardingProfile.extend({
 export const publicUser = z.object({
 	id: z.uuid(),
 	email: z.email(),
+	name: z.string().nullable(),
 	organizationId: z.uuid(),
 	role: z.enum(["member", "admin"]),
 	isSuperAdmin: z.boolean().describe("Can open the admin console"),
@@ -42,6 +50,16 @@ export const changePasswordBody = z.object({
 	currentPassword: z.string().min(1).max(128),
 	newPassword: z.string().min(8).max(128),
 });
+
+export const forgotPasswordBody = credentials.pick({ email: true });
+
+export const resetPasswordBody = z.object({
+	token: z.string().min(1).max(2048),
+	newPassword: z.string().min(8).max(128),
+});
+
+/** Other sessions are signed out; this token keeps the caller signed in. */
+export const sessionToken = z.object({ token: z.string() });
 
 export const authResponse = z.object({ user: publicUser, token: z.string() });
 

@@ -1,4 +1,11 @@
-import { completeOnboarding, login, signup } from "@tinypush/sdk";
+import {
+	completeOnboarding,
+	completeSignup,
+	forgotPassword,
+	login,
+	resetPassword,
+	startSignup,
+} from "@tinypush/sdk";
 import { unwrap } from "../../../api.ts";
 import { API_BASE_URL } from "../../../lib/config.ts";
 
@@ -9,7 +16,9 @@ export interface LoginInput {
 	password: string;
 }
 
-export interface SignupInput extends LoginInput {
+export interface StartSignupInput {
+	name: string;
+	email: string;
 	turnstileToken?: string;
 }
 
@@ -24,8 +33,17 @@ export const authService = {
 	login(body: LoginInput) {
 		return unwrap(login({ body }));
 	},
-	signup(body: SignupInput) {
-		return unwrap(signup({ body }));
+	startSignup(body: StartSignupInput) {
+		return unwrap(startSignup({ body }));
+	},
+	completeSignup(token: string, password: string) {
+		return unwrap(completeSignup({ body: { token, password } }));
+	},
+	forgotPassword(email: string) {
+		return unwrap(forgotPassword({ body: { email } }));
+	},
+	resetPassword(token: string, newPassword: string) {
+		return unwrap(resetPassword({ body: { token, newPassword } }));
 	},
 	completeOnboarding(body: OnboardingInput) {
 		return unwrap(completeOnboarding({ body }));
@@ -39,3 +57,5 @@ export const authService = {
 		return `${API_BASE_URL}/v1/auth/oauth/${provider}?${params.toString()}`;
 	},
 };
+
+export type AuthResult = Awaited<ReturnType<typeof authService.login>>;

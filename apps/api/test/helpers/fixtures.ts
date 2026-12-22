@@ -4,15 +4,16 @@ import request from "supertest";
 import { expect } from "vitest";
 import { generateApiKey } from "../../src/api/modules/auth/crypto.js";
 import { type Db, schema } from "../../src/core/db/index.js";
+import { signSignupToken } from "../../src/core/signup-link.js";
 
 export const password = "password123";
 export const uniqueEmail = () => `user-${randomUUID()}@example.com`;
 
-/** Signs up a fresh org. Returns its token, default project id, and an authed request helper. */
+/** Signs up a fresh org, as if from the emailed link. Returns its token, default project id, and an authed request helper. */
 export async function signup(app: Express, email = uniqueEmail()) {
 	const res = await request(app)
-		.post("/v1/auth/signup")
-		.send({ email, password, organizationName: "Acme" });
+		.post("/v1/auth/signup/complete")
+		.send({ token: await signSignupToken({ email, name: "Acme" }), password });
 	expect(res.status).toBe(201);
 	const token = res.body.token as string;
 	const as = authed(app, `Bearer ${token}`);

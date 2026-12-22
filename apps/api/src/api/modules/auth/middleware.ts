@@ -9,16 +9,36 @@ import { verifyEndUserToken, verifyUserToken } from "./jwt.js";
 const bearer = (header?: string) =>
 	header?.startsWith("Bearer ") ? header.slice(7).trim() : undefined;
 
+/** Checked on every dashboard request; cached briefly, cleared locally on change. */
+const sessionVersions = new TtlCache<number>(15_000);
+export const forgetSessionVersion = (userId: string) =>
+	sessionVersions.delete(userId);
+
+/** The user's current session version. Throws if the user is gone. */
+const currentSessionVersion = (userId: string) =>
+	sessionVersions.wrap(userId, async () => {
+		const [u] = await db
+			.select({ sessionVersion: schema.users.sessionVersion })
+			.from(schema.users)
+			.where(eq(schema.users.id, userId));
+		if (!u) throw new HttpError(401, "invalid_token");
+		return u.sessionVersion;
+	});
+
 /** Dashboard users: Authorization: Bearer <jwt> */
 export const requireUser: RequestHandler = async (req, _res, next) => {
 	const token = bearer(req.headers.authorization);
 	if (!token) throw new HttpError(401, "missing_token");
-	try {
-		const claims = await verifyUserToken(token);
-		req.auth = { kind: "user", organizationId: claims.org, userId: claims.sub };
-	} catch {
+	const claims = await verifyUserToken(token).catch(() => {
 		throw new HttpError(401, "invalid_token");
+	});
+	if (claims.sv !== (await currentSessionVersion(claims.sub))) {
+		// The cache may be older than a token issued moments ago: look again.
+		forgetSessionVersion(claims.sub);
+		if (claims.sv !== (await currentSessionVersion(claims.sub)))
+			throw new HttpError(401, "invalid_token");
 	}
+	req.auth = { kind: "user", organizationId: claims.org, userId: claims.sub };
 	next();
 };
 

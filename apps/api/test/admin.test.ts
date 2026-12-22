@@ -96,7 +96,7 @@ describe("admin", () => {
 					.post("/v1/me/password")
 					.send({ currentPassword: "password123", newPassword: "newpassword1" })
 			).status,
-		).toBe(204);
+		).toBe(200);
 		const { default: request } = await import("supertest");
 		const login = await request(app)
 			.post("/v1/auth/login")

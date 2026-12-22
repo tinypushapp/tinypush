@@ -10,8 +10,11 @@ import {
 import { ApiKeysPage } from "../../features/api-keys/index.ts";
 import {
 	AuthPage,
+	ForgotPasswordPage,
 	OAuthCallbackPage,
 	OnboardingPage,
+	ResetPasswordPage,
+	SetPasswordPage,
 } from "../../features/auth/index.ts";
 import { HomePage } from "../../features/home/index.ts";
 import { NotificationsPage } from "../../features/notifications/index.ts";
@@ -33,6 +36,9 @@ import { DashboardLayout } from "../layouts/DashboardLayout.tsx";
 export const router = createBrowserRouter([
 	{ path: "/login", element: <AuthPage mode="login" /> },
 	{ path: "/signup", element: <AuthPage mode="signup" /> },
+	{ path: "/forgot-password", element: <ForgotPasswordPage /> },
+	{ path: "/set-password", element: <SetPasswordPage /> },
+	{ path: "/reset-password", element: <ResetPasswordPage /> },
 	{ path: "/onboarding", element: <OnboardingPage /> },
 	{ path: "/auth/callback", element: <OAuthCallbackPage /> },
 	{ path: "*", element: <Navigate to="/home" replace /> },
