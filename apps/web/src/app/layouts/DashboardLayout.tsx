@@ -22,6 +22,7 @@ import {
 	useSwitchOrganization,
 } from "../../features/team/index.ts";
 import { DOCS_URL } from "../../lib/config.ts";
+import { planName } from "../../lib/plan.ts";
 import { session } from "../../session.ts";
 import { SidebarNav } from "./SidebarNav.tsx";
 import { SuspendedNotice } from "./SuspendedNotice.tsx";
@@ -167,6 +168,7 @@ export function DashboardLayout() {
 			<div className="tp-dash-main">
 				<Topbar
 					orgName={org.data?.name}
+					plan={org.data && planName(org.data.usage)}
 					organizations={organizations.data?.data ?? []}
 					activeOrganizationId={user.data?.organizationId}
 					onSwitchOrganization={(id) => switchOrg.mutate(id)}

@@ -6,6 +6,8 @@ import { type ProjectSummary, ProjectSwitcher } from "./ProjectSwitcher.tsx";
 
 interface TopbarProps {
 	orgName: string | undefined;
+	/** Name of the open organization's plan; undefined while loading. */
+	plan: string | undefined;
 	organizations: OrganizationSummary[];
 	activeOrganizationId: string | undefined;
 	onSwitchOrganization: (organizationId: string) => void;
@@ -21,6 +23,7 @@ interface TopbarProps {
 
 export function Topbar({
 	orgName,
+	plan,
 	organizations,
 	activeOrganizationId,
 	onSwitchOrganization,
@@ -134,9 +137,7 @@ export function Topbar({
 										<span className="tp-user-org">
 											{orgName ?? "Workspace"}
 										</span>
-										<span className="tp-plan-badge">
-											{isSuperAdmin ? "Super admin" : "Free"}
-										</span>
+										{plan && <span className="tp-plan-badge">{plan}</span>}
 									</div>
 									<span className="tp-user-email">{userEmail ?? ""}</span>
 								</div>
