@@ -7,6 +7,39 @@ const DEDUPE_MS = 5 * 60_000;
 const MAX_PER_HOUR = 30;
 const MAX_DETAIL = 1_800;
 
+const ERROR_NAME = /\b([A-Z]\w*Error|Error)\b/;
+const STACK_FRAME = /^\s+at .+(:\d+:\d+\)?|\((<anonymous>|native)\))$/;
+
+/**
+ * What an alert may say. Logs of a failure hold customer data: the request
+ * body, but also error messages (Drizzle prints a failed query's parameters,
+ * Postgres quotes the offending value). Discord is a third party, so this keeps
+ * only lines known to be safe and drops the rest, rather than masking fields.
+ */
+export function alertText(message: string): string {
+	const [first = "", ...rest] = message.split("\n");
+	const lines = [
+		first
+			.replace(/ with error '.*$/, "") // graphile-worker's "Failed task"
+			.replace(/\b([A-Z]\w*Error|Error): .*$/, "$1"),
+	];
+	for (const line of rest) {
+		if (/^\s+auth: /.test(line)) {
+			// End-user ids are chosen by customers and can be email addresses.
+			lines.push(line.replace(/endUser .* project /, "endUser project "));
+		} else if (
+			/^\s+error: [\w.]+$/.test(line) ||
+			/^\s+code: '\w+',?$/.test(line) ||
+			STACK_FRAME.test(line)
+		) {
+			lines.push(line);
+		} else if (/^\s*(\[cause\]: )?([A-Z]\w*Error|Error)\b/.test(line)) {
+			lines.push(line.match(ERROR_NAME)?.[0] ?? "Error");
+		}
+	}
+	return lines.join("\n");
+}
+
 /**
  * Posts error-level logs to a Discord webhook. Best-effort: failures are
  * written to stderr (bypassing console, so they can't alert themselves).
@@ -52,10 +85,11 @@ export class DiscordAlerts {
 			? `\n_${this.suppressed} alert(s) suppressed by the hourly cap._`
 			: "";
 		this.suppressed = 0;
+		const text = alertText(message);
 		const detail =
-			message.length > MAX_DETAIL
-				? `${message.slice(0, MAX_DETAIL)}\n…(truncated)`
-				: message;
+			text.length > MAX_DETAIL
+				? `${text.slice(0, MAX_DETAIL)}\n…(truncated)`
+				: text;
 		const mention = this.mentionUserId ? `<@${this.mentionUserId}> ` : "";
 		const body = {
 			content: `${mention}🚨 **tinypush ${source}** error on \`${hostname()}\` (${config.alertEnv})${suppressedNote}`,
@@ -63,6 +97,7 @@ export class DiscordAlerts {
 				{
 					description: `\`\`\`\n${detail.replaceAll("```", "ˋˋˋ")}\n\`\`\``,
 					color: 0xdc2626,
+					footer: { text: "Messages and request data are only in the logs." },
 					timestamp: new Date().toISOString(),
 				},
 			],
