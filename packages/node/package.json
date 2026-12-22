@@ -1,0 +1,45 @@
+{
+	"name": "@tinypush/node",
+	"version": "0.1.0",
+	"description": "tinypush server client: send notifications and issue inbox tokens from Node.js.",
+	"license": "MIT",
+	"homepage": "https://tinypush.app/docs/sdk/node",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/tinypushapp/tinypush.git",
+		"directory": "packages/node"
+	},
+	"bugs": "https://github.com/tinypushapp/tinypush/issues",
+	"keywords": [
+		"tinypush",
+		"notifications",
+		"inbox",
+		"web-push",
+		"nextjs",
+		"express"
+	],
+	"type": "module",
+	"sideEffects": false,
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"files": [
+		"dist",
+		"README.md"
+	],
+	"scripts": {
+		"build": "tsc",
+		"prepublishOnly": "npm run build"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

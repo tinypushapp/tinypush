@@ -9,7 +9,30 @@ It takes three steps: issue a token on your server, create a client in the brows
 
 ## 1. Issue a token from your backend
 
-Add an endpoint that swaps your API key for a short-lived token for the signed-in user:
+Add an endpoint that swaps your API key for a short-lived token for the signed-in user. In Node.js, [`@tinypush/node`](/docs/sdk/node) does it for you:
+
+```sh
+npm install @tinypush/node
+```
+
+```js
+import { createTinyPush } from "@tinypush/node";
+
+const tinypush = createTinyPush(); // reads TINYPUSH_API_KEY
+
+// Express
+app.post("/api/tinypush-token", tinypush.expressTokenHandler((req) => req.user?.id));
+
+// Next.js: app/api/tinypush-token/route.ts
+export const POST = tinypush.tokenHandler(async () => (await auth())?.user?.id);
+```
+
+Return the id from your own session, never from the request. If nobody is signed in, the endpoint answers `401`.
+
+<details>
+<summary>Without the package, or in another language</summary>
+
+It is one request to `POST /v1/end-user-tokens`:
 
 ```js
 app.post("/api/tinypush-token", requireLogin, async (req, res) => {
@@ -18,10 +41,10 @@ app.post("/api/tinypush-token", requireLogin, async (req, res) => {
     headers: { "X-API-Key": process.env.TINYPUSH_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ userId: req.user.id }),
   });
-  const { token } = await r.json();
-  res.send(token);
+  res.status(r.status).json(await r.json()); // { token, expiresAt }
 });
 ```
+</details>
 
 `userId` must be the same id you send notifications to. Tokens last one hour by default. To change that, pass `expiresIn` (60 to 86400 seconds).
 
@@ -40,7 +63,7 @@ import { createTinyPush } from "@tinypush/js";
 
 const tp = createTinyPush({
   apiUrl: "https://api.tinypush.app",
-  getToken: () => fetch("/api/tinypush-token", { method: "POST" }).then((r) => r.text()),
+  getToken: () => fetch("/api/tinypush-token", { method: "POST" }).then((r) => r.json()),
 });
 ```
 

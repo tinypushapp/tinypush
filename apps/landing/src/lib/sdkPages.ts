@@ -18,4 +18,10 @@ export const SDK_PAGES = [
 		description:
 			"<tinypush-inbox>: a drop-in notification bell and inbox that works with any framework.",
 	},
+	{
+		slug: "node",
+		title: "@tinypush/node",
+		description:
+			"The server client: send notifications and add the inbox token endpoint in one line.",
+	},
 ] as const;
