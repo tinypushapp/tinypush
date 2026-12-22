@@ -7,7 +7,7 @@ vi.mock("../src/core/config.js", () => ({
 vi.mock("../src/core/db/index.js", () => ({
 	db: {},
 	schema: {
-		organizations: { id: "id", plan: "plan" },
+		organizations: { id: "id", plan: "plan", previewUntil: "preview_until" },
 		projects: { organizationId: "organization_id" },
 		usageMonthly: {
 			organizationId: "organization_id",
@@ -24,7 +24,8 @@ import {
 	forgetOrgPlan,
 	HOSTED_PLANS,
 	isHostedEdition,
-	limitsForPlan,
+	limitsForOrg,
+	PREVIEW_LIMITS,
 	recordAndCheckNotifications,
 	UNLIMITED_LIMITS,
 } from "../src/core/limits.js";
@@ -68,15 +69,37 @@ describe("usage tracking and hosted limits", () => {
 
 	it("returns UNLIMITED_LIMITS for self-hosted regardless of plan", () => {
 		expect(isHostedEdition("self-hosted")).toBe(false);
-		expect(limitsForPlan("free", "self-hosted")).toEqual(UNLIMITED_LIMITS);
-		expect(limitsForPlan("pro", "self-hosted")).toEqual(UNLIMITED_LIMITS);
+		expect(
+			limitsForOrg({ plan: "free", previewUntil: null }, "self-hosted"),
+		).toEqual(UNLIMITED_LIMITS);
+		expect(
+			limitsForOrg({ plan: "pro", previewUntil: null }, "self-hosted"),
+		).toEqual(UNLIMITED_LIMITS);
 	});
 
 	it("returns tier limits for hosted edition", () => {
 		expect(isHostedEdition("hosted")).toBe(true);
-		expect(limitsForPlan("free", "hosted")).toEqual(HOSTED_PLANS.free);
-		expect(limitsForPlan("pro", "hosted")).toEqual(HOSTED_PLANS.pro);
-		expect(limitsForPlan("scale", "hosted")).toEqual(HOSTED_PLANS.scale);
+		expect(
+			limitsForOrg({ plan: "free", previewUntil: null }, "hosted"),
+		).toEqual(HOSTED_PLANS.free);
+		expect(limitsForOrg({ plan: "pro", previewUntil: null }, "hosted")).toEqual(
+			HOSTED_PLANS.pro,
+		);
+		expect(
+			limitsForOrg({ plan: "scale", previewUntil: null }, "hosted"),
+		).toEqual(HOSTED_PLANS.scale);
+	});
+
+	it("keeps early-preview limits for free orgs until the notice period ends", () => {
+		const future = new Date(Date.now() + 60_000);
+		const past = new Date(Date.now() - 60_000);
+		const free = (previewUntil: Date) =>
+			limitsForOrg({ plan: "free", previewUntil }, "hosted");
+		expect(free(future)).toEqual(PREVIEW_LIMITS);
+		expect(free(past)).toEqual(HOSTED_PLANS.free);
+		expect(
+			limitsForOrg({ plan: "pro", previewUntil: future }, "hosted"),
+		).toEqual(HOSTED_PLANS.pro);
 	});
 
 	it("formats currentPeriod as UTC YYYY-MM", () => {
@@ -100,7 +123,12 @@ describe("usage tracking and hosted limits", () => {
 	it("uses conditional setWhere upsert and throws 429 when limit is exceeded", async () => {
 		const fakeDb = mockDbWithPlan("free", { conflictRejected: true });
 		await expect(
-			recordAndCheckNotifications(fakeDb as never, "org-free-cap", 10, "hosted"),
+			recordAndCheckNotifications(
+				fakeDb as never,
+				"org-free-cap",
+				10,
+				"hosted",
+			),
 		).rejects.toMatchObject({
 			status: 429,
 			message: "monthly_notification_limit_exceeded",

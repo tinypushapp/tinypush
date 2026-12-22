@@ -17,5 +17,6 @@ export type {
 	MarkAllAction,
 	NotificationPayload,
 	TinyPushConfig,
+	Toast,
 	TokenResult,
 } from "./types";

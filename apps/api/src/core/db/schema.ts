@@ -30,6 +30,9 @@ export const organizations = pgTable("organizations", {
 	id: id(),
 	name: text("name").notNull(),
 	plan: text("plan", { enum: PLAN_NAMES }).notNull().default("free"),
+	// Orgs from the free early preview keep its limits until this date
+	// (at least 30 days' notice was promised). Null for newer orgs.
+	previewUntil: timestamp("preview_until", { withTimezone: true }),
 	// Set by a super admin: API keys, inbox tokens and dashboard access are
 	// refused until cleared. Data is kept.
 	suspendedAt: timestamp("suspended_at", { withTimezone: true }),

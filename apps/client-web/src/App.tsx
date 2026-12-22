@@ -2,17 +2,24 @@ import { useMutation } from "@tanstack/react-query";
 import { createTinyPush } from "@tinypush/js";
 import {
 	Inbox,
-	type InboxItem,
 	type PushMessage,
 	TinyPushProvider,
+	type Toast,
 	useConnectionStatus,
 	useInboxCounts,
 	useNotificationEvents,
 	usePush,
 	useTinyPush,
+	useToastEvents,
 } from "@tinypush/react";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { API_URL, connect, issueToken, sendTest } from "./api.ts";
+import {
+	API_URL,
+	broadcastToast,
+	connect,
+	issueToken,
+	sendTest,
+} from "./api.ts";
 import { clearSession, loadSession, type Session } from "./session.ts";
 
 export function App() {
@@ -150,7 +157,16 @@ function TestPanel({
 	userId: string;
 	onDisconnect: () => void;
 }) {
+	const formRef = useRef<HTMLFormElement>(null);
 	const send = useMutation({ mutationFn: sendTest });
+	const toast = useMutation({
+		mutationFn: (form: HTMLFormElement) =>
+			broadcastToast(field(form, "title"), field(form, "body")),
+	});
+
+	const handleToast = () => {
+		if (formRef.current?.reportValidity()) toast.mutate(formRef.current);
+	};
 
 	function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -176,9 +192,10 @@ function TestPanel({
 				Sends to <code>{userId}</code> through{" "}
 				<code>POST /v1/notifications</code> (normally your backend does this).
 				Add a URL to get an <strong>Open</strong> button when the notification
-				is expanded.
+				is expanded. <strong>Toast everyone online</strong> broadcasts the title
+				and body: it pops up for connected users but never lands in the inbox.
 			</p>
-			<form onSubmit={handleSubmit}>
+			<form ref={formRef} onSubmit={handleSubmit}>
 				<input
 					name="title"
 					placeholder="Title"
@@ -199,18 +216,29 @@ function TestPanel({
 				<button type="submit" disabled={send.isPending}>
 					Send to myself
 				</button>
+				<button
+					type="button"
+					className="ghost"
+					disabled={toast.isPending}
+					onClick={handleToast}
+				>
+					Toast everyone online
+				</button>
 				{send.isSuccess && <span className="muted small">Sent ✓</span>}
 				{send.error && (
 					<span className="error small">{send.error.message}</span>
+				)}
+				{toast.error && (
+					<span className="error small">{toast.error.message}</span>
 				)}
 			</form>
 		</section>
 	);
 }
 
-/** Toasts for notifications arriving live, via useNotificationEvents. */
+/** Pop-ups for live notifications and for toasts, which exist only here. */
 function Toasts() {
-	const [toasts, setToasts] = useState<InboxItem[]>([]);
+	const [toasts, setToasts] = useState<Toast[]>([]);
 	const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
 	useEffect(() => {
@@ -220,14 +248,16 @@ function Toasts() {
 		};
 	}, []);
 
-	useNotificationEvents((item) => {
+	const show = (item: Toast) => {
 		setToasts((list) => [item, ...list].slice(0, 3));
 		const timer = setTimeout(() => {
 			timers.current.delete(timer);
 			setToasts((list) => list.filter((t) => t.id !== item.id));
 		}, 5000);
 		timers.current.add(timer);
-	});
+	};
+	useNotificationEvents(show);
+	useToastEvents(show);
 
 	const handleDismiss = (id: string) =>
 		setToasts((list) => list.filter((t) => t.id !== id));

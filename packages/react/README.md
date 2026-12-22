@@ -187,6 +187,7 @@ For every variable, see [Theming](https://tinypush.app/docs/sdk/inbox#theming). 
 import {
 	useInboxCounts,
 	useNotificationEvents,
+	useToastEvents,
 	useConnectionStatus,
 } from "@tinypush/react";
 
@@ -199,6 +200,8 @@ function Toasts() {
 	useNotificationEvents((item) =>
 		toast(item.payload.title ?? "New notification"),
 	);
+	// Broadcasts to everyone connected: shown once, never in the inbox.
+	useToastEvents((t) => toast(t.payload.title ?? "New message"));
 	return null;
 }
 
@@ -255,6 +258,7 @@ function PushToggle() {
 | `useInbox(options)`              | A live, paginated inbox list.                   |
 | `useInboxCounts()`               | `unread`, `unseen`, `counts` and `error`, live. |
 | `useNotificationEvents(handler)` | Calls `handler` for each new notification.      |
+| `useToastEvents(handler)`        | Calls `handler` for each unstored toast.        |
 | `useConnectionStatus()`          | The live connection status.                     |
 | `usePush()`                      | Web push state and enable/disable.              |
 | `useTinyPush()`                  | The client itself, for anything else.           |

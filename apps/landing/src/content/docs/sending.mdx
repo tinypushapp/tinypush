@@ -56,17 +56,21 @@ Pass up to 1,000 ids per request and loop over batches for more. Each recipient 
 
 ## Broadcasting to everyone
 
-For announcements and site-wide messages, `POST /v1/notifications/broadcast` takes the same body without `userIds`:
+For messages that only matter right now, such as "New version available, refresh", `POST /v1/notifications/broadcast` takes the same body without `userIds` and `webPush`:
 
 ```bash
 curl -X POST https://api.tinypush.app/v1/notifications/broadcast \
   -H "X-API-Key: $TINYPUSH_API_KEY" -H "Content-Type: application/json" \
-  -d '{ "category": "announcement", "payload": { "title": "v2 is live" } }'
+  -d '{ "payload": { "title": "New version available" } }'
 ```
 
-It stores one notification for every user the project knows at that moment: anyone you have sent a notification to, anyone subscribed to web push, and anyone connected to the live stream. Each copy has its own read state and shows up in that user's inbox. Users who appear later don't get a copy.
+Everyone connected to the live stream gets a `toast` event. Handle it with `tp.onToast()` in `@tinypush/js` or `useToastEvents()` in `@tinypush/react`.
 
-Broadcasts are delivered over the live stream only and are never sent as web push. The response is `{ "recipients": 1234 }`. `Idempotency-Key` works the same as for single sends.
+- **Nothing is stored.** Broadcasts don't appear in the inbox, the unread counts or your notification history, and are never sent as web push.
+- **Delivery is best effort.** Users who are offline or reconnecting miss it, and it is not replayed. For anything people must see, [send it to their ids](#sending-to-many-users) instead.
+- **Smaller payloads.** `payload` and `metadata` together can be at most 4 KB.
+
+The response is `{ "recipients": 1234 }`, approximately how many users were connected. `Idempotency-Key` works the same as for single sends.
 
 ## Reading back what you sent
 

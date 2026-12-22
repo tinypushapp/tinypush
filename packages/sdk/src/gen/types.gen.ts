@@ -801,7 +801,7 @@ export type BroadcastNotificationResponses = {
      */
     201: {
         /**
-         * How many users received a copy of the notification.
+         * Approximately how many users were connected.
          */
         recipients: number;
     };

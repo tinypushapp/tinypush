@@ -7,22 +7,12 @@ export interface Recipient {
 	userId: string;
 }
 
-type BroadcastEvent = Extract<RealtimeEvent, { type: "broadcast.created" }>;
+type ToastEvent = Extract<RealtimeEvent, { type: "toast.created" }>;
 
 /** How the hub turns event ids into payloads. Injected by the API, which owns the queries. */
 export interface HubLoaders<TNotification extends { id: string }, TCounts> {
 	notifications(to: Recipient, ids: string[]): Promise<TNotification[]>;
 	counts(to: Recipient): Promise<TCounts>;
-	/** Each listed user's copy of a broadcast, by user id. */
-	broadcastItems(
-		broadcast: BroadcastEvent,
-		userIds: string[],
-	): Promise<Map<string, TNotification>>;
-	/** counts() for many users of one project in one query, by user id. */
-	countsByUser(
-		projectId: string,
-		userIds: string[],
-	): Promise<Map<string, TCounts>>;
 }
 
 /** Notified as connections open and close (e.g. to record presence). */
@@ -78,8 +68,7 @@ export class RealtimeHub<
 
 	/** Pushes an event to the recipient's local connections, loading data once for all of them. */
 	async dispatch(event: RealtimeEvent) {
-		if (event.type === "broadcast.created")
-			return this.dispatchBroadcast(event);
+		if (event.type === "toast.created") return this.dispatchToast(event);
 		const targets = this.connections.get(RealtimeHub.key(event));
 		if (!targets?.size) return;
 
@@ -95,33 +84,25 @@ export class RealtimeHub<
 	}
 
 	/**
-	 * Loads every local user's copy and counts in two queries, however many
-	 * users are connected here. Offline users need nothing: their copy is
-	 * already stored.
+	 * Pushes a toast to every connection of its project.
+	 *
+	 * Sent without an SSE id: a toast can't be replayed, and its id must not
+	 * become the Last-Event-ID that stored notifications catch up from.
 	 */
-	private async dispatchBroadcast(event: BroadcastEvent) {
-		const prefix = RealtimeHub.key({ projectId: event.projectId, userId: "" });
-		const userIds = [...this.connections.keys()]
+	private dispatchToast({ projectId, toast }: ToastEvent) {
+		for (const userId of this.localUserIds(projectId))
+			for (const c of this.connections.get(
+				RealtimeHub.key({ projectId, userId }),
+			) ?? [])
+				c.send({ event: "toast", data: toast });
+	}
+
+	/** Users of a project with a connection in this process. */
+	private localUserIds(projectId: string): string[] {
+		const prefix = RealtimeHub.key({ projectId, userId: "" });
+		return [...this.connections.keys()]
 			.filter((key) => key.startsWith(prefix))
 			.map((key) => key.slice(prefix.length));
-		if (userIds.length === 0) return;
-
-		const [items, counts] = await Promise.all([
-			this.load.broadcastItems(event, userIds),
-			this.load.countsByUser(event.projectId, userIds),
-		]);
-		for (const userId of userIds) {
-			const targets = this.connections.get(
-				RealtimeHub.key({ projectId: event.projectId, userId }),
-			);
-			if (!targets) continue; // closed while loading
-			const item = items.get(userId);
-			const userCounts = counts.get(userId);
-			for (const c of targets) {
-				if (item) c.send({ event: "notification", id: item.id, data: item });
-				if (userCounts) c.send({ event: "counts", data: userCounts });
-			}
-		}
 	}
 
 	/** Ends every stream (on shutdown). Browsers reconnect to another instance. */

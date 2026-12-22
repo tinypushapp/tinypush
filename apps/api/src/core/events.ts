@@ -5,7 +5,9 @@ import type { Db } from "./db/index.js";
 /**
  * Realtime events travel over Postgres LISTEN/NOTIFY (no Redis). Payloads carry
  * ids only: NOTIFY is capped at 8000 bytes, and the database row stays the
- * source of truth. Every API process listens and pushes to its own SSE clients.
+ * source of truth. Toasts are the exception: they have no row, so the event
+ * carries the content (its size is limited by broadcastBody). Every API process
+ * listens and pushes to its own SSE clients.
  */
 export const REALTIME_CHANNEL = "tinypush_realtime";
 
@@ -18,17 +20,17 @@ export const realtimeEvent = z.discriminatedUnion("type", [
 		...recipient,
 		notificationIds: z.array(z.uuid()).min(1),
 	}),
-	/**
-	 * A broadcast was stored: one row per known user, all created at
-	 * `createdAt` with ids in [fromId, toId]. One event for the whole project;
-	 * each API process loads the rows of its own connected users.
-	 */
+	/** A broadcast to every connected user. Nothing is stored, so this is the only copy. */
 	z.object({
-		type: z.literal("broadcast.created"),
+		type: z.literal("toast.created"),
 		projectId: z.uuid(),
-		fromId: z.uuid(),
-		toId: z.uuid(),
-		createdAt: z.string(),
+		toast: z.object({
+			id: z.uuid(),
+			category: z.string().nullable(),
+			payload: z.record(z.string(), z.unknown()),
+			metadata: z.record(z.string(), z.unknown()),
+			createdAt: z.string(),
+		}),
 	}),
 	/** Read / seen / archived state changed (published by the inbox API), so other tabs re-sync. */
 	z.object({ type: z.literal("inbox.changed"), ...recipient }),

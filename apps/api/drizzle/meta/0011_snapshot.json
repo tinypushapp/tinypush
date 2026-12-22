@@ -1,5 +1,5 @@
 {
-  "id": "0ac3b0b0-823a-4a3a-9cdb-e29599f409e9",
+  "id": "2b6f7cce-614a-4430-bd8b-4e2d95ac7663",
   "prevId": "af9097c6-4e29-4a22-a3e1-4405c1bedbea",
   "version": "7",
   "dialect": "postgresql",
@@ -567,6 +567,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'free'"
+        },
+        "preview_until": {
+          "name": "preview_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "suspended_at": {
           "name": "suspended_at",

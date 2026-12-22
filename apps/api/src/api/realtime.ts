@@ -10,8 +10,6 @@ export const createInboxHub = (observer?: HubObserver): InboxHub =>
 		{
 			notifications: inbox.itemsByIds,
 			counts: inbox.counts,
-			broadcastItems: inbox.broadcastItems,
-			countsByUser: inbox.countsByUser,
 		},
 		observer,
 	);

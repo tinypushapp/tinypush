@@ -47,6 +47,15 @@ export const HOSTED_PLANS: Record<PlanName, PlanLimits> = {
 	},
 };
 
+/** What hosted orgs were promised during the free early preview. */
+export const PREVIEW_LIMITS: PlanLimits = {
+	monthlyNotifications: 100_000,
+	maxConcurrentSse: null,
+	maxProjects: 10,
+	maxTeamMembers: null,
+	retentionDays: null,
+};
+
 export const UNLIMITED_LIMITS: PlanLimits = {
 	monthlyNotifications: null,
 	maxConcurrentSse: null,
@@ -61,15 +70,22 @@ export const isHostedEdition = (edition: Edition = config.edition) =>
 export const currentPeriod = (now = new Date()) =>
 	now.toISOString().slice(0, 7);
 
-export function limitsForPlan(
-	plan: PlanName,
+export interface OrgPlanState {
+	plan: PlanName;
+	previewUntil: Date | null;
+}
+
+export function limitsForOrg(
+	{ plan, previewUntil }: OrgPlanState,
 	edition: Edition = config.edition,
 ): PlanLimits {
 	if (!isHostedEdition(edition)) return UNLIMITED_LIMITS;
+	if (plan === "free" && previewUntil && previewUntil.getTime() > Date.now())
+		return PREVIEW_LIMITS;
 	return HOSTED_PLANS[plan];
 }
 
-const planCache = new TtlCache<PlanName>(30_000);
+const planCache = new TtlCache<OrgPlanState>(30_000);
 // Maps organizationId -> UTC period (YYYY-MM) known to be exhausted.
 // Short TTL keeps multi-instance deploys converging quickly; forgetOrgPlan
 // clears it immediately on plan changes.
@@ -80,16 +96,19 @@ export const forgetOrgPlan = (organizationId: string) => {
 	overLimitCache.delete(organizationId);
 };
 
-export async function getOrgPlan(
+export async function getOrgPlanState(
 	organizationId: string,
 	conn: Db = db,
-): Promise<PlanName> {
+): Promise<OrgPlanState> {
 	return planCache.wrap(organizationId, async () => {
 		const [row] = await conn
-			.select({ plan: schema.organizations.plan })
+			.select({
+				plan: schema.organizations.plan,
+				previewUntil: schema.organizations.previewUntil,
+			})
 			.from(schema.organizations)
 			.where(eq(schema.organizations.id, organizationId));
-		return row?.plan ?? "free";
+		return row ?? { plan: "free", previewUntil: null };
 	});
 }
 
@@ -111,8 +130,8 @@ export async function assertNotOverLimit(
 	}
 
 	if (amount === undefined || amount <= 0) return;
-	const plan = await getOrgPlan(organizationId, tx);
-	const limit = limitsForPlan(plan, edition).monthlyNotifications;
+	const state = await getOrgPlanState(organizationId, tx);
+	const limit = limitsForOrg(state, edition).monthlyNotifications;
 	if (limit !== null && amount > limit) {
 		throw new LimitExceededError(429, "monthly_notification_limit_exceeded");
 	}
@@ -132,8 +151,8 @@ export async function recordAndCheckNotifications(
 ): Promise<void> {
 	if (!isHostedEdition(edition) || amount <= 0) return;
 
-	const plan = await getOrgPlan(organizationId, tx);
-	const limit = limitsForPlan(plan, edition).monthlyNotifications;
+	const state = await getOrgPlanState(organizationId, tx);
+	const limit = limitsForOrg(state, edition).monthlyNotifications;
 	if (limit === null) return;
 
 	const period = currentPeriod();
@@ -177,8 +196,8 @@ export async function assertCanCreateProject(
 ): Promise<void> {
 	if (!isHostedEdition(edition)) return;
 
-	const plan = await getOrgPlan(organizationId, conn);
-	const maxProjects = limitsForPlan(plan, edition).maxProjects;
+	const state = await getOrgPlanState(organizationId, conn);
+	const maxProjects = limitsForOrg(state, edition).maxProjects;
 	if (maxProjects === null) return;
 
 	const [row] = await conn
