@@ -5,6 +5,10 @@ import type { z } from "zod";
 import { type Db, db, schema } from "../../../core/db/index.js";
 import { publish } from "../../../core/events.js";
 import { enqueue } from "../../../core/jobs.js";
+import {
+	assertNotOverLimit,
+	recordAndCheckNotifications,
+} from "../../../core/limits.js";
 import { presenceIsLive } from "../../../core/presence.js";
 import {
 	type ApiKeyAuth,
@@ -92,6 +96,8 @@ async function send(
 				return { response: claim.response, replayed: true };
 		}
 
+		await assertNotOverLimit(tx, organizationId, body.userIds.length);
+
 		const subCounts = new Map<string, number>();
 		if (body.webPush) {
 			const counts = await tx
@@ -132,6 +138,10 @@ async function send(
 			webPush: body.webPush,
 		});
 
+		// Update the usage counter last so the usage_monthly row lock is held
+		// only until commit (429 still rolls back the entire transaction).
+		await recordAndCheckNotifications(tx, organizationId, body.userIds.length);
+
 		const subscriptions = [...subCounts.values()].reduce((a, b) => a + b, 0);
 		const response: SendResponse = {
 			data,
@@ -149,7 +159,7 @@ async function send(
  * own connected users, so the cost doesn't grow with the number of users.
  */
 async function broadcast(
-	projectId: string,
+	{ projectId, organizationId }: { projectId: string; organizationId: string },
 	body: z.output<typeof broadcastBody>,
 	key?: string,
 ): Promise<{ response: BroadcastResponse; replayed: boolean }> {
@@ -165,6 +175,8 @@ async function broadcast(
 			if (claim.kind === "replay")
 				return { response: claim.response, replayed: true };
 		}
+
+		await assertNotOverLimit(tx, organizationId);
 
 		const [online] = await tx
 			.select({ users: countDistinct(presence.userId) })
@@ -183,7 +195,10 @@ async function broadcast(
 			},
 		});
 
-		const response = { recipients: online?.users ?? 0 };
+		const recipients = online?.users ?? 0;
+		await recordAndCheckNotifications(tx, organizationId, recipients);
+
+		const response = { recipients };
 		if (key) await saveIdempotentResponse(tx, projectId, key, response);
 		return { response, replayed: false };
 	});
@@ -201,7 +216,7 @@ export async function broadcastNotification({
 	headers: z.output<typeof sendHeaders>;
 }) {
 	const { response, replayed } = await broadcast(
-		auth.projectId,
+		auth,
 		body,
 		headers["idempotency-key"],
 	);

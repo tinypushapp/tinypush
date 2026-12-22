@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
+import { LimitExceededError } from "../../core/limits.js";
 
 export class HttpError extends Error {
 	constructor(
@@ -33,7 +34,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 			{ error: "validation_error", issues: err.issues },
 		);
 	}
-	if (err instanceof HttpError) {
+	if (err instanceof HttpError || err instanceof LimitExceededError) {
 		return fail(err.status, { code: err.message }, { error: err.message });
 	}
 	// Malformed JSON and oversized bodies from express.json().
