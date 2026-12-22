@@ -1,8 +1,13 @@
 {
 	// Visit https://aka.ms/tsconfig to read more about this file
 	"include": ["src", "test", "scripts"],
-	// Imports packages/node source, outside rootDir. Vitest still runs it.
-	"exclude": ["dist", "node_modules", "test/node-sdk.test.ts"],
+	// Import other packages' source, outside rootDir. Vitest still runs them.
+	"exclude": [
+		"dist",
+		"node_modules",
+		"test/node-sdk.test.ts",
+		"test/js-stream.test.ts"
+	],
 	"compilerOptions": {
 		// File Layout
 		"rootDir": ".",

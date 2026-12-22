@@ -68,12 +68,16 @@ export function createStream(http: Http, scope: string) {
 		let attempt = 0;
 		let stopped = false;
 
-		const open = async (renew: boolean) => {
+		const open = async (afterFailure: boolean) => {
 			let token: string;
 			try {
-				token = await http.getToken(renew);
+				// EventSource doesn't say why it failed. This request does: it renews
+				// a refused token, and fails while the server is down, so an outage
+				// doesn't send every client to the app's token endpoint.
+				if (afterFailure) await http.request("GET", "/v1/inbox/count");
+				token = await http.getToken();
 			} catch {
-				return schedule(true);
+				return schedule();
 			}
 			if (stopped) return;
 			const url = new URL(`${http.baseUrl}/v1/inbox/stream`, location.href);
@@ -99,16 +103,19 @@ export function createStream(http: Http, scope: string) {
 			source.onerror = () => {
 				emit({ type: "status", status: "reconnecting" });
 				// CONNECTING: the browser retries on its own. CLOSED: it gave up
-				// (an HTTP error, most often an expired token), so renew and reopen.
-				if (source?.readyState === EventSource.CLOSED) schedule(true);
+				// (an HTTP error: an expired token, or a proxy's 502), so reopen.
+				if (source?.readyState === EventSource.CLOSED) schedule();
 			};
 		};
 
-		const schedule = (renew: boolean) => {
+		const schedule = () => {
 			source?.close();
 			if (stopped) return;
-			const delay = Math.min(1000 * 2 ** attempt++, MAX_BACKOFF_MS);
-			retry = setTimeout(() => open(renew), delay);
+			const backoff = Math.min(1000 * 2 ** attempt++, MAX_BACKOFF_MS);
+			// Half to one and a half times that, so that clients that failed
+			// together don't all come back together.
+			const delay = backoff * (0.5 + Math.random());
+			retry = setTimeout(() => open(true), delay);
 		};
 
 		emit({ type: "status", status: "connecting" });
