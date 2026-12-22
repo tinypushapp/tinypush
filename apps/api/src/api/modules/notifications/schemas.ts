@@ -26,7 +26,9 @@ export const sendBody = z.object({
 	),
 	metadata: jsonObject
 		.default({})
-		.describe("Context for filtering and bulk updates, e.g. { postId }."),
+		.describe(
+			"Context for you, e.g. { postId }. Stored and returned with the notification.",
+		),
 	webPush: z
 		.boolean()
 		.default(false)

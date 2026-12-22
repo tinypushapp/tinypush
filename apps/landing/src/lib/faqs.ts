@@ -11,7 +11,7 @@ export const FAQS: Faq[] = [
 	},
 	{
 		q: "Do my users get notified when the app is closed?",
-		a: "Yes, if they allow browser notifications. Open tabs receive notifications live, and every browser the user subscribed with also gets a web push, even when your app isn't open.",
+		a: "Yes, if they allow browser notifications and you send with webPush: true. Every browser they subscribed with then gets a push, even when your app isn't open. Open tabs always get notifications live.",
 	},
 	{
 		q: "What happens if a user's browser tab is offline?",

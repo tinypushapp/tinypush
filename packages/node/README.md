@@ -12,7 +12,7 @@ The server client for [tinypush](https://tinypush.app). It sends notifications a
 npm install @tinypush/node
 ```
 
-Create a key in the [dashboard](https://app.tinypush.app) and set it on your server as `TINYPUSH_API_KEY`:
+Create a key in the [dashboard](https://console.tinypush.app) and set it on your server as `TINYPUSH_API_KEY`:
 
 ```ts
 import { createTinyPush } from "@tinypush/node";

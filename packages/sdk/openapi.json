@@ -2258,7 +2258,7 @@
                   },
                   "metadata": {
                     "default": {},
-                    "description": "Context for filtering and bulk updates, e.g. { postId }.",
+                    "description": "Context for you, e.g. { postId }. Stored and returned with the notification.",
                     "type": "object",
                     "additionalProperties": {}
                   },
@@ -2555,7 +2555,7 @@
                   },
                   "metadata": {
                     "default": {},
-                    "description": "Context for filtering and bulk updates, e.g. { postId }.",
+                    "description": "Context for you, e.g. { postId }. Stored and returned with the notification.",
                     "type": "object",
                     "additionalProperties": {}
                   }
@@ -2804,7 +2804,7 @@
                   },
                   "metadata": {
                     "default": {},
-                    "description": "Context for filtering and bulk updates, e.g. { postId }.",
+                    "description": "Context for you, e.g. { postId }. Stored and returned with the notification.",
                     "type": "object",
                     "additionalProperties": {}
                   },

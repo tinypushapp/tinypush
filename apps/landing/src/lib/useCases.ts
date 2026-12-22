@@ -233,7 +233,7 @@ exit $status`,
 		ideas: [
 			"Alert when the queue backlog passes a threshold.",
 			"Notify users when an import, video render or report is ready.",
-			"Group failures by queue using metadata for quick filtering.",
+			"Give each queue its own category, so you can filter failures by queue.",
 		],
 		faqs: [
 			{

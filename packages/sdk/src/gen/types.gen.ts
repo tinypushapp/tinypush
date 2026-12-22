@@ -955,7 +955,7 @@ export type SendNotificationData = {
             [key: string]: unknown;
         };
         /**
-         * Context for filtering and bulk updates, e.g. { postId }.
+         * Context for you, e.g. { postId }. Stored and returned with the notification.
          */
         metadata?: {
             [key: string]: unknown;
@@ -1010,7 +1010,7 @@ export type BroadcastNotificationData = {
             [key: string]: unknown;
         };
         /**
-         * Context for filtering and bulk updates, e.g. { postId }.
+         * Context for you, e.g. { postId }. Stored and returned with the notification.
          */
         metadata?: {
             [key: string]: unknown;
@@ -1188,7 +1188,7 @@ export type SendProjectNotificationData = {
             [key: string]: unknown;
         };
         /**
-         * Context for filtering and bulk updates, e.g. { postId }.
+         * Context for you, e.g. { postId }. Stored and returned with the notification.
          */
         metadata?: {
             [key: string]: unknown;
