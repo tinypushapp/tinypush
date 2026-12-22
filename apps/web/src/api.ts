@@ -25,8 +25,8 @@ const messages: Record<string, string> = {
 		"This account has no password yet. To add one, log out and choose “Forgot password?”.",
 	invalid_reset_token:
 		"This reset link has expired or was already used. Please get a new one.",
-	email_not_configured:
-		"This server can’t send email yet, so passwords can’t be reset here.",
+	invalid_signup_token:
+		"This sign-up link has expired or isn’t valid. Please sign up again.",
 	oauth_not_configured: "This sign-in provider isn’t configured yet.",
 	oauth_access_denied: "Sign-in was cancelled.",
 	oauth_email_unverified:

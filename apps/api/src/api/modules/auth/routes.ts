@@ -2,17 +2,19 @@ import { route } from "../../http/route.js";
 import {
 	changePassword,
 	completeOnboarding,
+	completeSignup,
 	forgotPassword,
 	login,
 	me,
 	oauthCallback,
 	oauthStart,
 	resetPassword,
-	signup,
+	startSignup,
 } from "./handlers.js";
 import {
 	authResponse,
 	changePasswordBody,
+	completeSignupBody,
 	credentials,
 	forgotPasswordBody,
 	oauthCallbackQuery,
@@ -21,7 +23,8 @@ import {
 	onboardingBody,
 	publicUser,
 	resetPasswordBody,
-	signupBody,
+	sessionToken,
+	startSignupBody,
 } from "./schemas.js";
 
 const tags = ["Auth"];
@@ -29,14 +32,25 @@ const tags = ["Auth"];
 export const authRoutes = [
 	route({
 		method: "post",
-		path: "/v1/auth/signup",
-		summary: "Sign up: creates an organization, a default project and the user",
+		path: "/v1/auth/signup/start",
+		summary:
+			"Email a link to finish signing up. Answers the same whether or not the account exists",
 		tags,
 		auth: "none",
-		body: signupBody,
+		body: startSignupBody,
+		handler: startSignup,
+	}),
+	route({
+		method: "post",
+		path: "/v1/auth/signup/complete",
+		summary:
+			"Set a password with the token from the email: creates the user, an organization and a default project",
+		tags,
+		auth: "none",
+		body: completeSignupBody,
 		response: authResponse,
 		status: 201,
-		handler: signup,
+		handler: completeSignup,
 	}),
 	route({
 		method: "post",
@@ -102,10 +116,11 @@ export const authRoutes = [
 	route({
 		method: "post",
 		path: "/v1/me/password",
-		summary: "Change the current user's password",
+		summary: "Change the current user's password and sign out other sessions",
 		tags,
 		auth: "user",
 		body: changePasswordBody,
+		response: sessionToken,
 		handler: changePassword,
 	}),
 	route({

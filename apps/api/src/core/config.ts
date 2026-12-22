@@ -20,8 +20,9 @@ const schema = z.object({
 	GITHUB_CLIENT_SECRET: optionalEnvString(),
 	// Cloudflare Turnstile on signup; the check is skipped when unset.
 	TURNSTILE_SECRET_KEY: optionalEnvString(),
-	// Outgoing email (password resets) through Resend. Off unless both
-	// are set, and APP_URL too: links in emails must not point at its default.
+	// Outgoing email (sign-up links, password resets) through Resend. Emails are
+	// logged instead unless both are set, and APP_URL too: links that go out must
+	// not point at its default.
 	RESEND_API_KEY: optionalEnvString(),
 	// Sender on a domain verified in Resend, e.g. tinypush <noreply@example.com>
 	EMAIL_FROM: optionalEnvString(),

@@ -64,7 +64,7 @@ const tokenFor = async (tx: Db, email: string) => {
 
 describe("password reset", () => {
 	test("emails a link that sets a new password once", async ({ app, tx }) => {
-		const { email } = await signup(app);
+		const { email, as } = await signup(app);
 		const res = await post(app, "forgot-password", {
 			email: email.toUpperCase(),
 		});
@@ -84,6 +84,8 @@ describe("password reset", () => {
 		expect((await post(app, "reset-password", reset)).status).toBe(204);
 		expect((await login(app, email, newPassword)).status).toBe(200);
 		expect((await login(app, email, password)).status).toBe(401);
+		// Whoever was signed in with the old password no longer is.
+		expect((await as.get("/v1/me")).status).toBe(401);
 
 		const again = await post(app, "reset-password", reset);
 		expect(again.status).toBe(400);
@@ -132,6 +134,7 @@ describe("password reset", () => {
 		const session = await signUserToken({
 			sub: user.id,
 			org: user.organizationId,
+			sv: 0,
 		});
 		const token = await tokenFor(tx, email);
 		for (const bad of [session, `${token}x`, "nope"]) {

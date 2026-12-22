@@ -9,7 +9,7 @@ describe("organization", () => {
 		const { as, user } = await signup(app);
 		expect((await as.get("/v1/organization")).body).toMatchObject({
 			id: user.organizationId,
-			name: "Acme",
+			name: "Acme's Workspace",
 		});
 		const res = await as.patch("/v1/organization").send({ name: "Renamed" });
 		expect(res.body.name).toBe("Renamed");

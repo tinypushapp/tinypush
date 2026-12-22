@@ -5,10 +5,10 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/v1/auth/signup": {
+    "/v1/auth/signup/start": {
       "post": {
-        "operationId": "signup",
-        "summary": "Sign up: creates an organization, a default project and the user",
+        "operationId": "startSignup",
+        "summary": "Email a link to finish signing up. Answers the same whether or not the account exists",
         "tags": [
           "Auth"
         ],
@@ -21,23 +21,15 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  },
-                  "password": {
-                    "type": "string",
-                    "minLength": 8,
-                    "maxLength": 128
-                  },
-                  "organizationName": {
+                  "name": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100
                   },
-                  "acceptedTerms": {
-                    "type": "boolean"
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                   },
                   "turnstileToken": {
                     "type": "string",
@@ -45,7 +37,59 @@
                   }
                 },
                 "required": [
-                  "email",
+                  "name",
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/signup/complete": {
+      "post": {
+        "operationId": "completeSignup",
+        "summary": "Set a password with the token from the email: creates the user, an organization and a default project",
+        "tags": [
+          "Auth"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "token",
                   "password"
                 ]
               }
@@ -72,6 +116,10 @@
                           "type": "string",
                           "format": "email",
                           "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                        },
+                        "name": {
+                          "nullable": true,
+                          "type": "string"
                         },
                         "organizationId": {
                           "type": "string",
@@ -129,6 +177,7 @@
                       "required": [
                         "id",
                         "email",
+                        "name",
                         "organizationId",
                         "role",
                         "isSuperAdmin",
@@ -222,6 +271,10 @@
                           "format": "email",
                           "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                         },
+                        "name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "organizationId": {
                           "type": "string",
                           "format": "uuid",
@@ -278,6 +331,7 @@
                       "required": [
                         "id",
                         "email",
+                        "name",
                         "organizationId",
                         "role",
                         "isSuperAdmin",
@@ -570,6 +624,10 @@
                       "format": "email",
                       "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                     },
+                    "name": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "organizationId": {
                       "type": "string",
                       "format": "uuid",
@@ -626,6 +684,7 @@
                   "required": [
                     "id",
                     "email",
+                    "name",
                     "organizationId",
                     "role",
                     "isSuperAdmin",
@@ -656,7 +715,7 @@
     "/v1/me/password": {
       "post": {
         "operationId": "changePassword",
-        "summary": "Change the current user's password",
+        "summary": "Change the current user's password and sign out other sessions",
         "tags": [
           "Auth"
         ],
@@ -693,8 +752,24 @@
           }
         },
         "responses": {
-          "204": {
-            "description": "No content"
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           },
           "default": {
             "description": "Error",
@@ -778,6 +853,10 @@
                       "format": "email",
                       "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                     },
+                    "name": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "organizationId": {
                       "type": "string",
                       "format": "uuid",
@@ -834,6 +913,7 @@
                   "required": [
                     "id",
                     "email",
+                    "name",
                     "organizationId",
                     "role",
                     "isSuperAdmin",

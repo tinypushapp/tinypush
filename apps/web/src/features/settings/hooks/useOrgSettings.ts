@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { session } from "../../../session.ts";
 import { settingsService } from "../services/settings.service.ts";
 
 export function useOrgSettings() {
@@ -38,6 +39,8 @@ export function useOrgSettings() {
 	const updatePassword = useMutation({
 		mutationFn: (v: { currentPassword: string; newPassword: string }) =>
 			settingsService.changePassword(v.currentPassword, v.newPassword),
+		// Every other session is signed out; this one continues on a new token.
+		onSuccess: ({ token }) => session.set(token),
 	});
 
 	const startCheckout = useMutation({

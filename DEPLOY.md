@@ -111,14 +111,15 @@ If your API hostname isn't `api.tinypush.app`, edit `/etc/caddy/Caddyfile`
 and `sudo systemctl reload caddy`. Log out and back in once so `ubuntu`
 picks up the `tinypush` group, which lets it read `.env`.
 
-**Password reset emails** go through [Resend](https://resend.com). Add your
+**Sign-up and password reset emails** go through [Resend](https://resend.com). Add your
 domain there, add the DNS records it shows (SPF and DKIM) in Cloudflare, and
 wait for it to say verified. Then create an API key with sending access only and
 set `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL` (the dashboard's address, used in
 the links). Keep the quotes around `EMAIL_FROM`:
 the deploy and backup scripts load this file in bash. Leave click tracking off,
-since it would route reset links through Resend. Without these settings, the
-reset page says the server can't send email.
+since it would route reset links through Resend. Without these settings, emails
+are written to the worker's log and nobody receives them, so new users can't
+finish signing up. The log also then holds working links.
 
 Keep a copy of `.env` in your password manager. **Losing `ENCRYPTION_KEY`
 makes every project's web-push keys unreadable**; losing `JWT_SECRET` only

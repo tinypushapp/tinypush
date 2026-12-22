@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 import { config } from "../src/core/config.js";
 import { schema } from "../src/core/db/index.js";
 import { test } from "./helpers/db.js";
-import { authed, signup } from "./helpers/fixtures.js";
+import { authed, password, signup } from "./helpers/fixtures.js";
 
 const jsonResponse = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), {
@@ -103,7 +103,12 @@ describe("oauth", { concurrent: false }, () => {
 		app,
 		tx,
 	}) => {
-		const { email, user } = await signup(app);
+		const { email, user, as } = await signup(app);
+		// An account from before addresses had to be proven.
+		await tx
+			.update(schema.users)
+			.set({ emailVerifiedAt: null })
+			.where(eq(schema.users.id, user.id));
 		const start = await request(app).get("/v1/auth/oauth/github");
 		expect(start.status).toBe(302);
 
@@ -140,11 +145,40 @@ describe("oauth", { concurrent: false }, () => {
 		expect(me.body.id).toBe(user.id);
 		expect(me.body.organizationId).toBe(user.organizationId);
 
+		// Nobody had proven this address before, so whoever registered it is out.
+		expect((await as.get("/v1/me")).status).toBe(401);
+		const login = await request(app)
+			.post("/v1/auth/login")
+			.send({ email, password });
+		expect(login.status).toBe(401);
+
 		const linked = await tx.query.oauthAccounts.findFirst({
 			where: eq(schema.oauthAccounts.providerAccountId, String(githubId)),
 		});
 		expect(linked?.userId).toBe(user.id);
 		expect(linked?.provider).toBe("github");
+	});
+
+	test("signing in with Google keeps the password of a verified account", async ({
+		app,
+	}) => {
+		const { email, as } = await signup(app);
+		const start = await request(app).get("/v1/auth/oauth/google");
+		const state = locationUrl(start).searchParams.get("state");
+		vi.spyOn(globalThis, "fetch")
+			.mockResolvedValueOnce(jsonResponse({ access_token: "g" }))
+			.mockResolvedValueOnce(
+				jsonResponse({ sub: randomUUID(), email, email_verified: true }),
+			);
+		const cb = await request(app)
+			.get("/v1/auth/oauth/google/callback")
+			.query({ code: "code", state });
+		expect(locationUrl(cb).searchParams.get("token")).toBeTruthy();
+		expect((await as.get("/v1/me")).status).toBe(200);
+		const login = await request(app)
+			.post("/v1/auth/login")
+			.send({ email, password });
+		expect(login.status).toBe(200);
 	});
 
 	test("redirects with error when provider returns access_denied or unverified email", async ({

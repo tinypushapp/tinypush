@@ -9,29 +9,55 @@ export type Error = {
     issues?: Array<unknown>;
 };
 
-export type SignupData = {
+export type StartSignupData = {
     body: {
+        name: string;
         email: string;
-        password: string;
-        organizationName?: string;
-        acceptedTerms?: boolean;
         turnstileToken?: string;
     };
     path?: never;
     query?: never;
-    url: '/v1/auth/signup';
+    url: '/v1/auth/signup/start';
 };
 
-export type SignupErrors = {
+export type StartSignupErrors = {
     /**
      * Error
      */
     default: Error;
 };
 
-export type SignupError = SignupErrors[keyof SignupErrors];
+export type StartSignupError = StartSignupErrors[keyof StartSignupErrors];
 
-export type SignupResponses = {
+export type StartSignupResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type StartSignupResponse = StartSignupResponses[keyof StartSignupResponses];
+
+export type CompleteSignupData = {
+    body: {
+        token: string;
+        password: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/signup/complete';
+};
+
+export type CompleteSignupErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type CompleteSignupError = CompleteSignupErrors[keyof CompleteSignupErrors];
+
+export type CompleteSignupResponses = {
     /**
      * Success
      */
@@ -39,6 +65,7 @@ export type SignupResponses = {
         user: {
             id: string;
             email: string;
+            name: string | null;
             organizationId: string;
             role: 'member' | 'admin';
             /**
@@ -62,7 +89,7 @@ export type SignupResponses = {
     };
 };
 
-export type SignupResponse = SignupResponses[keyof SignupResponses];
+export type CompleteSignupResponse = CompleteSignupResponses[keyof CompleteSignupResponses];
 
 export type LoginData = {
     body: {
@@ -91,6 +118,7 @@ export type LoginResponses = {
         user: {
             id: string;
             email: string;
+            name: string | null;
             organizationId: string;
             role: 'member' | 'admin';
             /**
@@ -255,6 +283,7 @@ export type MeResponses = {
     200: {
         id: string;
         email: string;
+        name: string | null;
         organizationId: string;
         role: 'member' | 'admin';
         /**
@@ -299,9 +328,11 @@ export type ChangePasswordError = ChangePasswordErrors[keyof ChangePasswordError
 
 export type ChangePasswordResponses = {
     /**
-     * No content
+     * Success
      */
-    204: void;
+    200: {
+        token: string;
+    };
 };
 
 export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
@@ -335,6 +366,7 @@ export type CompleteOnboardingResponses = {
     200: {
         id: string;
         email: string;
+        name: string | null;
         organizationId: string;
         role: 'member' | 'admin';
         /**
