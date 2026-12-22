@@ -7,7 +7,7 @@ export interface Faq {
 export const FAQS: Faq[] = [
 	{
 		q: "Is tinypush an open-source alternative to Knock or Novu?",
-		a: "For in-app and web push notifications, yes. tinypush stays small on purpose: a notification inbox with live delivery, web push, unread/unseen counts, and an OpenAPI-generated SDK. There are no workflows, templates, email or SMS.",
+		a: "For in-app and web push notifications, yes. tinypush stays small on purpose: a notification inbox with live delivery, web push, unread/unseen counts, a drop-in bell and React hooks. There are no workflows, templates, email or SMS.",
 	},
 	{
 		q: "Do my users get notified when the app is closed?",
@@ -18,8 +18,8 @@ export const FAQS: Faq[] = [
 		a: "Every notification is saved before it's delivered. When the tab reconnects, tinypush replays what it missed (up to the 100 most recent), and anything older is in the inbox.",
 	},
 	{
-		q: "Does tinypush force UI components or payload templates?",
-		a: "No. Send whatever JSON your app needs (up to 16 KB) and render it with your own components.",
+		q: "Do I have to build the inbox UI myself?",
+		a: "No. <tinypush-inbox> is a ready-made bell and inbox that works on any website and is themed with CSS variables. There are React hooks and a plain JavaScript client if you want your own UI, and you can send any JSON your app needs (up to 16 KB).",
 	},
 	{
 		q: "How much does it cost? Can I self-host?",

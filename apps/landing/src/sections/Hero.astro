@@ -1,12 +1,7 @@
 ---
 import ButtonGroup from "../components/ButtonGroup.astro";
+import LiveInbox from "../components/LiveInbox.astro";
 import { SIGNUP_URL } from "../lib/site";
-
-const flowSteps = [
-	{ kicker: "Your backend", code: "POST /v1/notifications" },
-	{ kicker: "tinypush", code: "live + web push" },
-	{ kicker: "Your users", code: "every tab and device" },
-];
 ---
 
 <section class="tp-section tp-hero-section tp-load">
@@ -19,39 +14,24 @@ const flowSteps = [
 		</div>
 
 		<h1 class="tp-fade tp-hero-title" style="--d: 100ms">
-			In-app notifications.<br />
+			A notification inbox for your app.<br />
 			<span class="tp-accent">Live in every open tab.</span>
 		</h1>
 
 		<p class="tp-fade tp-hero-sub" style="--d: 180ms">
-			Send real-time in-app and web push notifications to your users. Lightweight, with no infrastructure to build.
+			Send with one API call and show it with a drop-in bell, React hooks or your own UI. Web push included. Hosted or self-hosted.
 		</p>
 
 		<div class="tp-fade tp-hero-actions" style="--d: 260ms">
 			<ButtonGroup
 				label="Get started"
 				primary={{ href: SIGNUP_URL, label: "Start free" }}
-				secondary={{ href: "#integration", label: "How to integrate" }}
+				secondary={{ href: "#integration", label: "See the code" }}
 			/>
 		</div>
 
-		<div class="tp-fade tp-hero-flow" style="--d: 340ms">
-			<ol class="tp-flow" aria-label="How tinypush delivers a notification">
-				{flowSteps.map((step, idx) => (
-					<li class="tp-flow-step">
-						{idx > 0 && (
-							<svg class="tp-flow-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<path d="M5 12h14M13 6l6 6-6 6" />
-							</svg>
-						)}
-						<span class="tp-flow-chip">
-							<span class="tp-flow-kicker">{step.kicker}</span>
-							<code class="tp-flow-code">{step.code}</code>
-						</span>
-					</li>
-				))}
-			</ol>
-			<span class="tp-flow-label">Plain HTTP. Works from any backend and any browser.</span>
+		<div class="tp-fade tp-hero-demo" style="--d: 340ms">
+			<LiveInbox />
 		</div>
 	</div>
 </section>
@@ -204,8 +184,6 @@ const flowSteps = [
 
 	@media (min-width: 1024px) {
 		.tp-hero-inner {
-			min-height: 640px;
-			justify-content: center;
 			padding: 80px 48px 72px;
 		}
 	}
@@ -290,77 +268,10 @@ const flowSteps = [
 		margin-top: 24px;
 	}
 
-	.tp-hero-flow {
-		margin-top: 28px;
+	.tp-hero-demo {
+		width: 100%;
+		margin-top: 44px;
 		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 12px;
-	}
-
-	.tp-flow {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
 		justify-content: center;
-		gap: 6px;
-	}
-
-	.tp-flow-step {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-	}
-
-	.tp-flow-arrow {
-		color: var(--text-faint);
-	}
-
-	/* Phones: stack the steps with downward arrows instead of wrapping mid-flow. */
-	@media (max-width: 639px) {
-		.tp-flow,
-		.tp-flow-step {
-			flex-direction: column;
-		}
-
-		.tp-flow-arrow {
-			transform: rotate(90deg);
-		}
-	}
-
-	.tp-flow-chip {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 8px;
-		padding: 6px 12px;
-		background: var(--card);
-		border: 1px solid var(--border-strong);
-		border-radius: 8px;
-		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-	}
-
-	.tp-flow-step:nth-child(2) .tp-flow-chip {
-		border-color: rgb(255 103 0 / 0.35);
-		background: var(--accent-tint);
-	}
-
-	.tp-flow-kicker {
-		font-size: 11px;
-		font-weight: 500;
-		color: var(--text-muted);
-	}
-
-	.tp-flow-code {
-		font-family: var(--font-mono);
-		font-size: 12px;
-		color: var(--text);
-	}
-
-	.tp-flow-label {
-		font-size: 13px;
-		color: var(--text-muted);
 	}
 </style>

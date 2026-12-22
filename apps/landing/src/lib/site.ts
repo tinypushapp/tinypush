@@ -1,5 +1,5 @@
 export const CONTACT_EMAIL = "hi@tinypush.app";
-export const LEGAL_UPDATED = "December 10, 2026";
+export const LEGAL_UPDATED = "December 22, 2026";
 // Shown in code samples.
 export const EXAMPLE_API_URL = "https://api.tinypush.app";
 // The dashboard is where people sign up; every CTA points there.

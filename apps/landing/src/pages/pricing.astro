@@ -22,10 +22,10 @@ const plans = [
 		],
 		featuresTitle: "Features",
 		features: [
-			"Real-time SSE notification stream",
-			"Web Push (VAPID) delivery",
-			"Catch-up on reconnect (up to 100)",
-			"Opaque JSON payloads (up to 16 KB)",
+			"Live inbox with catch-up on reconnect",
+			"Web push at no extra cost",
+			"Drop-in bell, React hooks & JS client",
+			"Broadcasts & idempotency keys",
 			"Community & GitHub support",
 		],
 	},
@@ -46,10 +46,9 @@ const plans = [
 		],
 		featuresTitle: "Everything in Hobby, plus...",
 		features: [
-			"Up to 5 team members",
-			"Broadcasts to all project users",
-			"Idempotency keys on send",
-			"OpenAPI-generated TypeScript SDK",
+			"10× the notifications & live connections",
+			"10 projects",
+			"90 days of notification history",
 			"Quick support (business hours IST)",
 		],
 	},
@@ -70,11 +69,10 @@ const plans = [
 		],
 		featuresTitle: "Everything in Pro, plus...",
 		features: [
-			"Unlimited team members",
-			"1-year notification history",
-			"Higher burst capacity",
-			"Priority queue & delivery support",
-			"Quick support (business hours IST)",
+			"4× the notifications & live connections",
+			"Unlimited projects",
+			"1 year of notification history",
+			"Custom capacity on request",
 		],
 	},
 ];
@@ -98,7 +96,6 @@ const compareGroups: CompareGroup[] = [
 				values: ["250", "2,500", "10,000"],
 			},
 			{ label: "Projects", values: ["2", "10", "Unlimited"] },
-			{ label: "Team members", values: ["1", "5", "Unlimited"] },
 			{
 				label: "Notification retention",
 				values: ["14 days", "90 days", "365 days"],
@@ -125,7 +122,15 @@ const compareGroups: CompareGroup[] = [
 			{ label: "Broadcasts", values: [true, true, true] },
 			{ label: "Idempotency-Key deduplication", values: [true, true, true] },
 			{
-				label: "Bring your own UI / headless inbox",
+				label: "Drop-in inbox (@tinypush/inbox)",
+				values: [true, true, true],
+			},
+			{
+				label: "React hooks (@tinypush/react)",
+				values: [true, true, true],
+			},
+			{
+				label: "Bring your own UI",
 				values: [true, true, true],
 			},
 		],
@@ -158,7 +163,7 @@ const pricingFaqs = [
 	},
 	{
 		q: "What happens if I hit my monthly notification or SSE limit?",
-		a: "Hosted plans enforce a hard cap (returning HTTP 429) so you never get a surprise bill. Monthly quotas reset on the 1st of each month (UTC). You can upgrade your plan from Settings at any time, or self-host for unlimited volume.",
+		a: "By default, sends stop at your monthly limit (HTTP 429), so you never get a surprise bill. Quotas reset on the 1st of each month (UTC). If your plan offers pay-as-you-go overages, they stay off until you turn them on in Settings. New live connections over the SSE limit also get a 429. You can upgrade from Settings at any time, or self-host for unlimited volume.",
 	},
 	{
 		q: "How do concurrent SSE connections work?",
@@ -200,8 +205,8 @@ const faqSchema = {
 	title="Pricing"
 	description="Simple, predictable pricing for real-time in-app and web push notifications. Start free, scale as you grow, or self-host on your own servers."
 	eyebrow="Pricing"
-	heading="Pay for what you actually use."
-	lede="Built for small & growing apps. Start free, scale as your users grow, or self-host for free on your own servers."
+	heading="Start free. Upgrade when you grow."
+	lede="Flat monthly plans for small and growing apps, or self-host for free on your own servers."
 	schema={[faqSchema]}
 >
 	<div slot="meta" class="tp-pricing-actions">

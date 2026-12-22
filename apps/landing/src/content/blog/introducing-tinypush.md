@@ -20,7 +20,7 @@ When your backend calls `POST /v1/notifications`, tinypush writes the notificati
 
 ```json
 {
-	"userId": "usr_123",
+	"userIds": ["usr_123"],
 	"payload": {
 		"title": "Deployment succeeded",
 		"body": "api-prod is live on v2.4.1",
@@ -56,12 +56,12 @@ Users rarely keep just one tab open. When a user marks a notification as read or
 
 ## Headless and opaque by design
 
-tinypush does not lock you into rigid notification templates or opinionated UI widgets.
+tinypush does not lock you into rigid notification templates or one fixed UI.
 
 - **Opaque JSON payloads:** Send any JSON structure your app needs. tinypush stores and streams it without parsing or transforming your schema.
-- **Bring your own UI:** Use the REST API, SSE stream, and `@tinypush/sdk` TypeScript client to render bells, toasts, or inboxes that match your own design system.
+- **Your UI or ours:** Drop in the ready-made [`<tinypush-inbox>`](/docs/sdk/inbox), or use the [React hooks](/docs/sdk/react), the [`@tinypush/js`](/docs/sdk/js) client or the REST API to render bells, toasts and inboxes that match your own design system.
 - **Minimal moving parts:** One Node/Express service and Postgres 18. You only need Redis when scaling horizontally beyond a single API instance.
 
 ## Self-hosted or Cloud
 
-You can run tinypush on your own infrastructure with your own Postgres database, or start on tinypush Cloud with 25,000 free notifications and scale with usage-based pricing.
+You can run tinypush on your own infrastructure with your own Postgres database, or start on the [hosted service](/pricing) with 25,000 free notifications a month and paid plans from $19/month.

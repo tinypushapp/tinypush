@@ -12,8 +12,9 @@ const rawTabs = [
 		id: "send",
 		label: "Send a notification",
 		badge: "Your backend",
+		filename: "POST /v1/notifications",
 		description:
-			"One HTTP call with your API key. Send to one user or a thousand, and pass any JSON your UI needs.",
+			"One HTTP call with your API key, from any language. Send to one user or a thousand, and add webPush to reach people whose tab is closed.",
 		code: `await fetch("${apiUrl}/v1/notifications", {
   method: "POST",
   headers: {
@@ -23,34 +24,42 @@ const rawTabs = [
   body: JSON.stringify({
     userIds: ["user_42"],
     payload: { title: "Order #1042 shipped" },
+    webPush: true,
   }),
 });`,
 	},
 	{
-		id: "stream",
-		label: "Show it live",
-		badge: "Your frontend",
+		id: "token",
+		label: "Sign users in",
+		badge: "Your backend",
+		filename: "POST /api/tinypush-token",
 		description:
-			"Open a stream with a short-lived user token from your backend. New notifications and unread counts arrive in every open tab, and missed ones replay on reconnect.",
-		code: `const stream = new EventSource(
-  \`${apiUrl}/v1/inbox/stream?token=\${userToken}\`
-);
-
-stream.addEventListener("notification", (e) => {
-  showToast(JSON.parse(e.data).payload.title);
-});
-
-stream.addEventListener("counts", (e) => {
-  setBadge(JSON.parse(e.data).unread);
+			"Add one endpoint that swaps your API key for a short-lived token for the signed-in user. The key never reaches the browser.",
+		code: `app.post("/api/tinypush-token", requireLogin, async (req, res) => {
+  const r = await fetch("${apiUrl}/v1/end-user-tokens", {
+    method: "POST",
+    headers: {
+      "X-API-Key": process.env.TINYPUSH_API_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ userId: req.user.id }),
+  });
+  res.send((await r.json()).token);
 });`,
 	},
 	{
-		id: "dashboard",
-		label: "See the result",
-		badge: "Simulated preview",
+		id: "show",
+		label: "Drop in the bell",
+		badge: "Your frontend",
+		filename: "index.html",
 		description:
-			"A local mock of a bell built on those two snippets. Nothing here talks to a server.",
-		code: "",
+			"Two tags give you the bell, unread badge and live inbox from the top of this page. Theme it with CSS variables, or build your own with our React hooks or JavaScript client.",
+		code: `<script src="https://cdn.jsdelivr.net/npm/@tinypush/inbox/dist/tinypush-inbox.js"></script>
+
+<tinypush-inbox
+  api-url="${apiUrl}"
+  token-url="/api/tinypush-token"
+></tinypush-inbox>`,
 	},
 ];
 
@@ -61,11 +70,11 @@ const tabs = rawTabs.map((tab) => ({ ...tab, html: highlight(tab.code) }));
 	<div class="tp-container tp-demo-wrap">
 		<div data-reveal="pending" class="tp-demo-header">
 			<span class="tp-eyebrow tp-fade">Integration</span>
-			<h2 class="tp-heading tp-fade" style="--d: 80ms">One call to send. One stream to show it.</h2>
+			<h2 class="tp-heading tp-fade" style="--d: 80ms">One call to send. Two tags to show it.</h2>
 		</div>
 
 		<div class="tp-demo-grid">
-			<ul class="tp-demo-tabs" role="tablist" aria-label="Product capabilities">
+			<ul class="tp-demo-tabs" role="tablist" aria-label="Integration steps">
 				{tabs.map((tab, index) => (
 					<li class="tp-demo-tab-item">
 						<button
@@ -90,49 +99,17 @@ const tabs = rawTabs.map((tab) => ({ ...tab, html: highlight(tab.code) }));
 				<div class="tp-stage-card">
 					<div class="tp-stage-bar">
 						<div class="tp-stage-lights"><span></span><span></span><span></span></div>
-						<span id="tp-stage-filename" class="tp-stage-filename">POST /v1/notifications</span>
-						<button type="button" id="tp-sim-send" class="tp-sim-btn">
-							Simulate a send
-						</button>
+						<span id="tp-stage-filename" class="tp-stage-filename">{tabs[0].filename}</span>
 					</div>
 
 					<div id="tp-stage-code-view" class="tp-stage-body">
 						<pre><code id="tp-stage-code" set:html={tabs[0].html} /></pre>
 					</div>
 
-					<div id="tp-stage-bell-view" class="tp-stage-bell is-hidden">
-						<div class="tp-bell-header">
-							<span class="tp-bell-title">Example inbox (simulated)</span>
-							<span class="tp-bell-pill">
-								<span class="tp-bell-icon" aria-hidden="true">🔔</span>
-								<span id="tp-unread-count">2</span> unread
-							</span>
-						</div>
-						<ul id="tp-inbox-list" class="tp-inbox-list">
-							<li class="tp-inbox-item is-unread">
-								<div>
-									<strong>Deployment succeeded</strong>
-									<p>api-prod deployed to ap-southeast-1</p>
-								</div>
-								<span class="tp-inbox-time">2m ago</span>
-							</li>
-							<li class="tp-inbox-item is-unread">
-								<div>
-									<strong>New API key created</strong>
-									<p>Key "Production Backend" added by you</p>
-								</div>
-								<span class="tp-inbox-time">18m ago</span>
-							</li>
-						</ul>
-					</div>
-
 					<div class="tp-stage-footer">
-						<span id="tp-stage-status" class="tp-stage-status">
-							Simulated preview · no server involved
-						</span>
-						<button type="button" id="tp-mark-read" class="tp-mark-read">
-							Mark all read
-						</button>
+						<a href="/docs/inbox">Full setup guide</a>
+						<a href="/docs/sdk/react">React hooks</a>
+						<a href="/docs/sdk/js">JavaScript client</a>
 					</div>
 				</div>
 			</div>
@@ -145,15 +122,6 @@ const tabs = rawTabs.map((tab) => ({ ...tab, html: highlight(tab.code) }));
 	const tabPanels = document.querySelectorAll(".tp-demo-tab-panel");
 	const filenameEl = document.getElementById("tp-stage-filename");
 	const codeEl = document.getElementById("tp-stage-code");
-	const codeView = document.getElementById("tp-stage-code-view");
-	const bellView = document.getElementById("tp-stage-bell-view");
-	const simSendBtn = document.getElementById("tp-sim-send");
-	const markReadBtn = document.getElementById("tp-mark-read");
-	const unreadCountEl = document.getElementById("tp-unread-count");
-	const inboxListEl = document.getElementById("tp-inbox-list");
-	const statusEl = document.getElementById("tp-stage-status");
-
-	let unreadCount = 2;
 
 	const setActiveTab = (id) => {
 		const selected = tabs.find((t) => t.id === id);
@@ -165,51 +133,13 @@ const tabs = rawTabs.map((tab) => ({ ...tab, html: highlight(tab.code) }));
 			btn.setAttribute("aria-selected", String(isTarget));
 			tabPanels[idx]?.classList.toggle("is-open", isTarget);
 		});
-
-		if (filenameEl) filenameEl.textContent = selected.badge;
-		if (id === "dashboard") {
-			codeView?.classList.add("is-hidden");
-			bellView?.classList.remove("is-hidden");
-		} else {
-			bellView?.classList.add("is-hidden");
-			codeView?.classList.remove("is-hidden");
-			if (codeEl) codeEl.innerHTML = selected.html;
-		}
+		if (filenameEl) filenameEl.textContent = selected.filename;
+		if (codeEl) codeEl.innerHTML = selected.html;
 	};
 
 	for (const btn of tabButtons) {
-		btn.addEventListener("click", () => {
-			const id = btn.getAttribute("data-demo-tab");
-			if (id) setActiveTab(id);
-		});
+		btn.addEventListener("click", () => setActiveTab(btn.getAttribute("data-demo-tab")));
 	}
-
-	simSendBtn?.addEventListener("click", () => {
-		setActiveTab("dashboard");
-		unreadCount += 1;
-		if (unreadCountEl) unreadCountEl.textContent = String(unreadCount);
-		if (inboxListEl) {
-			const li = document.createElement("li");
-			li.className = "tp-inbox-item is-unread";
-			li.innerHTML =
-				'<div><strong>Order #1042 shipped</strong><p>Arriving tomorrow</p></div><span class="tp-inbox-time">just now</span>';
-			inboxListEl.prepend(li);
-		}
-		if (statusEl) {
-			statusEl.textContent = "Simulated: notification event received, counts updated";
-		}
-	});
-
-	markReadBtn?.addEventListener("click", () => {
-		unreadCount = 0;
-		if (unreadCountEl) unreadCountEl.textContent = "0";
-		for (const item of document.querySelectorAll(".tp-inbox-item.is-unread")) {
-			item.classList.remove("is-unread");
-		}
-		if (statusEl) {
-			statusEl.textContent = "Simulated: mark-all read, counts sent to every tab";
-		}
-	});
 </script>
 
 <style>
@@ -376,24 +306,6 @@ const tabs = rawTabs.map((tab) => ({ ...tab, html: highlight(tab.code) }));
 		white-space: nowrap;
 	}
 
-	.tp-sim-btn {
-		margin-left: auto;
-		padding: 6px 12px;
-		font-size: 12px;
-		font-weight: 500;
-		color: var(--on-dark);
-		background: var(--dark);
-		border: 0;
-		border-radius: 999px;
-		cursor: pointer;
-		white-space: nowrap;
-		transition: background-color 150ms ease;
-	}
-
-	.tp-sim-btn:hover {
-		background: var(--accent);
-	}
-
 	.tp-stage-body {
 		flex: 1;
 		padding: 18px;
@@ -408,110 +320,20 @@ const tabs = rawTabs.map((tab) => ({ ...tab, html: highlight(tab.code) }));
 		color: var(--text);
 	}
 
-	.tp-stage-bell {
-		flex: 1;
-		padding: 18px;
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
-	}
-
-	.is-hidden {
-		display: none !important;
-	}
-
-	.tp-bell-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	.tp-bell-title {
-		font-weight: 600;
-		font-size: 14px;
-	}
-
-	.tp-bell-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		padding: 4px 10px;
-		font-family: var(--font-mono);
-		font-size: 12px;
-		background: var(--accent-tint);
-		color: var(--accent-muted);
-		border: 1px solid rgb(255 103 0 / 0.3);
-		border-radius: 999px;
-	}
-
-	.tp-inbox-list {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		max-height: 220px;
-		overflow-y: auto;
-	}
-
-	.tp-inbox-item {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 12px 14px;
-		background: var(--card);
-		border: 1px solid var(--border);
-		border-radius: 10px;
-	}
-
-	.tp-inbox-item.is-unread {
-		border-left: 3px solid var(--accent);
-	}
-
-	.tp-inbox-item strong {
-		display: block;
-		font-size: 13.5px;
-		font-weight: 500;
-	}
-
-	.tp-inbox-item p {
-		margin: 3px 0 0;
-		font-size: 12.5px;
-		color: var(--text-muted);
-	}
-
-	.tp-inbox-time {
-		font-family: var(--font-mono);
-		font-size: 11px;
-		color: var(--text-faint);
-		white-space: nowrap;
-	}
-
 	.tp-stage-footer {
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 10px 16px;
+		flex-wrap: wrap;
+		gap: 6px 18px;
+		padding: 12px 16px;
 		background: var(--card);
 		border-top: 1px solid var(--border);
-		font-family: var(--font-mono);
-		font-size: 11px;
-		color: var(--text-muted);
+		font-size: 13px;
+		color: var(--text-secondary);
 	}
 
-	.tp-mark-read {
-		padding: 4px 10px;
-		background: transparent;
-		border: 1px solid var(--border-strong);
-		border-radius: 6px;
-		font-size: 11px;
-		cursor: pointer;
-	}
-
-	.tp-mark-read:hover {
-		background: var(--surface);
+	.tp-stage-footer a:hover {
+		color: var(--text);
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 </style>

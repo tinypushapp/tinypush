@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CopyIcon } from "../../../components/shared/CopyCode.tsx";
 import { API_BASE_URL, DOCS_URL } from "../../../lib/config.ts";
 
-type GuideTab = "send" | "sdk" | "token" | "sse";
+type GuideTab = "send" | "node" | "token" | "sse";
 
 interface IntegrationGuideProps {
 	activeKey?: string | null;
@@ -30,21 +30,19 @@ export function IntegrationGuide({ activeKey }: IntegrationGuideProps) {
     }
   }'`,
 		},
-		sdk: {
-			title: "Or use @tinypush/sdk on your server",
-			code: `import { configure, sendNotification } from "@tinypush/sdk";
-
-configure({
-  baseUrl: "${API_BASE_URL}",
-  apiKey: () => process.env.TINYPUSH_API_KEY,
-});
-
-await sendNotification({
-  body: {
+		node: {
+			title: "Or send from Node.js",
+			code: `await fetch("${API_BASE_URL}/v1/notifications", {
+  method: "POST",
+  headers: {
+    "X-API-Key": process.env.TINYPUSH_API_KEY,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
     userIds: ["user_1"],
     category: "comment",
     payload: { title: "New reply", body: "Ada replied to your thread." },
-  },
+  }),
 });`,
 		},
 		token: {
@@ -112,7 +110,7 @@ await fetch("${API_BASE_URL}/v1/inbox/notifications/" + id, {
 					{(
 						[
 							["send", "1. Send (cURL)"],
-							["sdk", "1b. Send (SDK)"],
+							["node", "1b. Send (Node.js)"],
 							["token", "2. End-User Token"],
 							["sse", "3. Live SSE & Read"],
 						] as const
