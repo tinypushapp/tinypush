@@ -58,7 +58,7 @@ TinyPush is a lightweight REST + Server-Sent Events (SSE) + Web Push notificatio
    - **End-user token** — Short-lived JWT (60s–86400s, default 3600s) minted by your backend via \`POST /v1/end-user-tokens\`. The browser sends it as \`Authorization: Bearer <token>\` (or \`?token=<token>\` for \`EventSource\`).
 2. **No user sync required:** \`userId\` is any string you choose (1–255 chars), typically your own authenticated user ID. Make sure the \`userId\` passed to \`POST /v1/notifications\` (\`userIds\`) matches the \`userId\` passed to \`POST /v1/end-user-tokens\`.
 3. **Opaque JSON payloads:** \`payload\` and \`metadata\` are stored as-is (max 16 KB each). Web push reads \`payload.title\`, \`payload.body\`, and \`payload.url\`.
-4. **Browser SDK \`getToken\` contract:** \`@tinypush/js\` expects \`getToken()\` to resolve to the **raw token string** (\`Promise<string>\`), whereas \`POST /v1/end-user-tokens\` returns JSON \`{ token, expiresAt }\`. Always extract \`.token\` if your backend returns that JSON object.
+4. **Browser SDK \`getToken\` contract:** \`getToken()\` may return the token string or the \`{ token, expiresAt }\` JSON from \`POST /v1/end-user-tokens\`, so your endpoint can pass that response straight through.
 
 ---
 
@@ -227,7 +227,7 @@ export const tp = createTinyPush({
     const res = await fetch("/api/tinypush-token", { method: "POST" });
     if (!res.ok) throw new Error("Failed to fetch TinyPush token");
     const { token } = (await res.json()) as { token: string };
-    return token; // MUST return the raw JWT string
+    return token; // the JSON object { token, expiresAt } works too
   },
 });
 
@@ -312,7 +312,7 @@ ${browserEndpoints.map(formatEndpoint).join("\n\n")}
 
 - [ ] \`TINYPUSH_API_KEY\` is only referenced in server-side code / scripts / CI.
 - [ ] Backend has an authenticated token endpoint calling \`POST /v1/end-user-tokens\`.
-- [ ] Frontend \`getToken()\` returns the \`token\` **string** (not a JSON object or \`{ token }\` wrapper).
+- [ ] Frontend \`getToken()\` returns the token string or \`{ token }\`.
 - [ ] \`userIds\` in \`POST /v1/notifications\` matches \`userId\` in \`POST /v1/end-user-tokens\`.
 - [ ] \`Idempotency-Key\` header is set on webhook/retryable sends.
 - [ ] \`tp.push.enable()\` is only called from a user click handler, and \`/tinypush-sw.js\` is served at the app's own origin.

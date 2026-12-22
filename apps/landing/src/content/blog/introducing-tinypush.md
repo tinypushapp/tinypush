@@ -60,7 +60,7 @@ tinypush does not lock you into rigid notification templates or one fixed UI.
 
 - **Opaque JSON payloads:** Send any JSON structure your app needs. tinypush stores and streams it without parsing or transforming your schema.
 - **Your UI or ours:** Drop in the ready-made [`<tinypush-inbox>`](/docs/sdk/inbox), or use the [React hooks](/docs/sdk/react), the [`@tinypush/js`](/docs/sdk/js) client or the REST API to render bells, toasts and inboxes that match your own design system.
-- **Minimal moving parts:** One Node/Express service and Postgres 18. You only need Redis when scaling horizontally beyond a single API instance.
+- **Minimal moving parts:** A Node.js API, a background worker and Postgres 18. There is no Redis: Postgres `LISTEN/NOTIFY` carries live updates to every API process.
 
 ## Self-hosted or Cloud
 
