@@ -64,6 +64,28 @@ TinyPush is a lightweight REST + Server-Sent Events (SSE) + Web Push notificatio
 
 ## 2. Backend: Send Notifications
 
+### Node.js / TypeScript with \`@tinypush/node\` (recommended, Node 20+)
+
+\`\`\`ts
+// npm install @tinypush/node
+import { createTinyPush } from "@tinypush/node";
+
+export const tinypush = createTinyPush(); // reads TINYPUSH_API_KEY and TINYPUSH_API_URL
+
+await tinypush.send(
+  { userIds: ["user_123"], payload: { title: "Order shipped", url: "/orders/42" } },
+  { idempotencyKey: "order-42-shipped" }, // optional: makes retries safe
+);
+
+// Token endpoint. Return the signed-in user's id from the session, never from the request.
+// Next.js route handler:
+export const POST = tinypush.tokenHandler(async () => (await getCurrentUser())?.id);
+// Express:
+app.post("/api/tinypush-token", tinypush.expressTokenHandler((req) => req.user?.id));
+\`\`\`
+
+Sections below show the same calls without the package.
+
 ### Node.js / TypeScript (no dependencies)
 
 \`\`\`ts

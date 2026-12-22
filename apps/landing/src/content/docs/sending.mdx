@@ -12,6 +12,18 @@ All sending goes through `POST /v1/notifications` with your project's API key in
 
 <CodeBlock snippet={SEND_CURL} />
 
+## From Node.js
+
+```js
+import { createTinyPush } from "@tinypush/node";
+
+const tinypush = createTinyPush(); // reads TINYPUSH_API_KEY
+
+await tinypush.send({ userIds: ["user_1"], payload: { title: "Order shipped" } });
+```
+
+It is typed, and it can retry safely when you pass an idempotency key. See [`@tinypush/node`](/docs/sdk/node).
+
 ## Copy-paste helpers
 
 Each helper is a small, complete function with no dependencies. Open the one for your language and paste it into your codebase.

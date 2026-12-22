@@ -24,6 +24,7 @@ The [inbox guide](https://tinypush.app/docs/inbox) has the full steps. The clien
 | [`@tinypush/inbox`](packages/inbox) | `<tinypush-inbox>`, a drop-in bell and inbox for any website       |
 | [`@tinypush/react`](packages/react) | React hooks and an `<Inbox />` component                           |
 | [`@tinypush/js`](packages/js)       | Browser client with no dependencies: inbox, live updates, web push |
+| [`@tinypush/node`](packages/node)   | Server client: send notifications and add the token endpoint       |
 
 ## Principles
 
@@ -130,7 +131,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - [x] `apps/client-web` runs on the new packages
 - [x] Packages published to npm
 - [ ] Versioning with changesets
-- [ ] `@tinypush/node`: server helper for sending, with ready-made token handlers for Next.js and Express
+- [x] `@tinypush/node`: server client for sending, with ready-made token handlers for Next.js and Express
 
 ### Phase 3b: Docs for developers and LLMs
 
@@ -196,17 +197,16 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - System health: a dashboard page and a top-bar status dot showing the API, database, worker and job queue
 - Dashboard: stats by date and category, notifications, users with online status, send from the UI
 - Demo client app with a live bell and toasts; OpenAPI docs at `/docs`; generated SDK
-- 143 API tests, run in parallel, each in its own rolled-back transaction
+- 158 tests of the API and the server client, run in parallel, each in its own rolled-back transaction
 
 **Design decision:** every notification takes one path: send → job queue → worker → `pg_notify` → API → SSE. Later channels (web push, email) plug into the worker step. The catch is that live updates need the worker running, so the dashboard shows a banner and a red System dot when no worker is alive.
 
 **Next up, in order:**
 
-1. `@tinypush/node` with token handlers (Phase 3)
-2. Organization invites (Phase 6)
-3. Refresh other tabs' open lists after a read or archive (Phase 2)
-4. Web push: delay the push and skip it if the notification was already read (Phase 4)
-5. Docker images and one-command self-hosting (Phase 6)
+1. Organization invites (Phase 6)
+2. Refresh other tabs' open lists after a read or archive (Phase 2)
+3. Web push: delay the push and skip it if the notification was already read (Phase 4)
+4. Docker images and one-command self-hosting (Phase 6)
 
 **Pending, not scheduled:** `job_key` per send, a header-based stream client (keeps the token out of URLs), bulk updates by metadata, rate limits for each organization and API key, and Redis fan-out.
 
@@ -246,6 +246,7 @@ apps/web        Dashboard (Vite + React): stats, users, notifications, API keys,
 apps/landing    Landing page, docs and blog (Astro, static)
 apps/client-web Demo end-user app: a notification bell and inbox, for testing the client side
 packages/js     @tinypush/js, the browser client
+packages/node   @tinypush/node, the server client
 packages/react  @tinypush/react, hooks and <Inbox />
 packages/inbox  @tinypush/inbox, the <tinypush-inbox> web component
 packages/sdk    TypeScript client generated from the OpenAPI spec (internal, used by the dashboard)
