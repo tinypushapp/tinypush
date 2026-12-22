@@ -31,22 +31,6 @@ export const SEND_CURL: Snippet = {
   -d '{"userIds":["ops"],"payload":{"title":"Hello from tinypush"}}'`,
 };
 
-export const SEND_NODE: Snippet = {
-	label: "Node.js 18+ · tinypush.js",
-	code: `// One helper for every send. Pass an idempotency key when a send may be retried.
-export function notify(body, idempotencyKey) {
-  return fetch("https://api.tinypush.app/v1/notifications", {
-    method: "POST",
-    headers: {
-      "X-API-Key": process.env.TINYPUSH_API_KEY,
-      "Content-Type": "application/json",
-      ...(idempotencyKey && { "Idempotency-Key": idempotencyKey }),
-    },
-    body: JSON.stringify(body),
-  });
-}`,
-};
-
 export const SEND_PYTHON: Snippet = {
 	label: "Python · tinypush.py",
 	code: `import os, requests
@@ -70,80 +54,66 @@ export const SEND_BASH: Snippet = {
 	label: "bash · save as /usr/local/bin/tinypush",
 	code: `#!/usr/bin/env bash
 # Usage: tinypush "<title>" ["<body>"] [category] [idempotency-key]
-# Sends to user "ops", also as web push. jq keeps quotes and newlines valid JSON.
+# Sends to user "ops", also as web push. Needs curl and jq.
+key="\${TINYPUSH_API_KEY:-$(cat ~/.tinypush-key)}"
+
 jq -n --arg t "$1" --arg b "\${2:-}" --arg c "\${3:-alert}" \\
   '{userIds: ["ops"], webPush: true, category: $c, payload: {title: $t, body: $b}}' |
-curl -fsS -X POST https://api.tinypush.app/v1/notifications \\
-  -H "X-API-Key: $TINYPUSH_API_KEY" \\
+curl -fsS --max-time 10 ${API}/v1/notifications \\
+  -H "X-API-Key: $key" \\
   -H "Content-Type: application/json" \\
   \${4:+-H "Idempotency-Key: $4"} \\
   --data-binary @- > /dev/null`,
 };
 
+/** Cron and systemd don't load your shell profile, so an exported key is invisible to them. */
+export const INSTALL_BASH: Snippet = {
+	label: "shell · once per machine",
+	code: `sudo chmod +x /usr/local/bin/tinypush
+
+(umask 077; echo "tp_..." > ~/.tinypush-key)
+
+tinypush "Hello from $(hostname)"`,
+};
+
+/** One paste that shows a notification arriving in the dashboard's Live testbed. */
+export const trySnippet = (example: {
+	category: string;
+	title: string;
+	body: string;
+}): Snippet => ({
+	label: "Terminal",
+	code: `export TINYPUSH_API_KEY="tp_..."
+
+curl ${API}/v1/notifications \\
+  -H "X-API-Key: $TINYPUSH_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "userIds": ["user_1"],
+    "category": ${JSON.stringify(example.category)},
+    "payload": {
+      "title": ${JSON.stringify(example.title)},
+      "body": ${JSON.stringify(example.body)}
+    }
+  }'`,
+});
+
 // Receiving (browser, end-user token)
 
 export const TOKEN_NODE: Snippet = {
 	label: "Your backend · Express",
-	code: `// The browser never sees your API key. It asks your backend for a
-// short-lived token for the signed-in user.
-app.post("/api/tinypush-token", requireLogin, async (req, res) => {
-  const r = await fetch("https://api.tinypush.app/v1/end-user-tokens", {
-    method: "POST",
-    headers: { "X-API-Key": process.env.TINYPUSH_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ userId: req.user.id }),
-  });
-  res.send((await r.json()).token);
-});`,
+	code: `// Swaps your API key for a short-lived token for the signed-in user.
+app.post("/api/tinypush-token", tinypush.expressTokenHandler((req) => req.user?.id));`,
 };
 
 export const BROWSER_INBOX: Snippet = {
-	label: "Browser · @tinypush/js + @tinypush/inbox",
-	code: `import { createTinyPush } from "@tinypush/js";
-import "@tinypush/inbox"; // registers <tinypush-inbox>
-
-const tp = createTinyPush({
-  apiUrl: "https://api.tinypush.app",
-  getToken: () => fetch("/api/tinypush-token", { method: "POST" }).then((r) => r.text()),
-});
-
-// Put <tinypush-inbox></tinypush-inbox> in your header, then connect it:
-document.querySelector("tinypush-inbox").client = tp;`,
-};
-
-export const BROWSER_PUSH: Snippet = {
-	label: "Browser · enable web push (call from a click)",
-	code: `async function enablePush(token) {
-  const auth = { Authorization: \`Bearer \${token}\` };
-  if ((await Notification.requestPermission()) !== "granted") return;
-  const { publicKey } = await (await fetch("${API}/v1/inbox/push/config", { headers: auth })).json();
-  await navigator.serviceWorker.register("/sw.js");
-  const reg = await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) ??
-    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey }));
-  await fetch("${API}/v1/inbox/push/subscriptions", {
-    method: "POST",
-    headers: { ...auth, "Content-Type": "application/json" },
-    body: JSON.stringify(sub),
-  });
-}`,
-};
-
-export const SERVICE_WORKER: Snippet = {
-	label: "sw.js · serve from your site root",
-	code: `// tinypush sends { title, body, data: { notificationId, category, url } }
-self.addEventListener("push", (e) => {
-  const msg = e.data?.json() ?? { title: "New notification" };
-  e.waitUntil(self.registration.showNotification(msg.title, { body: msg.body, data: msg.data }));
-});
-
-self.addEventListener("notificationclick", (e) => {
-  e.notification.close();
-  e.waitUntil(clients.openWindow(e.notification.data?.url ?? "/"));
-});`,
+	label: "Your page · HTML",
+	code: `<script src="https://cdn.jsdelivr.net/npm/@tinypush/inbox/dist/tinypush-inbox.js"></script>
+<tinypush-inbox api-url="${API}" token-url="/api/tinypush-token"></tinypush-inbox>`,
 };
 
 /**
- * A personal alert inbox in one file: for the monitoring use cases, where the
+ * A personal alert inbox in one file: for alerts from scripts, where the
  * recipient is you. Localhost counts as a secure origin, so web push works.
  */
 export const PERSONAL_INBOX: Snippet = {
@@ -170,6 +140,9 @@ const page = \`<!doctype html><meta charset="utf-8"><title>Alerts</title>
 <button id="push">Enable desktop notifications</button><ul id="list"></ul>
 <script type="module">
 const API = "\${API}";
+// The token lasts a day. When the stream is refused, reload to get a new one.
+const reload = () => setTimeout(() => location.reload(), 10000);
+addEventListener("unhandledrejection", reload);
 const { token } = await (await fetch("/token", { method: "POST" })).json();
 const auth = { Authorization: "Bearer " + token };
 const add = (x, top) => {
@@ -181,6 +154,7 @@ const add = (x, top) => {
 const { data } = await (await fetch(API + "/v1/inbox/notifications", { headers: auth })).json();
 data.forEach((x) => add(x));
 const es = new EventSource(API + "/v1/inbox/stream?token=" + encodeURIComponent(token));
+es.onerror = () => es.readyState === EventSource.CLOSED && reload();
 es.addEventListener("notification", (e) => add(JSON.parse(e.data), true));
 es.addEventListener("counts", (e) => (n.textContent = JSON.parse(e.data).unread + " unread"));
 push.onclick = async () => {
@@ -213,6 +187,52 @@ createServer(async (req, res) => {
   res.writeHead(200, { "Content-Type": "text/html" });
   res.end(page);
 }).listen(8080, "127.0.0.1", () => console.log("Alerts inbox on http://localhost:8080"));`,
+};
+
+// Alert recipes (docs/alerts)
+
+export const SITE_DOWN_BASH: Snippet = {
+	label: "bash · run every minute from cron",
+	code: `#!/usr/bin/env bash
+# Alerts once when the site goes down, and once when it is back.
+url="https://example.com/healthz"
+down=~/.site-down
+
+if curl -fs -o /dev/null --max-time 10 "$url"; then
+  if [ -e "$down" ]; then
+    /usr/local/bin/tinypush "Back up: $url" "" uptime && rm "$down"
+  fi
+elif [ ! -e "$down" ]; then
+  /usr/local/bin/tinypush "DOWN: $url" "" uptime && touch "$down"
+fi`,
+};
+
+export const DISK_BASH: Snippet = {
+	label: "bash · run hourly from cron",
+	code: `#!/usr/bin/env bash
+# The key includes the date, so a full disk alerts once a day.
+used=$(df / --output=pcent | tail -n 1 | tr -dc '0-9')
+
+if [ "$used" -gt 85 ]; then
+  /usr/local/bin/tinypush "$(hostname): disk is over 85% full" "" disk \\
+    "disk-$(hostname)-$(date +%F)"
+fi`,
+};
+
+export const BUILD_FAILED_YAML: Snippet = {
+	label: "YAML · last step of a GitHub Actions job",
+	code: `- name: Alert on failure
+  if: failure()
+  env:
+    TINYPUSH_API_KEY: \${{ secrets.TINYPUSH_API_KEY }}
+  run: |
+    jq -n --arg t "Build failed: $GITHUB_REPOSITORY ($GITHUB_REF_NAME)" \\
+      --arg u "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \\
+      '{userIds: ["ops"], webPush: true, category: "build", payload: {title: $t, url: $u}}' |
+    curl -fsS ${API}/v1/notifications \\
+      -H "X-API-Key: $TINYPUSH_API_KEY" \\
+      -H "Content-Type: application/json" \\
+      --data-binary @-`,
 };
 
 // Reading the stream outside a browser (CLI, server, desktop, mobile)

@@ -1,0 +1,497 @@
+---
+import type { UseCase } from "../lib/useCases";
+
+interface Props {
+	useCase: UseCase;
+}
+
+const { useCase } = Astro.props;
+const { example, slug } = useCase;
+---
+
+<div
+	class="tp-art"
+	role="img"
+	aria-label={`Example notification: ${example.title}. ${example.body}`}
+>
+	<div class="tp-art-canvas" aria-hidden="true">
+		{slug === "in-app-notification-center" && (
+			<div class="win win-app">
+				<div class="bar">
+					<span>Your app</span>
+					<span class="bell">
+						<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+						<b>2</b>
+					</span>
+				</div>
+				<div class="page">
+					<i style="width: 32%" /><i style="width: 40%" /><i style="width: 36%" /><i style="width: 40%" /><i style="width: 24%" />
+				</div>
+				<div class="popover">
+					<div class="popover-head">Notifications</div>
+					<div class="row unread"><strong>{example.title}</strong><span>{example.body}</span></div>
+					<div class="row unread"><strong>Sam assigned you a task</strong><span>Launch checklist</span></div>
+					<div class="row"><strong>Lena replied to your comment</strong><span>Looks good to me</span></div>
+				</div>
+			</div>
+		)}
+
+		{slug === "order-status-notifications" && (
+			<div class="win win-order">
+				<div class="bar"><span>Order #A-2291</span><span class="muted">2 items</span></div>
+				<div class="track">
+					<span class="stop done"><em>✓</em>Confirmed</span>
+					<span class="line done" />
+					<span class="stop now"><em>✓</em>Shipped</span>
+					<span class="line" />
+					<span class="stop"><em />Delivered</span>
+				</div>
+			</div>
+		)}
+
+		{slug === "ai-agent-notifications" && (
+			<div class="win win-agent">
+				<div class="bar"><span>Outreach agent</span><span class="pill">Paused</span></div>
+				<ul class="steps">
+					<li class="done"><em>✓</em>Found 42 leads</li>
+					<li class="done"><em>✓</em>Drafted 42 emails</li>
+					<li class="now"><em>?</em>Send the emails<small>Waiting for you</small></li>
+				</ul>
+			</div>
+		)}
+
+		{slug === "stripe-payment-alerts" && (
+			<div class="win win-pay">
+				<div class="bar"><span>Alerts</span><span class="live">Live</span></div>
+				<ul class="feed">
+					<li><em class="bad">!</em>Dispute opened: $120.00<small>2 hours ago</small></li>
+					<li><em class="warn">×</em>Payment failed: $29.00<small>18 minutes ago</small></li>
+					<li><em class="good">✓</em>New sale: $99.00<small>5 minutes ago</small></li>
+				</ul>
+			</div>
+		)}
+
+		{slug === "cron-job-monitoring" && (
+			<div class="win win-term">
+				<div class="dots"><i /><i /><i /></div>
+				<pre><b>$</b> notify-on-fail db-backup ./backup.sh{"\n"}Dumping database…{"\n"}<u>pg_dump: connection refused</u>{"\n"}exit 1</pre>
+			</div>
+		)}
+
+		{slug !== "in-app-notification-center" && (
+			<div class="toast">
+				<span class="tile">
+					<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+				</span>
+				<span class="toast-text"><strong>{example.title}</strong><span>{example.body}</span></span>
+				<time>now</time>
+			</div>
+		)}
+	</div>
+</div>
+
+<style>
+	/* Drawn at 800 × 420 with 1em = 16px, then scaled to whatever width it gets. */
+	.tp-art {
+		container-type: inline-size;
+		overflow: hidden;
+		background: var(--stage);
+	}
+
+	.tp-art-canvas {
+		position: relative;
+		aspect-ratio: 800 / 420;
+		font-family: var(--font-sans);
+		font-size: 2cqw;
+		line-height: 1.4;
+		color: var(--text);
+		user-select: none;
+	}
+
+	.win {
+		position: absolute;
+		overflow: hidden;
+		border-radius: 0.8em;
+		background: var(--card);
+		box-shadow: 0 1em 2.5em rgb(0 0 0 / 0.16);
+	}
+
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.95em 1.3em;
+		border-bottom: 1px solid var(--border);
+		font-weight: 600;
+	}
+
+	.muted {
+		font-weight: 400;
+		color: var(--text-muted);
+	}
+
+	svg {
+		width: 1.4em;
+		height: 1.4em;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	em {
+		display: inline-grid;
+		place-items: center;
+		flex: none;
+		width: 1.6em;
+		height: 1.6em;
+		border-radius: 50%;
+		font-style: normal;
+		font-weight: 700;
+	}
+
+	small {
+		margin-left: auto;
+		font-size: 0.88em;
+		color: var(--text-muted);
+	}
+
+	/* Toast: the notification itself */
+	.toast {
+		position: absolute;
+		right: 3em;
+		bottom: 2.6em;
+		display: flex;
+		align-items: center;
+		gap: 1em;
+		width: 29em;
+		padding: 1.1em 1.3em;
+		border: 1px solid var(--border);
+		border-radius: 1em;
+		background: var(--card);
+		box-shadow: 0 1.2em 3em rgb(0 0 0 / 0.28);
+	}
+
+	.tile {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2.9em;
+		height: 2.9em;
+		border-radius: 0.75em;
+		background: var(--accent);
+		color: #fff;
+	}
+
+	.toast-text {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.toast-text strong {
+		font-size: 1.15em;
+		font-weight: 600;
+	}
+
+	.toast-text span {
+		color: var(--text-secondary);
+	}
+
+	time {
+		align-self: flex-start;
+		margin-left: auto;
+		font-size: 0.88em;
+		color: var(--text-muted);
+	}
+
+	/* In-app inbox */
+	.win-app {
+		inset: 2.6em 5em -1em;
+		border-radius: 0.8em 0.8em 0 0;
+	}
+
+	.bell {
+		position: relative;
+		display: grid;
+	}
+
+	.bell b {
+		position: absolute;
+		top: -0.65em;
+		right: -0.75em;
+		min-width: 1.55em;
+		border-radius: 1em;
+		background: var(--accent);
+		font-size: 0.75em;
+		line-height: 1.55em;
+		text-align: center;
+		color: #000;
+	}
+
+	.page {
+		display: grid;
+		gap: 0.9em;
+		padding: 1.4em 1.3em;
+	}
+
+	.page i {
+		height: 0.8em;
+		border-radius: 0.4em;
+		background: rgb(var(--ink) / 0.06);
+	}
+
+	.page i:first-child {
+		height: 1.3em;
+		margin-bottom: 0.3em;
+	}
+
+	.popover {
+		position: absolute;
+		top: 4.2em;
+		right: 1em;
+		width: 21em;
+		border: 1px solid var(--border);
+		border-radius: 0.8em;
+		background: var(--card);
+		box-shadow: 0 1em 2.5em rgb(0 0 0 / 0.16);
+		overflow: hidden;
+	}
+
+	.popover-head {
+		padding: 0.8em 1.2em;
+		font-weight: 600;
+	}
+
+	.row {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		padding: 0.7em 1.2em 0.7em 2.3em;
+		border-top: 1px solid var(--border);
+	}
+
+	.row strong {
+		font-weight: 600;
+	}
+
+	.row span {
+		font-size: 0.92em;
+		color: var(--text-secondary);
+	}
+
+	.unread {
+		background: var(--accent-tint);
+	}
+
+	.unread::before {
+		content: "";
+		position: absolute;
+		top: 1.25em;
+		left: 1em;
+		width: 0.5em;
+		height: 0.5em;
+		border-radius: 50%;
+		background: var(--accent);
+	}
+
+	/* Order tracker */
+	.win-order {
+		inset: 3em 7em auto 3em;
+	}
+
+	.track {
+		display: flex;
+		align-items: flex-start;
+		padding: 2.4em 2.4em 3.6em;
+	}
+
+	.stop {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.6em;
+		width: 6em;
+		color: var(--text-muted);
+	}
+
+	.stop em {
+		width: 2.4em;
+		height: 2.4em;
+		border: 2px solid var(--border-strong);
+	}
+
+	.stop.done,
+	.stop.now {
+		color: var(--text);
+	}
+
+	.stop.done em {
+		border-color: transparent;
+		background: rgb(var(--ink) / 0.08);
+	}
+
+	.stop.now {
+		font-weight: 600;
+	}
+
+	.stop.now em {
+		border-color: transparent;
+		background: var(--accent);
+		color: #fff;
+	}
+
+	.line {
+		flex: 1;
+		height: 2px;
+		margin: 1.2em -1em 0;
+		background: var(--border-strong);
+	}
+
+	.line.done {
+		background: var(--accent);
+	}
+
+	/* Agent run and payment feed */
+	.win-agent,
+	.win-pay {
+		inset: 2.6em 9em auto 3em;
+	}
+
+	.steps li,
+	.feed li {
+		display: flex;
+		align-items: center;
+		gap: 0.8em;
+		padding: 0.75em 1.3em;
+	}
+
+	.steps {
+		padding: 0.7em 0 3em;
+	}
+
+	.feed li + li {
+		border-top: 1px solid var(--border);
+	}
+
+	.feed {
+		padding-bottom: 3em;
+	}
+
+	.steps .done {
+		color: var(--text-secondary);
+	}
+
+	.steps .done em {
+		background: rgb(var(--ink) / 0.08);
+	}
+
+	.steps .now {
+		font-weight: 600;
+	}
+
+	.steps .now em {
+		background: var(--accent);
+		color: #fff;
+	}
+
+	.steps .now small {
+		font-weight: 500;
+		color: var(--accent-muted);
+	}
+
+	.pill {
+		padding: 0.15em 0.8em;
+		border-radius: 1em;
+		background: var(--accent-tint);
+		font-size: 0.88em;
+		color: var(--accent-muted);
+	}
+
+	.live {
+		font-size: 0.88em;
+		font-weight: 500;
+		color: var(--text-secondary);
+	}
+
+	.live::before {
+		content: "";
+		display: inline-block;
+		width: 0.55em;
+		height: 0.55em;
+		margin-right: 0.5em;
+		border-radius: 50%;
+		background: #22c55e;
+	}
+
+	.good {
+		background: rgb(34 197 94 / 0.16);
+		color: #16a34a;
+	}
+
+	.warn {
+		background: rgb(255 103 0 / 0.14);
+		color: var(--accent-muted);
+	}
+
+	.bad {
+		background: rgb(239 68 68 / 0.14);
+		color: #dc2626;
+	}
+
+	/* Terminal: dark in both themes */
+	.win-term {
+		inset: 2.6em 7em auto 3em;
+		background: #111113;
+		color: rgb(255 255 255 / 0.75);
+	}
+
+	.dots {
+		display: flex;
+		gap: 0.45em;
+		padding: 1em 1.2em 0;
+	}
+
+	.dots i {
+		width: 0.7em;
+		height: 0.7em;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.18);
+	}
+
+	.win-term pre {
+		margin: 0;
+		padding: 1.2em 1.4em 5.4em;
+		font-family: var(--font-mono);
+		font-size: 1.05em;
+		line-height: 1.8;
+	}
+
+	.win-term b {
+		font-weight: 500;
+		color: var(--accent);
+	}
+
+	.win-term u {
+		text-decoration: none;
+		color: #ff8a80;
+	}
+
+	/* Small cards: draw everything larger so it stays readable. */
+	@container (max-width: 420px) {
+		.tp-art-canvas {
+			font-size: 2.3cqw;
+		}
+
+		.toast {
+			bottom: 1.2em;
+		}
+	}
+</style>

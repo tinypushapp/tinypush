@@ -4,6 +4,8 @@ description: Add a live notification bell and inbox to any web app. Issue an end
 section: Guides
 order: 11
 ---
+import CodeBlock from "../../components/CodeBlock.astro";
+import { STREAM_CURL, STREAM_NODE, STREAM_PYTHON } from "../../lib/snippets";
 
 It takes three steps: issue a token on your server, create a client in the browser, then show the inbox. The browser never sees your API key.
 
@@ -140,6 +142,26 @@ To update everything at once, use `tp.inbox.markAll("read")`. You can limit it t
 ## Reconnects
 
 The live connection reconnects by itself, and tinypush replays anything missed in between. All open tabs share one connection.
+
+## Outside a browser
+
+`GET /v1/inbox/stream` is plain [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events), so a CLI, a desktop app or a bot can listen too:
+
+<CodeBlock snippet={STREAM_CURL} />
+
+To reconnect without missing anything, send the last event `id` as `Last-Event-ID`.
+
+<details>
+<summary>Node.js listener that reconnects</summary>
+
+<CodeBlock snippet={STREAM_NODE} />
+</details>
+
+<details>
+<summary>Python listener that reconnects</summary>
+
+<CodeBlock snippet={STREAM_PYTHON} />
+</details>
 
 ## Next
 

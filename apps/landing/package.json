@@ -5,7 +5,6 @@
 	"scripts": {
 		"dev": "astro dev --port 4321",
 		"build": "astro build",
-		"images:use-cases": "tsx scripts/use-case-images.ts",
 		"preview": "astro preview",
 		"deploy": "astro build && wrangler deploy"
 	},

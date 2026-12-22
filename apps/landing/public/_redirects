@@ -1,0 +1,14 @@
+/use-cases/approval-workflow-notifications* /use-cases/ai-agent-notifications/ 301
+/use-cases/background-job-failure-alerts* /docs/alerts/ 301
+/use-cases/backup-job-alerts* /use-cases/cron-job-monitoring/ 301
+/use-cases/deploy-notifications* /docs/alerts/#failed-builds 301
+/use-cases/error-exception-alerts* /docs/alerts/ 301
+/use-cases/form-submission-alerts* /docs/sending/ 301
+/use-cases/new-signup-alerts* /docs/sending/ 301
+/use-cases/price-stock-alerts* /docs/sending/ 301
+/use-cases/script-finished-notifications* /docs/alerts/ 301
+/use-cases/security-login-alerts* /docs/alerts/ 301
+/use-cases/server-resource-alerts* /docs/alerts/#disk-almost-full 301
+/use-cases/ssl-certificate-expiry-alerts* /docs/alerts/ 301
+/use-cases/uptime-monitoring-alerts* /docs/alerts/#website-down 301
+/use-cases/webhook-notifications* /use-cases/stripe-payment-alerts/ 301
