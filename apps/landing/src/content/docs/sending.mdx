@@ -41,7 +41,7 @@ Each helper is a small, complete function with no dependencies. Open the one for
 | `userIds` | yes | Your own ids for the recipients, 1 to 1,000. Duplicates are removed. One notification is created per user. |
 | `payload` | yes | What to show, stored as-is. `title`, `body` and `url` are used by web push; add anything else your UI needs. Max 16 KB. |
 | `category` | no | A label such as `mention`, `cron` or `order`. Used for filtering, stats and "mark all read" per category. |
-| `metadata` | no | Context for you, such as `{ "orderId": "A-2291" }`. Filter on it later. Max 16 KB. |
+| `metadata` | no | Context for you, such as `{ "orderId": "A-2291" }`. Stored and returned with the notification. Max 16 KB. |
 | `webPush` | no | `true` to also deliver as [web push](/docs/web-push) to recipients with a subscribed browser. Off by default: without it, the notification is stored and sent over the live stream only. |
 
 The response lists the created notification ids: `{ "data": [{ "id", "userId" }] }`.
