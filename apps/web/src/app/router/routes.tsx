@@ -9,6 +9,7 @@ import {
 } from "../../features/admin/index.ts";
 import { ApiKeysPage } from "../../features/api-keys/index.ts";
 import {
+	AcceptInvitePage,
 	AuthPage,
 	ForgotPasswordPage,
 	OAuthCallbackPage,
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
 	{ path: "/signup", element: <AuthPage mode="signup" /> },
 	{ path: "/forgot-password", element: <ForgotPasswordPage /> },
 	{ path: "/set-password", element: <SetPasswordPage /> },
+	{ path: "/accept-invite", element: <AcceptInvitePage /> },
 	{ path: "/reset-password", element: <ResetPasswordPage /> },
 	{ path: "/onboarding", element: <OnboardingPage /> },
 	{ path: "/auth/callback", element: <OAuthCallbackPage /> },

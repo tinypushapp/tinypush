@@ -17,7 +17,12 @@ import {
 import { unwrap } from "../../api.ts";
 import { CreateProjectDialog } from "../../features/projects/index.ts";
 import { useSystemHealth } from "../../features/system/index.ts";
+import {
+	useOrganizations,
+	useSwitchOrganization,
+} from "../../features/team/index.ts";
 import { DOCS_URL } from "../../lib/config.ts";
+import { planName } from "../../lib/plan.ts";
 import { session } from "../../session.ts";
 import { SidebarNav } from "./SidebarNav.tsx";
 import { SuspendedNotice } from "./SuspendedNotice.tsx";
@@ -49,6 +54,8 @@ export function DashboardLayout() {
 		queryFn: () => unwrap(listProjects()),
 		enabled: user.isSuccess && !isSuspended,
 	});
+	const organizations = useOrganizations(user.isSuccess);
+	const switchOrg = useSwitchOrganization();
 	const health = useSystemHealth();
 
 	const projectList = projects.data?.data ?? [];
@@ -91,6 +98,8 @@ export function DashboardLayout() {
 			<SuspendedNotice
 				orgName={org.data?.name}
 				reason={org.data?.suspendedReason}
+				organizations={organizations.data?.data ?? []}
+				onSwitch={(id) => switchOrg.mutate(id)}
 				onLogout={() => {
 					session.clear();
 					navigate("/login");
@@ -159,6 +168,10 @@ export function DashboardLayout() {
 			<div className="tp-dash-main">
 				<Topbar
 					orgName={org.data?.name}
+					plan={org.data && planName(org.data.usage)}
+					organizations={organizations.data?.data ?? []}
+					activeOrganizationId={user.data?.organizationId}
+					onSwitchOrganization={(id) => switchOrg.mutate(id)}
 					userEmail={user.data?.email}
 					projects={projectList}
 					activeProject={activeProject}

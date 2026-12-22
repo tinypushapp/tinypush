@@ -2,6 +2,7 @@ import { and, eq, isNull, lt, or } from "drizzle-orm";
 import type { RequestHandler } from "express";
 import { TtlCache } from "../../../core/cache.js";
 import { db, schema } from "../../../core/db/index.js";
+import type { OrgRole } from "../../../core/db/schema.js";
 import { HttpError } from "../../http/errors.js";
 import { sha256 } from "./crypto.js";
 import { verifyEndUserToken, verifyUserToken } from "./jwt.js";
@@ -25,6 +26,33 @@ const currentSessionVersion = (userId: string) =>
 		return u.sessionVersion;
 	});
 
+/**
+ * Sessions name their organization, so membership is checked on every request
+ * too: someone removed from a team is out within the cache time.
+ */
+const orgRoles = new TtlCache<OrgRole>(15_000);
+const orgRoleKey = (organizationId: string, userId: string) =>
+	`${organizationId}:${userId}`;
+export const forgetOrgRole = (organizationId: string, userId: string) =>
+	orgRoles.delete(orgRoleKey(organizationId, userId));
+
+/** The user's role in the organization. Throws if they aren't in it. */
+const currentOrgRole = (organizationId: string, userId: string) =>
+	orgRoles.wrap(orgRoleKey(organizationId, userId), async () => {
+		const { memberships } = schema;
+		const [m] = await db
+			.select({ role: memberships.role })
+			.from(memberships)
+			.where(
+				and(
+					eq(memberships.organizationId, organizationId),
+					eq(memberships.userId, userId),
+				),
+			);
+		if (!m) throw new HttpError(401, "invalid_token");
+		return m.role;
+	});
+
 /** Dashboard users: Authorization: Bearer <jwt> */
 export const requireUser: RequestHandler = async (req, _res, next) => {
 	const token = bearer(req.headers.authorization);
@@ -38,7 +66,19 @@ export const requireUser: RequestHandler = async (req, _res, next) => {
 		if (claims.sv !== (await currentSessionVersion(claims.sub)))
 			throw new HttpError(401, "invalid_token");
 	}
-	req.auth = { kind: "user", organizationId: claims.org, userId: claims.sub };
+	req.auth = {
+		kind: "user",
+		organizationId: claims.org,
+		organizationRole: await currentOrgRole(claims.org, claims.sub),
+		userId: claims.sub,
+	};
+	next();
+};
+
+/** Owners of the open organization only. Runs after requireUser. */
+export const requireOwner: RequestHandler = (req, _res, next) => {
+	if (req.auth?.kind !== "user" || req.auth.organizationRole !== "owner")
+		throw new HttpError(403, "owner_only");
 	next();
 };
 

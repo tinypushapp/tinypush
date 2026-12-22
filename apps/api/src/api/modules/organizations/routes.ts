@@ -22,6 +22,7 @@ export const organizationRoutes = [
 		tags,
 		auth: "user",
 		body: updateOrganizationBody,
+		ownerOnly: true,
 		response: organization,
 		handler: updateOrganization,
 	}),

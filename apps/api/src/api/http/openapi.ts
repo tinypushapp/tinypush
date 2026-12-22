@@ -51,6 +51,7 @@ export function buildOpenApi(routes: AnyRoute[]) {
 		paths[path][r.method] = {
 			operationId: r.handler.name,
 			summary: r.summary,
+			...(r.ownerOnly && { description: "Organization owners only." }),
 			tags: r.tags,
 			security: security[r.auth as keyof typeof security],
 			parameters: [

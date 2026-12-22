@@ -301,6 +301,13 @@
 	transition: background-color 150ms ease;
 }
 
+a.tp-auth-submit {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-decoration: none;
+}
+
 .tp-auth-submit:disabled {
 	opacity: 0.6;
 	cursor: not-allowed;

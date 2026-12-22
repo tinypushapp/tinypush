@@ -18,6 +18,7 @@ const plans = [
 			{ label: "Notifications", value: "up to 25,000" },
 			{ label: "Concurrent SSE", value: "up to 250" },
 			{ label: "Projects", value: "up to 2" },
+			{ label: "Team members", value: "1" },
 			{ label: "Retention", value: "14 days" },
 		],
 		featuresTitle: "Features",
@@ -42,6 +43,7 @@ const plans = [
 			{ label: "Notifications", value: "250,000" },
 			{ label: "Concurrent SSE", value: "2,500" },
 			{ label: "Projects", value: "10" },
+			{ label: "Team members", value: "5" },
 			{ label: "Retention", value: "90 days" },
 		],
 		featuresTitle: "Everything in Hobby, plus...",
@@ -65,6 +67,7 @@ const plans = [
 			{ label: "Notifications", value: "1,000,000" },
 			{ label: "Concurrent SSE", value: "10,000" },
 			{ label: "Projects", value: "Unlimited" },
+			{ label: "Team members", value: "Unlimited" },
 			{ label: "Retention", value: "365 days" },
 		],
 		featuresTitle: "Everything in Pro, plus...",
@@ -96,6 +99,7 @@ const compareGroups: CompareGroup[] = [
 				values: ["250", "2,500", "10,000"],
 			},
 			{ label: "Projects", values: ["2", "10", "Unlimited"] },
+			{ label: "Team members", values: ["1", "5", "Unlimited"] },
 			{
 				label: "Notification retention",
 				values: ["14 days", "90 days", "365 days"],
@@ -345,7 +349,7 @@ const faqSchema = {
 		<ul class="tp-plan-features tp-selfhost-list">
 			<li>Everything in the hosted service</li>
 			<li>Two Node processes (API and worker) + Postgres, no Redis</li>
-			<li>Unlimited notifications, projects &amp; retention</li>
+			<li>Unlimited notifications, projects, team members &amp; retention</li>
 			<li>Full OpenAPI spec &amp; TypeScript SDKs included</li>
 		</ul>
 	</section>

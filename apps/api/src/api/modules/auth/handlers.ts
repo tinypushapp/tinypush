@@ -2,13 +2,19 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Request, Response } from "express";
 import type { z } from "zod";
 import { TtlCache } from "../../../core/cache.js";
-import { type Db, db, schema } from "../../../core/db/index.js";
+import { db, schema } from "../../../core/db/index.js";
+import type { OrgRole } from "../../../core/db/schema.js";
 import { enqueue } from "../../../core/jobs.js";
 import { verifyPasswordResetToken } from "../../../core/password-reset.js";
 import { verifySignupToken } from "../../../core/signup-link.js";
 import { first, type UserAuth } from "../../http/auth-context.js";
 import { HttpError } from "../../http/errors.js";
 import { clientIp } from "../../http/rate-limit.js";
+import {
+	createOrganization,
+	deriveOrganizationName,
+	type Tx,
+} from "../organizations/memberships.js";
 import { hashPassword, verifyPassword } from "./crypto.js";
 import { signOAuthState, signUserToken, verifyOAuthState } from "./jwt.js";
 import { forgetSessionVersion, isSuperAdmin } from "./middleware.js";
@@ -38,8 +44,8 @@ import type {
 } from "./schemas.js";
 import { verifyTurnstile } from "./turnstile.js";
 
-const { users, organizations, projects, oauthAccounts } = schema;
-export const publicUserCols = {
+const { users, organizations, memberships, oauthAccounts } = schema;
+const publicUserCols = {
 	id: users.id,
 	email: users.email,
 	name: users.name,
@@ -50,69 +56,74 @@ export const publicUserCols = {
 	onboardingProfile: users.onboardingProfile,
 	createdAt: users.createdAt,
 };
-const sessionCols = { ...publicUserCols, sessionVersion: users.sessionVersion };
-
-const toPublicUser = <
-	T extends {
-		id: string;
-		email: string;
-		name: string | null;
-		organizationId: string;
-		role: "member" | "admin";
-		termsAcceptedAt: Date | null;
-		onboardingCompletedAt: Date | null;
-		onboardingProfile: {
-			techStack?: string;
-			useCase?: string;
-			projectStage?: string;
-		} | null;
-		createdAt: Date;
-	},
->(
-	u: T,
-	organizationSuspended = false,
-): z.input<typeof publicUser> => ({
-	id: u.id,
-	email: u.email,
-	name: u.name,
-	organizationId: u.organizationId,
-	role: u.role,
-	isSuperAdmin: isSuperAdmin(u),
-	organizationSuspended,
-	termsAccepted: !!u.termsAcceptedAt,
-	onboardingCompleted: !!u.onboardingCompletedAt,
-	onboardingProfile: u.onboardingProfile,
-	createdAt: u.createdAt,
-});
-
-const isOrgSuspended = async (orgId: string) => {
-	const [o] = await db
-		.select({ suspendedAt: organizations.suspendedAt })
-		.from(organizations)
-		.where(eq(organizations.id, orgId));
-	return !!o?.suspendedAt;
+export const sessionCols = {
+	...publicUserCols,
+	sessionVersion: users.sessionVersion,
 };
+
+type PublicUserRow = Pick<
+	typeof users.$inferSelect,
+	keyof typeof publicUserCols
+>;
+
+/** `organizationId` is the organization open in the session. */
+async function presentUser(
+	u: PublicUserRow,
+): Promise<z.input<typeof publicUser>> {
+	const org = first(
+		await db
+			.select({
+				role: memberships.role,
+				suspendedAt: organizations.suspendedAt,
+			})
+			.from(memberships)
+			.innerJoin(
+				organizations,
+				eq(organizations.id, memberships.organizationId),
+			)
+			.where(
+				and(
+					eq(memberships.userId, u.id),
+					eq(memberships.organizationId, u.organizationId),
+				),
+			),
+	);
+	return {
+		id: u.id,
+		email: u.email,
+		name: u.name,
+		organizationId: u.organizationId,
+		organizationRole: org.role,
+		role: u.role,
+		isSuperAdmin: isSuperAdmin(u),
+		organizationSuspended: !!org.suspendedAt,
+		termsAccepted: !!u.termsAcceptedAt,
+		onboardingCompleted: !!u.onboardingCompletedAt,
+		onboardingProfile: u.onboardingProfile,
+		createdAt: u.createdAt,
+	};
+}
+
 type AuthResponse = z.input<typeof authResponse>;
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 /** Call only once the owner has proven the address is theirs. */
-async function createAccountWithOrg(
+export async function createAccount(
 	tx: Tx,
 	input: {
 		email: string;
 		name?: string | undefined;
 		passwordHash: string | null;
-		organizationName: string;
+		/** Joins this organization. Without it, the account gets its own. */
+		joins?: { organizationId: string; role: OrgRole };
 	},
 ) {
-	const org = first(
-		await tx
-			.insert(organizations)
-			.values({ name: input.organizationName })
-			.returning(),
-	);
-	await tx.insert(projects).values({ organizationId: org.id, name: "Default" });
-	return first(
+	const organizationId =
+		input.joins?.organizationId ??
+		(await createOrganization(
+			tx,
+			deriveOrganizationName(input.name, input.email),
+		));
+	const user = first(
 		await tx
 			.insert(users)
 			.values({
@@ -120,43 +131,20 @@ async function createAccountWithOrg(
 				name: input.name ?? null,
 				passwordHash: input.passwordHash,
 				emailVerifiedAt: new Date(),
-				organizationId: org.id,
+				organizationId,
 				termsAcceptedAt: new Date(),
+				// Onboarding sets up a new organization; this one already exists.
+				onboardingCompletedAt: input.joins ? new Date() : null,
 			})
 			.returning(sessionCols),
 	);
+	await tx.insert(memberships).values({
+		organizationId,
+		userId: user.id,
+		role: input.joins?.role ?? "owner",
+	});
+	return user;
 }
-
-const FREE_EMAIL_DOMAINS = new Set([
-	"gmail.com",
-	"googlemail.com",
-	"outlook.com",
-	"hotmail.com",
-	"live.com",
-	"yahoo.com",
-	"icloud.com",
-	"me.com",
-	"proton.me",
-	"protonmail.com",
-	"example.com",
-]);
-
-const deriveOrganizationName = (name: string | undefined, email: string) => {
-	const trimmedName = name?.trim();
-	if (trimmedName) {
-		return `${trimmedName}'s Workspace`.slice(0, 100);
-	}
-	const [localPart = "", domain = ""] = email.split("@");
-	const cleanDomain = domain.toLowerCase();
-	if (cleanDomain && !FREE_EMAIL_DOMAINS.has(cleanDomain)) {
-		const company = cleanDomain.split(".")[0]?.replace(/[-_]+/g, " ").trim();
-		if (company) {
-			const capitalized = company.replace(/\b\w/g, (c) => c.toUpperCase());
-			return capitalized.slice(0, 100);
-		}
-	}
-	return (localPart.trim() || "Workspace").slice(0, 100);
-};
 
 /**
  * The provider has just proven who owns this address. If nobody had before, the
@@ -205,11 +193,10 @@ async function findOrCreateOAuthUser(
 		});
 		const user =
 			(existing && (await claimAccount(tx, existing))) ??
-			(await createAccountWithOrg(tx, {
+			(await createAccount(tx, {
 				email: profile.email,
 				name: profile.name?.trim().slice(0, 100) || undefined,
 				passwordHash: null,
-				organizationName: deriveOrganizationName(profile.name, profile.email),
 			}));
 
 		await tx.insert(oauthAccounts).values({
@@ -222,11 +209,18 @@ async function findOrCreateOAuthUser(
 	});
 }
 
-const sessionTokenFor = (u: {
+export const sessionTokenFor = (u: {
 	id: string;
 	organizationId: string;
 	sessionVersion: number;
 }) => signUserToken({ sub: u.id, org: u.organizationId, sv: u.sessionVersion });
+
+export const sessionFor = async (
+	u: PublicUserRow & { sessionVersion: number },
+): Promise<AuthResponse> => ({
+	user: await presentUser(u),
+	token: await sessionTokenFor(u),
+});
 
 /** One signup email per address a minute, so the form can't flood an inbox. */
 const recentSignups = new TtlCache<true>(60_000);
@@ -265,14 +259,9 @@ export async function completeSignup({
 			where: eq(users.email, email),
 		});
 		if (existing) throw new HttpError(409, "email_taken");
-		return createAccountWithOrg(tx, {
-			email,
-			name,
-			passwordHash,
-			organizationName: deriveOrganizationName(name, email),
-		});
+		return createAccount(tx, { email, name, passwordHash });
 	});
-	return { user: toPublicUser(user), token: await sessionTokenFor(user) };
+	return sessionFor(user);
 }
 
 export async function login({
@@ -289,26 +278,18 @@ export async function login({
 	) {
 		throw new HttpError(401, "invalid_credentials");
 	}
-	const { passwordHash: _, ...publicFields } = user;
-	return {
-		user: toPublicUser(
-			publicFields,
-			await isOrgSuspended(publicFields.organizationId),
-		),
-		token: await sessionTokenFor(user),
-	};
+	return sessionFor(user);
 }
 
 export async function me({ auth }: { auth: UserAuth }) {
-	const { suspendedAt, ...user } = first(
+	const user = first(
 		await db
-			.select({ ...publicUserCols, suspendedAt: organizations.suspendedAt })
+			.select(publicUserCols)
 			.from(users)
-			.innerJoin(organizations, eq(organizations.id, users.organizationId))
 			.where(eq(users.id, auth.userId)),
 		new HttpError(401, "user_not_found"),
 	);
-	return toPublicUser(user, !!suspendedAt);
+	return presentUser({ ...user, organizationId: auth.organizationId });
 }
 
 export async function completeOnboarding({
@@ -355,7 +336,7 @@ export async function completeOnboarding({
 		);
 	});
 
-	return toPublicUser(user, await isOrgSuspended(user.organizationId));
+	return presentUser({ ...user, organizationId: auth.organizationId });
 }
 
 export async function changePassword({
@@ -392,7 +373,12 @@ export async function changePassword({
 			.returning(sessionCols),
 	);
 	forgetSessionVersion(auth.userId);
-	return { token: await sessionTokenFor(updated) };
+	return {
+		token: await sessionTokenFor({
+			...updated,
+			organizationId: auth.organizationId,
+		}),
+	};
 }
 
 /** One reset email per address a minute, so the form can't flood an inbox. */

@@ -1,10 +1,10 @@
 import { Link, Navigate, useSearchParams } from "react-router";
 import { ApiError } from "../../../api.ts";
-import { PRIVACY_URL, TERMS_URL } from "../../../lib/config.ts";
 import { session } from "../../../session.ts";
 import type { AuthMode } from "../hooks/useAuthMutation.ts";
 import { authService, type OAuthProvider } from "../services/auth.service.ts";
 import { AuthShell } from "./AuthShell.tsx";
+import { LegalNote } from "./LegalNote.tsx";
 import { LoginForm } from "./LoginForm.tsx";
 import { SignupForm } from "./SignupForm.tsx";
 import { SocialAuthButtons } from "./SocialAuthButtons.tsx";
@@ -55,19 +55,7 @@ export function AuthPage({ mode }: AuthPageProps) {
 				<SignupForm oauthError={oauthError} />
 			)}
 
-			{!isLogin && (
-				<p className="tp-auth-legal-note">
-					By continuing, you agree to our{" "}
-					<a href={TERMS_URL} target="_blank" rel="noreferrer">
-						Terms of Service
-					</a>{" "}
-					and{" "}
-					<a href={PRIVACY_URL} target="_blank" rel="noreferrer">
-						Privacy Policy
-					</a>
-					.
-				</p>
-			)}
+			{!isLogin && <LegalNote />}
 
 			<p className="tp-auth-switch">
 				{isLogin ? (

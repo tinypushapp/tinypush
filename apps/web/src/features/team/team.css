@@ -1,0 +1,36 @@
+.tp-team-stack,
+.tp-team-invite {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.tp-team-invite {
+	gap: 10px;
+}
+
+.tp-team-invite .tp-saved-note {
+	margin: 0;
+}
+
+.tp-select.tp-team-role {
+	width: auto;
+	height: 36px;
+}
+
+.tp-table .tp-select.tp-team-role {
+	height: 30px;
+	padding: 2px 8px;
+	font-size: 12.5px;
+}
+
+.tp-team-person {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.tp-team-dialog-actions {
+	justify-content: flex-end;
+	margin-top: 12px;
+}

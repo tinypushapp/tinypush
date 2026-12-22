@@ -170,7 +170,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - [x] Google and GitHub sign-in
 - [x] Admin area: organizations, projects, users, logs and suspension
 - [x] Sign-up by emailed link and password reset, sent with Resend, or written to the worker's log when Resend isn't set
-- [ ] Invites to join an organization (one user per organization today)
+- [x] Teams: invite people by email, owner and member roles, and several organizations per account
 - [ ] Delivery logs
 - [ ] Webhooks, digests and scheduled sends
 - [x] OpenAPI spec and docs (Scalar at `/docs`)
@@ -181,7 +181,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 
 **Working:**
 
-- Organizations (one per signup), projects, per-project API keys, and login by email and password, Google or GitHub
+- Organizations with teams (email invitations, owner and member roles, switching between organizations), projects, per-project API keys, and login by email and password, Google or GitHub
 - Sending in batches, with idempotency keys (24 h, 422 when a key is reused with a different body)
 - End-user inbox: tokens, list, counts, read, seen, archive and mark-all
 - Live delivery over SSE through the worker, with catch-up on reconnect and badge sync across tabs
@@ -197,16 +197,15 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - System health: a dashboard page and a top-bar status dot showing the API, database, worker and job queue
 - Dashboard: stats by date and category, notifications, users with online status, send from the UI
 - Demo client app with a live bell and toasts; OpenAPI docs at `/docs`; generated SDK
-- 158 tests of the API and the server client, run in parallel, each in its own rolled-back transaction
+- 176 tests of the API and the server client, run in parallel, each in its own rolled-back transaction
 
 **Design decision:** every notification takes one path: send → job queue → worker → `pg_notify` → API → SSE. Later channels (web push, email) plug into the worker step. The catch is that live updates need the worker running, so the dashboard shows a banner and a red System dot when no worker is alive.
 
 **Next up, in order:**
 
-1. Organization invites (Phase 6)
-2. Refresh other tabs' open lists after a read or archive (Phase 2)
-3. Web push: delay the push and skip it if the notification was already read (Phase 4)
-4. Docker images and one-command self-hosting (Phase 6)
+1. Refresh other tabs' open lists after a read or archive (Phase 2)
+2. Web push: delay the push and skip it if the notification was already read (Phase 4)
+3. Docker images and one-command self-hosting (Phase 6)
 
 **Pending, not scheduled:** `job_key` per send, a header-based stream client (keeps the token out of URLs), bulk updates by metadata, rate limits for each organization and API key, and Redis fan-out.
 

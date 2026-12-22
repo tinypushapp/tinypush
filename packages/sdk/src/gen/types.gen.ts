@@ -66,7 +66,11 @@ export type CompleteSignupResponses = {
             id: string;
             email: string;
             name: string | null;
+            /**
+             * The organization open in this session
+             */
             organizationId: string;
+            organizationRole: 'owner' | 'member';
             role: 'member' | 'admin';
             /**
              * Can open the admin console
@@ -119,7 +123,11 @@ export type LoginResponses = {
             id: string;
             email: string;
             name: string | null;
+            /**
+             * The organization open in this session
+             */
             organizationId: string;
+            organizationRole: 'owner' | 'member';
             role: 'member' | 'admin';
             /**
              * Can open the admin console
@@ -284,7 +292,11 @@ export type MeResponses = {
         id: string;
         email: string;
         name: string | null;
+        /**
+         * The organization open in this session
+         */
         organizationId: string;
+        organizationRole: 'owner' | 'member';
         role: 'member' | 'admin';
         /**
          * Can open the admin console
@@ -367,7 +379,11 @@ export type CompleteOnboardingResponses = {
         id: string;
         email: string;
         name: string | null;
+        /**
+         * The organization open in this session
+         */
         organizationId: string;
+        organizationRole: 'owner' | 'member';
         role: 'member' | 'admin';
         /**
          * Can open the admin console
@@ -496,6 +512,397 @@ export type UpdateOrganizationResponses = {
 };
 
 export type UpdateOrganizationResponse = UpdateOrganizationResponses[keyof UpdateOrganizationResponses];
+
+export type ListMembersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/organization/members';
+};
+
+export type ListMembersErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ListMembersError = ListMembersErrors[keyof ListMembersErrors];
+
+export type ListMembersResponses = {
+    /**
+     * Success
+     */
+    200: {
+        data: Array<{
+            userId: string;
+            email: string;
+            name: string | null;
+            role: 'owner' | 'member';
+            joinedAt: string;
+        }>;
+    };
+};
+
+export type ListMembersResponse = ListMembersResponses[keyof ListMembersResponses];
+
+export type RemoveMemberData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/v1/organization/members/{userId}';
+};
+
+export type RemoveMemberErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type RemoveMemberError = RemoveMemberErrors[keyof RemoveMemberErrors];
+
+export type RemoveMemberResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type RemoveMemberResponse = RemoveMemberResponses[keyof RemoveMemberResponses];
+
+export type UpdateMemberData = {
+    body: {
+        role: 'owner' | 'member';
+    };
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/v1/organization/members/{userId}';
+};
+
+export type UpdateMemberErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type UpdateMemberError = UpdateMemberErrors[keyof UpdateMemberErrors];
+
+export type UpdateMemberResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type UpdateMemberResponse = UpdateMemberResponses[keyof UpdateMemberResponses];
+
+export type LeaveOrganizationData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/organization/leave';
+};
+
+export type LeaveOrganizationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type LeaveOrganizationError = LeaveOrganizationErrors[keyof LeaveOrganizationErrors];
+
+export type LeaveOrganizationResponses = {
+    /**
+     * Success
+     */
+    200: {
+        token: string;
+    };
+};
+
+export type LeaveOrganizationResponse = LeaveOrganizationResponses[keyof LeaveOrganizationResponses];
+
+export type ListInvitationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/organization/invitations';
+};
+
+export type ListInvitationsErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ListInvitationsError = ListInvitationsErrors[keyof ListInvitationsErrors];
+
+export type ListInvitationsResponses = {
+    /**
+     * Success
+     */
+    200: {
+        data: Array<{
+            id: string;
+            email: string;
+            role: 'owner' | 'member';
+            expiresAt: string;
+            expired: boolean;
+        }>;
+    };
+};
+
+export type ListInvitationsResponse = ListInvitationsResponses[keyof ListInvitationsResponses];
+
+export type CreateInvitationData = {
+    body: {
+        email: string;
+        role?: 'owner' | 'member';
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/organization/invitations';
+};
+
+export type CreateInvitationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type CreateInvitationError = CreateInvitationErrors[keyof CreateInvitationErrors];
+
+export type CreateInvitationResponses = {
+    /**
+     * Success
+     */
+    201: {
+        id: string;
+        email: string;
+        role: 'owner' | 'member';
+        expiresAt: string;
+        expired: boolean;
+    };
+};
+
+export type CreateInvitationResponse = CreateInvitationResponses[keyof CreateInvitationResponses];
+
+export type CancelInvitationData = {
+    body?: never;
+    path: {
+        invitationId: string;
+    };
+    query?: never;
+    url: '/v1/organization/invitations/{invitationId}';
+};
+
+export type CancelInvitationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type CancelInvitationError = CancelInvitationErrors[keyof CancelInvitationErrors];
+
+export type CancelInvitationResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type CancelInvitationResponse = CancelInvitationResponses[keyof CancelInvitationResponses];
+
+export type GetInvitationData = {
+    body: {
+        token: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/invitation';
+};
+
+export type GetInvitationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type GetInvitationError = GetInvitationErrors[keyof GetInvitationErrors];
+
+export type GetInvitationResponses = {
+    /**
+     * Success
+     */
+    200: {
+        organizationName: string;
+        email: string;
+        /**
+         * The invited address has an account: log in, then join
+         */
+        hasAccount: boolean;
+    };
+};
+
+export type GetInvitationResponse = GetInvitationResponses[keyof GetInvitationResponses];
+
+export type AcceptInvitationData = {
+    body: {
+        token: string;
+        name: string;
+        password: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/invitation/accept';
+};
+
+export type AcceptInvitationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type AcceptInvitationError = AcceptInvitationErrors[keyof AcceptInvitationErrors];
+
+export type AcceptInvitationResponses = {
+    /**
+     * Success
+     */
+    201: {
+        user: {
+            id: string;
+            email: string;
+            name: string | null;
+            /**
+             * The organization open in this session
+             */
+            organizationId: string;
+            organizationRole: 'owner' | 'member';
+            role: 'member' | 'admin';
+            /**
+             * Can open the admin console
+             */
+            isSuperAdmin: boolean;
+            /**
+             * The organization is suspended: other routes answer 403
+             */
+            organizationSuspended: boolean;
+            termsAccepted: boolean;
+            onboardingCompleted: boolean;
+            onboardingProfile: {
+                techStack?: string;
+                useCase?: string;
+                projectStage?: string;
+            } | null;
+            createdAt: string;
+        };
+        token: string;
+    };
+};
+
+export type AcceptInvitationResponse = AcceptInvitationResponses[keyof AcceptInvitationResponses];
+
+export type JoinOrganizationData = {
+    body: {
+        token: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/invitation/join';
+};
+
+export type JoinOrganizationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type JoinOrganizationError = JoinOrganizationErrors[keyof JoinOrganizationErrors];
+
+export type JoinOrganizationResponses = {
+    /**
+     * Success
+     */
+    200: {
+        token: string;
+    };
+};
+
+export type JoinOrganizationResponse = JoinOrganizationResponses[keyof JoinOrganizationResponses];
+
+export type ListOrganizationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/organizations';
+};
+
+export type ListOrganizationsErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ListOrganizationsError = ListOrganizationsErrors[keyof ListOrganizationsErrors];
+
+export type ListOrganizationsResponses = {
+    /**
+     * Success
+     */
+    200: {
+        data: Array<{
+            id: string;
+            name: string;
+            role: 'owner' | 'member';
+        }>;
+    };
+};
+
+export type ListOrganizationsResponse = ListOrganizationsResponses[keyof ListOrganizationsResponses];
+
+export type SwitchOrganizationData = {
+    body: {
+        organizationId: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/organization';
+};
+
+export type SwitchOrganizationErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type SwitchOrganizationError = SwitchOrganizationErrors[keyof SwitchOrganizationErrors];
+
+export type SwitchOrganizationResponses = {
+    /**
+     * Success
+     */
+    200: {
+        token: string;
+    };
+};
+
+export type SwitchOrganizationResponse = SwitchOrganizationResponses[keyof SwitchOrganizationResponses];
 
 export type ListBillingHistoryData = {
     body?: never;

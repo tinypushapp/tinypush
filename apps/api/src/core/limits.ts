@@ -251,6 +251,25 @@ export async function assertCanCreateProject(
 }
 
 /**
+ * Enforces the per-plan team size. The caller counts, holding the
+ * organization's lock, so simultaneous invitations can't slip past.
+ * No-op in self-hosted mode.
+ */
+export async function assertCanAddMember(
+	organizationId: string,
+	seatsUsed: number,
+	conn: Db = db,
+	edition: Edition = config.edition,
+): Promise<void> {
+	if (!isHostedEdition(edition)) return;
+	const state = await getOrgPlanState(organizationId, conn);
+	const max = limitsForOrg(state, edition).maxTeamMembers;
+	if (max !== null && seatsUsed >= max) {
+		throw new LimitExceededError(403, "team_limit_exceeded");
+	}
+}
+
+/**
  * Concurrent stream limit for an org, or null when unlimited. Returns the
  * number so the caller can compare and add the stream without an `await` in
  * between, which would let simultaneous connections slip past.

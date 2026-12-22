@@ -36,7 +36,13 @@ import type {
 	updateUserBody,
 } from "./schemas.js";
 
-const { organizations: o, users: u, projects: p, notifications: n } = schema;
+const {
+	organizations: o,
+	users: u,
+	projects: p,
+	notifications: n,
+	memberships: m,
+} = schema;
 type ListQuery = z.output<typeof adminListQuery>;
 type IdParams = { params: z.output<typeof idParams> };
 
@@ -181,10 +187,11 @@ export async function listAdminOrganizations({
 			suspendedReason: o.suspendedReason,
 			createdAt: o.createdAt,
 			ownerEmail: sql<string | null>`(
-				select x.email from ${u} x where x.organization_id = ${orgId} order by x.id limit 1
+				select x.email from ${m} y join ${u} x on x.id = y.user_id
+				where y.organization_id = ${orgId} and y.role = 'owner' order by y.created_at, x.id limit 1
 			)`,
 			users:
-				sql<number>`(select count(*)::int from ${u} x where x.organization_id = ${orgId})`.mapWith(
+				sql<number>`(select count(*)::int from ${m} x where x.organization_id = ${orgId})`.mapWith(
 					Number,
 				),
 			projects:
@@ -206,7 +213,7 @@ export async function listAdminOrganizations({
 				q
 					? or(
 							ilike(o.name, like(q)),
-							sql`exists (select 1 from ${u} x where x.organization_id = ${orgId} and x.email ilike ${like(q)})`,
+							sql`exists (select 1 from ${m} y join ${u} x on x.id = y.user_id where y.organization_id = ${orgId} and x.email ilike ${like(q)})`,
 						)
 					: undefined,
 			),
@@ -259,7 +266,20 @@ export async function deleteAdminOrganization({
 }: { auth: UserAuth } & IdParams) {
 	if (params.id === auth.organizationId)
 		throw new HttpError(400, "cannot_delete_own_organization");
-	first(await db.delete(o).where(eq(o.id, params.id)).returning({ id: o.id }));
+	await db.transaction(async (tx) => {
+		// Deleting it deletes the accounts that open it at sign-in. Point those
+		// that also belong elsewhere to another organization first.
+		await tx.execute(sql`
+			update ${u} set organization_id = other.organization_id
+			from (
+				select distinct on (user_id) user_id, organization_id from ${m}
+				where organization_id <> ${params.id} order by user_id, created_at
+			) other
+			where ${u.id} = other.user_id and ${u.organizationId} = ${params.id}`);
+		first(
+			await tx.delete(o).where(eq(o.id, params.id)).returning({ id: o.id }),
+		);
+	});
 }
 
 export async function listAdminProjects({ query }: { query: ListQuery }) {

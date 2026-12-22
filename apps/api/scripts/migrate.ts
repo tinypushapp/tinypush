@@ -17,6 +17,12 @@ const migrationsFolder = fileURLToPath(
 );
 const client = postgres(url, { max: 1, onnotice: () => {} });
 await migrate(drizzle(client), { migrationsFolder });
+// Accounts created by a release from before memberships (after a rollback, or
+// while this one was starting) would otherwise be locked out.
+await client`
+	insert into memberships (organization_id, user_id, role, created_at)
+	select u.organization_id, u.id, 'owner', u.created_at from users u
+	where not exists (select 1 from memberships m where m.user_id = u.id)`;
 await client.end();
 console.log("database schema is up to date");
 

@@ -1,7 +1,10 @@
 import {
+	acceptInvitation,
 	completeOnboarding,
 	completeSignup,
 	forgotPassword,
+	getInvitation,
+	joinOrganization,
 	login,
 	resetPassword,
 	startSignup,
@@ -44,6 +47,15 @@ export const authService = {
 	},
 	resetPassword(token: string, newPassword: string) {
 		return unwrap(resetPassword({ body: { token, newPassword } }));
+	},
+	getInvitation(token: string) {
+		return unwrap(getInvitation({ body: { token } }));
+	},
+	acceptInvitation(body: { token: string; name: string; password: string }) {
+		return unwrap(acceptInvitation({ body }));
+	},
+	joinOrganization(token: string) {
+		return unwrap(joinOrganization({ body: { token } }));
 	},
 	completeOnboarding(body: OnboardingInput) {
 		return unwrap(completeOnboarding({ body }));

@@ -130,6 +130,7 @@ export const authRoutes = [
 		tags,
 		auth: "user",
 		body: onboardingBody,
+		ownerOnly: true,
 		response: publicUser,
 		handler: completeOnboarding,
 	}),
