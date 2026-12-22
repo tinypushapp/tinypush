@@ -13,7 +13,10 @@ import { type InboxItem, useTestbedInbox } from "../hooks/useTestbedInbox.ts";
 import type { InboxTab } from "../services/testbed.service.ts";
 import "../testbed.css";
 
-function readPayloadText(item: InboxItem, key: "title" | "body"): string {
+function readPayloadText(
+	item: Pick<InboxItem, "payload">,
+	key: "title" | "body",
+): string {
 	const value = (item.payload as Record<string, unknown> | null)?.[key];
 	return typeof value === "string" ? value : "";
 }

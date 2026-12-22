@@ -4,11 +4,13 @@ import type {
 	InboxCounts,
 	InboxItem,
 	NotificationPayload,
+	Toast,
 } from "./types";
 
 export type StreamEvent =
 	// The stream doesn't know the app's payload type; the client narrows it.
 	| { type: "notification"; item: InboxItem<NotificationPayload> }
+	| { type: "toast"; toast: Toast }
 	| { type: "counts"; counts: InboxCounts }
 	| { type: "status"; status: ConnectionStatus };
 
@@ -89,6 +91,10 @@ export function createStream(http: Http, scope: string) {
 			source.addEventListener("notification", (e) => {
 				lastId = e.lastEventId || lastId;
 				emit({ type: "notification", item: JSON.parse(e.data) });
+			});
+			// No lastId update: toasts aren't stored, so there is nothing to catch up from.
+			source.addEventListener("toast", (e) => {
+				emit({ type: "toast", toast: JSON.parse(e.data) });
 			});
 			source.onerror = () => {
 				emit({ type: "status", status: "reconnecting" });

@@ -3,11 +3,11 @@ import type { Request } from "express";
 import type { z } from "zod";
 import { config } from "../../../core/config.js";
 import { db, schema } from "../../../core/db/index.js";
-import type { PlanName } from "../../../core/db/schema.js";
 import {
 	currentPeriod,
 	forgetOrgPlan,
-	limitsForPlan,
+	isOverageConfigured,
+	limitsForOrg,
 } from "../../../core/limits.js";
 import { first, type UserAuth } from "../../http/auth-context.js";
 import { HttpError } from "../../http/errors.js";
@@ -16,12 +16,23 @@ import type { updateOrganizationBody } from "./schemas.js";
 
 const { organizations, projects, usageMonthly, users } = schema;
 
-async function getOrganizationUsage(
-	organizationId: string,
-	plan: PlanName,
-	allowOverage: boolean,
-	concurrentSse: number,
-) {
+type Organization = typeof organizations.$inferSelect;
+
+/** Public fields only: route handlers' results are sent as they are. */
+async function present(org: Organization, concurrentSse: number) {
+	return {
+		id: org.id,
+		name: org.name,
+		suspendedAt: org.suspendedAt,
+		suspendedReason: org.suspendedReason,
+		createdAt: org.createdAt,
+		usage: await getOrganizationUsage(org, concurrentSse),
+	};
+}
+
+async function getOrganizationUsage(org: Organization, concurrentSse: number) {
+	const organizationId = org.id;
+	const { plan } = org;
 	const period = currentPeriod();
 	const [[usageRow], [projectRow], [memberRow]] = await Promise.all([
 		db
@@ -43,11 +54,18 @@ async function getOrganizationUsage(
 			.where(eq(users.organizationId, organizationId)),
 	]);
 
-	const limits = limitsForPlan(plan);
+	const limits = limitsForOrg(org);
 	return {
 		edition: config.edition,
 		plan,
-		allowOverage: plan !== "free" && allowOverage,
+		previewUntil:
+			plan === "free" && org.previewUntil && org.previewUntil > new Date()
+				? org.previewUntil
+				: null,
+		allowOverage: isOverageConfigured() && plan !== "free" && org.allowOverage,
+		overageAvailable: isOverageConfigured(),
+		hasSubscription: org.billingSubscriptionId !== null,
+		paymentOnHold: org.billingOnHoldSince !== null,
 		notificationsThisMonth: usageRow?.notificationsSent ?? 0,
 		monthlyNotificationLimit: limits.monthlyNotifications,
 		projects: projectRow?.total ?? 0,
@@ -72,13 +90,7 @@ export async function getOrganization({
 		.from(organizations)
 		.where(eq(organizations.id, auth.organizationId))
 		.then(first);
-	const usage = await getOrganizationUsage(
-		auth.organizationId,
-		org.plan,
-		org.allowOverage,
-		getHub(req).connectionsForOrg(auth.organizationId),
-	);
-	return { ...org, usage };
+	return present(org, getHub(req).connectionsForOrg(auth.organizationId));
 }
 
 export async function updateOrganization({
@@ -91,6 +103,9 @@ export async function updateOrganization({
 	req: Request;
 }) {
 	if (body.allowOverage === true) {
+		if (!isOverageConfigured()) {
+			throw new HttpError(503, "overage_not_configured");
+		}
 		const current = await db
 			.select({ plan: organizations.plan })
 			.from(organizations)
@@ -117,11 +132,5 @@ export async function updateOrganization({
 		forgetOrgPlan(auth.organizationId);
 	}
 
-	const usage = await getOrganizationUsage(
-		auth.organizationId,
-		org.plan,
-		org.allowOverage,
-		getHub(req).connectionsForOrg(auth.organizationId),
-	);
-	return { ...org, usage };
+	return present(org, getHub(req).connectionsForOrg(auth.organizationId));
 }

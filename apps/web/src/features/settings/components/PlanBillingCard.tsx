@@ -2,7 +2,9 @@ import type {
 	GetOrganizationResponse,
 	ListBillingHistoryResponse,
 } from "@tinypush/sdk";
+import { useState } from "react";
 import { TimeDisplay } from "../../../components/shared/index.ts";
+import { Dialog } from "../../../components/ui/index.ts";
 import { PRICING_URL } from "../../../lib/config.ts";
 
 const PLAN_LABELS = {
@@ -83,6 +85,9 @@ interface PlanBillingCardProps {
 	overagePending: boolean;
 	onToggleOverage: (allowOverage: boolean) => void;
 	checkoutPendingPlan: "pro" | "scale" | null;
+	changePlanPending: boolean;
+	isAwaitingPlan: boolean;
+	onChangePlan: (plan: "pro" | "scale") => void;
 	portalPending: boolean;
 	checkoutSuccess: boolean;
 	onUpgrade: (plan: "pro" | "scale") => void;
@@ -98,12 +103,20 @@ export function PlanBillingCard({
 	overagePending,
 	onToggleOverage,
 	checkoutPendingPlan,
+	changePlanPending,
+	isAwaitingPlan,
+	onChangePlan,
 	portalPending,
 	checkoutSuccess,
 	onUpgrade,
 	onManageBilling,
 }: PlanBillingCardProps) {
+	const [isConfirmingScale, setIsConfirmingScale] = useState(false);
 	const isHosted = usage.edition === "hosted";
+	const planLabel = usage.previewUntil
+		? "Early preview · Free"
+		: PLAN_LABELS[usage.plan];
+	const canCheckout = usage.plan === "free" && !usage.hasSubscription;
 
 	return (
 		<section className="tp-card">
@@ -117,21 +130,38 @@ export function PlanBillingCard({
 					</p>
 				</div>
 				<span className="tp-pill is-accent">
-					{isHosted ? PLAN_LABELS[usage.plan] : "Self-Hosted"}
+					{isHosted ? planLabel : "Self-Hosted"}
 				</span>
 			</div>
 
-			{checkoutSuccess && isHosted && (
+			{isHosted && (checkoutSuccess || isAwaitingPlan) && (
 				<p className="tp-checkout-banner" role="status">
-					{usage.plan === "free"
-						? "Checkout completed — syncing your updated plan..."
+					{isAwaitingPlan
+						? "Your plan will update here once the payment is confirmed."
 						: `Your ${PLAN_LABELS[usage.plan]} plan is active.`}
 				</p>
 			)}
+			{isHosted && usage.paymentOnHold && (
+				<p className="tp-checkout-banner" role="alert">
+					Your last payment failed. Update your payment method in Manage billing
+					to keep your plan.
+				</p>
+			)}
+			{isHosted && usage.previewUntil && (
+				<p className="tp-checkout-banner" role="status">
+					Your early-preview limits apply until{" "}
+					<TimeDisplay value={usage.previewUntil} />. After that you move to the
+					Hobby plan, which keeps notifications for 14 days.
+				</p>
+			)}
 
-			<div className="tp-usage-section" style={{ marginTop: 0, borderTop: 0, paddingTop: 0 }}>
+			<div
+				className="tp-usage-section"
+				style={{ marginTop: 0, borderTop: 0, paddingTop: 0 }}
+			>
 				<UsageMeterRow
 					label="Notifications this month"
+					hint={isHosted ? "Resets on the 1st of each month (UTC)." : undefined}
 					used={usage.notificationsThisMonth}
 					limit={usage.monthlyNotificationLimit}
 				/>
@@ -168,36 +198,38 @@ export function PlanBillingCard({
 								Plans &amp; limits →
 							</a>
 						</p>
-						<div className="tp-overage-toggle">
-							<div className="tp-overage-toggle-copy">
-								<span
-									id="tp-overage-label"
-									className="tp-overage-toggle-title"
+						{usage.overageAvailable && (
+							<div className="tp-overage-toggle">
+								<div className="tp-overage-toggle-copy">
+									<span
+										id="tp-overage-label"
+										className="tp-overage-toggle-title"
+									>
+										Pay-as-you-go overages
+									</span>
+									<span className="small muted">
+										{usage.plan === "free"
+											? "Notifications stop at your monthly limit. Upgrade to Pro or Scale to enable metered overages."
+											: usage.allowOverage
+												? "Enabled — extra notifications keep sending and are billed at month-end."
+												: "Disabled — notifications stop at your monthly limit with no extra charges."}
+									</span>
+								</div>
+								<button
+									type="button"
+									role="switch"
+									aria-checked={usage.allowOverage}
+									aria-labelledby="tp-overage-label"
+									className={`tp-switch ${usage.allowOverage ? "is-on" : ""}`}
+									disabled={usage.plan === "free" || overagePending}
+									onClick={() => onToggleOverage(!usage.allowOverage)}
 								>
-									Pay-as-you-go overages
-								</span>
-								<span className="small muted">
-									{usage.plan === "free"
-										? "Hard cap at 25,000/mo on Hobby. Upgrade to Pro or Scale to enable metered overages."
-										: usage.allowOverage
-											? "Enabled — extra notifications keep sending and are billed at month-end."
-											: "Disabled — notifications stop at your monthly limit with no extra charges."}
-								</span>
+									<span className="tp-switch-thumb" aria-hidden="true" />
+								</button>
 							</div>
-							<button
-								type="button"
-								role="switch"
-								aria-checked={usage.allowOverage}
-								aria-labelledby="tp-overage-label"
-								className={`tp-switch ${usage.allowOverage ? "is-on" : ""}`}
-								disabled={usage.plan === "free" || overagePending}
-								onClick={() => onToggleOverage(!usage.allowOverage)}
-							>
-								<span className="tp-switch-thumb" aria-hidden="true" />
-							</button>
-						</div>
+						)}
 						<div className="tp-inline-form" style={{ marginTop: 4, gap: 8 }}>
-							{usage.plan === "free" && (
+							{canCheckout && (
 								<button
 									type="button"
 									className="tp-btn tp-btn-accent"
@@ -209,19 +241,28 @@ export function PlanBillingCard({
 										: "Upgrade to Pro ($19/mo)"}
 								</button>
 							)}
-							{usage.plan !== "scale" && (
+							{(canCheckout || usage.plan === "pro") && (
 								<button
 									type="button"
 									className="tp-btn tp-btn-secondary"
-									disabled={checkoutPendingPlan !== null}
-									onClick={() => onUpgrade("scale")}
+									disabled={
+										checkoutPendingPlan !== null ||
+										changePlanPending ||
+										isAwaitingPlan ||
+										usage.paymentOnHold
+									}
+									onClick={() =>
+										canCheckout
+											? onUpgrade("scale")
+											: setIsConfirmingScale(true)
+									}
 								>
 									{checkoutPendingPlan === "scale"
 										? "Redirecting..."
 										: "Upgrade to Scale ($59/mo)"}
 								</button>
 							)}
-							{usage.plan !== "free" && (
+							{(usage.plan !== "free" || usage.hasSubscription) && (
 								<button
 									type="button"
 									className="tp-btn tp-btn-secondary"
@@ -297,6 +338,33 @@ export function PlanBillingCard({
 					)}
 				</div>
 			)}
+
+			<Dialog
+				open={isConfirmingScale}
+				onClose={() => setIsConfirmingScale(false)}
+				title="Upgrade to Scale"
+				description="Your saved payment method is charged $59 now, less credit for the unused part of your Pro month. A new billing month starts today."
+			>
+				<div className="tp-inline-form" style={{ gap: 8 }}>
+					<button
+						type="button"
+						className="tp-btn tp-btn-accent"
+						onClick={() => {
+							setIsConfirmingScale(false);
+							onChangePlan("scale");
+						}}
+					>
+						Upgrade and pay
+					</button>
+					<button
+						type="button"
+						className="tp-btn tp-btn-secondary"
+						onClick={() => setIsConfirmingScale(false)}
+					>
+						Cancel
+					</button>
+				</div>
+			</Dialog>
 		</section>
 	);
 }

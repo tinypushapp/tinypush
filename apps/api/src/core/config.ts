@@ -91,7 +91,9 @@ const schema = z.object({
 		.default("test_mode"),
 	DODO_PRO_PRODUCT_ID: optionalEnvString(),
 	DODO_SCALE_PRODUCT_ID: optionalEnvString(),
-	DODO_OVERAGE_EVENT_NAME: z.string().min(1).default("notifications.overage"),
+	// Usage meter event name. Overage stays unavailable until this is set; the
+	// meter must be a Sum over the `units` property.
+	DODO_OVERAGE_EVENT_NAME: optionalEnvString(),
 });
 
 const parsed = schema.safeParse(process.env);

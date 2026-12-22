@@ -1,5 +1,5 @@
 {
-  "id": "63b29915-20aa-47a5-a65d-81efa7503d04",
+  "id": "2b6f7cce-614a-4430-bd8b-4e2d95ac7663",
   "prevId": "af9097c6-4e29-4a22-a3e1-4405c1bedbea",
   "version": "7",
   "dialect": "postgresql",
@@ -568,14 +568,8 @@
           "notNull": true,
           "default": "'free'"
         },
-        "billing_customer_id": {
-          "name": "billing_customer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "plan_updated_at": {
-          "name": "plan_updated_at",
+        "preview_until": {
+          "name": "preview_until",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false

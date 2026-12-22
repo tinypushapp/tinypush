@@ -25,6 +25,7 @@ export async function createCheckoutSession({
 			.select({
 				name: organizations.name,
 				billingCustomerId: organizations.billingCustomerId,
+				billingSubscriptionId: organizations.billingSubscriptionId,
 			})
 			.from(organizations)
 			.where(eq(organizations.id, auth.organizationId))
@@ -35,6 +36,11 @@ export async function createCheckoutSession({
 			.where(eq(users.id, auth.userId))
 			.then(first),
 	]);
+
+	// Checkout always starts a new subscription, which would bill twice.
+	if (org.billingSubscriptionId) {
+		throw new HttpError(409, "subscription_exists");
+	}
 
 	const session = await dodo.checkoutSessions.create({
 		product_cart: [{ product_id: productId, quantity: 1 }],
@@ -49,6 +55,42 @@ export async function createCheckoutSession({
 		throw new HttpError(502, "checkout_url_missing");
 	}
 	return { url: session.checkout_url };
+}
+
+/**
+ * Moves the existing subscription to another plan. The plan itself changes
+ * when Dodo's webhook confirms the charge.
+ */
+export async function changePlan({
+	auth,
+	body,
+}: {
+	auth: UserAuth;
+	body: z.output<typeof checkoutBody>;
+}) {
+	const dodo = getDodoClient();
+	const org = await db
+		.select({
+			plan: organizations.plan,
+			subscriptionId: organizations.billingSubscriptionId,
+			onHoldSince: organizations.billingOnHoldSince,
+		})
+		.from(organizations)
+		.where(eq(organizations.id, auth.organizationId))
+		.then(first);
+
+	if (!org.subscriptionId || org.plan === "free") {
+		throw new HttpError(409, "no_active_subscription");
+	}
+	if (org.onHoldSince) throw new HttpError(409, "subscription_on_hold");
+	if (org.plan === body.plan) throw new HttpError(409, "already_on_plan");
+
+	await dodo.subscriptions.changePlan(org.subscriptionId, {
+		product_id: productIdForPlan(body.plan),
+		quantity: 1,
+		proration_billing_mode: "prorated_immediately",
+		on_payment_failure: "prevent_change",
+	});
 }
 
 export async function createPortalSession({ auth }: { auth: UserAuth }) {

@@ -1,5 +1,6 @@
 import { route } from "../../http/route.js";
 import {
+	changePlan,
 	createCheckoutSession,
 	createPortalSession,
 	listBillingHistory,
@@ -31,6 +32,15 @@ export const billingRoutes = [
 		body: checkoutBody,
 		response: billingUrlResponse,
 		handler: createCheckoutSession,
+	}),
+	route({
+		method: "post",
+		path: "/v1/billing/change-plan",
+		summary: "Move your existing subscription to another paid plan (prorated)",
+		tags,
+		auth: "user",
+		body: checkoutBody,
+		handler: changePlan,
 	}),
 	route({
 		method: "post",

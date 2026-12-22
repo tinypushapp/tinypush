@@ -47,6 +47,10 @@ export function useOrgSettings() {
 		},
 	});
 
+	const changePlan = useMutation({
+		mutationFn: (plan: "pro" | "scale") => settingsService.changePlan(plan),
+	});
+
 	const openPortal = useMutation({
 		mutationFn: () => settingsService.createPortal(),
 		onSuccess: ({ url }) => {
@@ -62,6 +66,7 @@ export function useOrgSettings() {
 		toggleOverage,
 		updatePassword,
 		startCheckout,
+		changePlan,
 		openPortal,
 	};
 }

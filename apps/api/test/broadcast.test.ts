@@ -41,87 +41,51 @@ const connect = (
 		...(lastSeenAt && { lastSeenAt }),
 	});
 
-const recipientsOf = async (
-	api: Awaited<ReturnType<typeof seedProject>>["api"],
-) =>
-	(
-		(await api.get("/v1/notifications?category=announcement&limit=100")).body
-			.data as { userId: string }[]
-	)
-		.map((n) => n.userId)
-		.sort();
-
 describe("broadcast", () => {
-	test("reaches past recipients, push subscribers and connected users once each", async ({
+	test("stores nothing, queues nothing and counts connected users once", async ({
 		app,
 		tx,
 	}) => {
 		const { api, projectId } = await seedProject(app, tx);
 		const other = await seedProject(app, tx);
-		await api
-			.post("/v1/notifications")
-			.send({ userIds: ["u1", "u2"], payload });
-		await subscribe(tx, projectId, "u2");
-		await subscribe(tx, projectId, "u3");
-		await connect(tx, projectId, "u4");
+		await subscribe(tx, projectId, "offline");
+		await connect(tx, projectId, "u1");
+		await connect(tx, projectId, "u1"); // second tab
+		await connect(tx, projectId, "u2");
 		await connect(tx, projectId, "gone", new Date(Date.now() - 3_600_000));
-		await other.api
-			.post("/v1/notifications")
-			.send({ userIds: ["x1"], payload });
+		await connect(tx, other.projectId, "x1");
 
-		const res = await api
-			.post("/v1/notifications/broadcast")
-			.send({ payload, category: "announcement" });
+		const res = await api.post("/v1/notifications/broadcast").send({ payload });
 
 		expect(res.status).toBe(201);
-		expect(res.body).toEqual({ recipients: 4 });
-		expect(await recipientsOf(api)).toEqual(["u1", "u2", "u3", "u4"]);
-	});
-
-	test("users who appear later get nothing", async ({ app, tx }) => {
-		const { api } = await seedProject(app, tx);
-		await api.post("/v1/notifications").send({ userIds: ["u1"], payload });
-		await api
-			.post("/v1/notifications/broadcast")
-			.send({ payload, category: "announcement" });
-		await api.post("/v1/notifications").send({ userIds: ["late"], payload });
-
-		expect(await recipientsOf(api)).toEqual(["u1"]);
-	});
-
-	test("an empty project sends nothing and queues nothing", async ({
-		app,
-		tx,
-	}) => {
-		const { api, projectId } = await seedProject(app, tx);
-		const res = await api.post("/v1/notifications/broadcast").send({ payload });
-		expect(res.body).toEqual({ recipients: 0 });
-		expect(await queuedJobs(tx, projectId)).toHaveLength(0);
+		expect(res.body).toEqual({ recipients: 2 });
+		expect((await api.get("/v1/notifications")).body.data).toEqual([]);
+		expect(await queuedJobs(tx, projectId)).toEqual([]);
 	});
 
 	test("honors idempotency keys", async ({ app, tx }) => {
 		const { api, projectId } = await seedProject(app, tx);
-		await subscribe(tx, projectId, "u1");
+		await connect(tx, projectId, "u1");
 		const send = () =>
 			api
 				.post("/v1/notifications/broadcast")
 				.set("Idempotency-Key", "b1")
 				.send({ payload });
 		await send();
+		await connect(tx, projectId, "u2");
 		const replay = await send();
 		expect(replay.headers["idempotent-replayed"]).toBe("true");
 		expect(replay.body).toEqual({ recipients: 1 });
-		expect((await api.get("/v1/notifications")).body.data).toHaveLength(1);
 	});
 
-	test("queues no worker jobs, so nothing goes out as web push", async ({
-		app,
-		tx,
-	}) => {
-		const { api, projectId } = await seedProject(app, tx);
-		await subscribe(tx, projectId, "u1");
-		const res = await api.post("/v1/notifications/broadcast").send({ payload });
-		expect(res.body).toEqual({ recipients: 1 });
-		expect(await queuedJobs(tx, projectId)).toEqual([]);
+	test("limits payload + metadata to 4 KB", async ({ app, tx }) => {
+		const { api } = await seedProject(app, tx);
+		const send = (chars: number) =>
+			api.post("/v1/notifications/broadcast").send({
+				payload: { a: "x".repeat(chars) },
+				metadata: { b: "x".repeat(chars) },
+			});
+		expect((await send(2_040)).status).toBe(201); // 4096 bytes exactly
+		expect((await send(2_041)).status).toBe(400);
 	});
 });

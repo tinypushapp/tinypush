@@ -326,15 +326,20 @@ export type GetOrganizationResponses = {
     200: {
         id: string;
         name: string;
-        plan: 'free' | 'pro' | 'scale';
-        allowOverage: boolean;
         suspendedAt: string | null;
         suspendedReason: string | null;
         createdAt: string;
         usage: {
             edition: 'hosted' | 'self-hosted';
             plan: 'free' | 'pro' | 'scale';
+            /**
+             * Early-preview limits apply until then
+             */
+            previewUntil: string | null;
             allowOverage: boolean;
+            overageAvailable: boolean;
+            hasSubscription: boolean;
+            paymentOnHold: boolean;
             notificationsThisMonth: number;
             monthlyNotificationLimit: number | null;
             projects: number;
@@ -376,15 +381,20 @@ export type UpdateOrganizationResponses = {
     200: {
         id: string;
         name: string;
-        plan: 'free' | 'pro' | 'scale';
-        allowOverage: boolean;
         suspendedAt: string | null;
         suspendedReason: string | null;
         createdAt: string;
         usage: {
             edition: 'hosted' | 'self-hosted';
             plan: 'free' | 'pro' | 'scale';
+            /**
+             * Early-preview limits apply until then
+             */
+            previewUntil: string | null;
             allowOverage: boolean;
+            overageAvailable: boolean;
+            hasSubscription: boolean;
+            paymentOnHold: boolean;
             notificationsThisMonth: number;
             monthlyNotificationLimit: number | null;
             projects: number;
@@ -464,6 +474,33 @@ export type CreateCheckoutSessionResponses = {
 };
 
 export type CreateCheckoutSessionResponse = CreateCheckoutSessionResponses[keyof CreateCheckoutSessionResponses];
+
+export type ChangePlanData = {
+    body: {
+        plan: 'pro' | 'scale';
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/billing/change-plan';
+};
+
+export type ChangePlanErrors = {
+    /**
+     * Error
+     */
+    default: Error;
+};
+
+export type ChangePlanError = ChangePlanErrors[keyof ChangePlanErrors];
+
+export type ChangePlanResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type ChangePlanResponse = ChangePlanResponses[keyof ChangePlanResponses];
 
 export type CreatePortalSessionData = {
     body?: never;
@@ -912,7 +949,7 @@ export type BroadcastNotificationResponses = {
      */
     201: {
         /**
-         * How many users received a copy of the notification.
+         * Approximately how many users were connected.
          */
         recipients: number;
     };

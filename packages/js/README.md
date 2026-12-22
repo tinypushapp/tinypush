@@ -125,6 +125,7 @@ await list.markAll("read");
 
 ```ts
 const stop = tp.onNotification((item) => showToast(item));
+tp.onToast((toast) => showToast(toast)); // broadcasts: live only, never in the inbox
 tp.onCounts(({ unread, unseen }) => setBadge(unread));
 tp.onStatus((status) => console.log(status)); // "idle" | "connecting" | "live" | "reconnecting"
 
@@ -197,7 +198,7 @@ try {
 
 ## TypeScript
 
-Types are included: `TinyPush`, `TinyPushConfig`, `TokenResult`, `NotificationPayload`, `InboxItem`, `InboxPage`, `InboxCounts`, `InboxStatus`, `ListOptions`, `ItemUpdate`, `MarkAllAction`, `InboxList`, `InboxListState`, `ConnectionStatus`, `PushState` and `PushMessage`.
+Types are included: `TinyPush`, `TinyPushConfig`, `TokenResult`, `NotificationPayload`, `InboxItem`, `Toast`, `InboxPage`, `InboxCounts`, `InboxStatus`, `ListOptions`, `ItemUpdate`, `MarkAllAction`, `InboxList`, `InboxListState`, `ConnectionStatus`, `PushState` and `PushMessage`.
 
 `item.payload` is typed as `NotificationPayload`: `title`, `body` and `url` (all optional strings, the keys the prebuilt inbox and service worker use) plus any other keys. If you send your own shape, pass it once and every item is typed:
 

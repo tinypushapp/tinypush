@@ -50,7 +50,11 @@ export function sseRetryMs(
 	random = Math.random,
 ): number {
 	const maxMs = Math.min(30_000, 10_000 + Math.max(0, activeConnections) * 2);
-	return randomBetween(DEFAULT_RETRY_MIN_MS, Math.max(DEFAULT_RETRY_MIN_MS, maxMs), random);
+	return randomBetween(
+		DEFAULT_RETRY_MIN_MS,
+		Math.max(DEFAULT_RETRY_MIN_MS, maxMs),
+		random,
+	);
 }
 
 /** Turns a response into a Server-Sent Events stream. */

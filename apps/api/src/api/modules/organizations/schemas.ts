@@ -4,7 +4,14 @@ import { PLAN_NAMES } from "../../../core/db/schema.js";
 export const organizationUsage = z.object({
 	edition: z.enum(["hosted", "self-hosted"]),
 	plan: z.enum(PLAN_NAMES),
+	previewUntil: z
+		.date()
+		.nullable()
+		.describe("Early-preview limits apply until then"),
 	allowOverage: z.boolean(),
+	overageAvailable: z.boolean(),
+	hasSubscription: z.boolean(),
+	paymentOnHold: z.boolean(),
 	notificationsThisMonth: z.number().int(),
 	monthlyNotificationLimit: z.number().int().nullable(),
 	projects: z.number().int(),
@@ -19,8 +26,6 @@ export const organizationUsage = z.object({
 export const organization = z.object({
 	id: z.uuid(),
 	name: z.string(),
-	plan: z.enum(PLAN_NAMES),
-	allowOverage: z.boolean(),
 	suspendedAt: z.date().nullable(),
 	suspendedReason: z.string().nullable(),
 	createdAt: z.date(),

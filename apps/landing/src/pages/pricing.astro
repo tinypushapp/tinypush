@@ -89,34 +89,64 @@ const compareGroups: CompareGroup[] = [
 	{
 		group: "Platform",
 		rows: [
-			{ label: "Notifications / month", values: ["25,000", "250,000", "1,000,000"] },
-			{ label: "Concurrent SSE connections", values: ["250", "2,500", "10,000"] },
+			{
+				label: "Notifications / month",
+				values: ["25,000", "250,000", "1,000,000"],
+			},
+			{
+				label: "Concurrent SSE connections",
+				values: ["250", "2,500", "10,000"],
+			},
 			{ label: "Projects", values: ["2", "10", "Unlimited"] },
 			{ label: "Team members", values: ["1", "5", "Unlimited"] },
-			{ label: "Notification retention", values: ["14 days", "90 days", "365 days"] },
-			{ label: "Payload + metadata size", values: ["16 KB each", "16 KB each", "16 KB each"] },
+			{
+				label: "Notification retention",
+				values: ["14 days", "90 days", "365 days"],
+			},
+			{
+				label: "Payload + metadata size",
+				values: ["16 KB each", "16 KB each", "16 KB each"],
+			},
 		],
 	},
 	{
 		group: "Delivery & SDKs",
 		rows: [
 			{ label: "Real-time SSE stream", values: [true, true, true] },
-			{ label: "Catch-up on reconnect (Last-Event-ID)", values: ["Up to 100", "Up to 100", "Up to 100"] },
+			{
+				label: "Catch-up on reconnect (Last-Event-ID)",
+				values: ["Up to 100", "Up to 100", "Up to 100"],
+			},
 			{ label: "Web Push (per-project VAPID)", values: [true, true, true] },
-			{ label: "Leader-tab connection sharing (@tinypush/js)", values: [true, true, true] },
+			{
+				label: "Leader-tab connection sharing (@tinypush/js)",
+				values: [true, true, true],
+			},
 			{ label: "Broadcasts", values: [true, true, true] },
 			{ label: "Idempotency-Key deduplication", values: [true, true, true] },
-			{ label: "Bring your own UI / headless inbox", values: [true, true, true] },
+			{
+				label: "Bring your own UI / headless inbox",
+				values: [true, true, true],
+			},
 		],
 	},
 	{
 		group: "Security & Support",
 		rows: [
-			{ label: "Encrypted VAPID private keys at rest", values: [true, true, true] },
+			{
+				label: "Encrypted VAPID private keys at rest",
+				values: [true, true, true],
+			},
 			{ label: "Google & GitHub OAuth", values: [true, true, true] },
 			{ label: "Community & GitHub support", values: [true, true, true] },
-			{ label: "Quick support (business hours IST)", values: [false, true, true] },
-			{ label: "Custom capacity scaling", values: [false, false, "On request"] },
+			{
+				label: "Quick support (business hours IST)",
+				values: [false, true, true],
+			},
+			{
+				label: "Custom capacity scaling",
+				values: [false, false, "On request"],
+			},
 		],
 	},
 ];
@@ -124,11 +154,11 @@ const compareGroups: CompareGroup[] = [
 const pricingFaqs = [
 	{
 		q: "What counts as a notification?",
-		a: "One stored notification row created for one recipient. Sending to 3 user IDs counts as 3 notifications; a broadcast counts 1 per recipient in that project. Retries with the same Idempotency-Key return the original response and do not double-count.",
+		a: "One notification sent to one recipient. Sending to 3 user IDs counts as 3 notifications; a broadcast counts 1 per user connected at that moment. Retries with the same Idempotency-Key return the original response and do not double-count.",
 	},
 	{
 		q: "What happens if I hit my monthly notification or SSE limit?",
-		a: "Hosted plans enforce a hard cap (returning HTTP 429) so you never get a surprise bill. You can upgrade your plan from Settings at any time, or self-host for unlimited volume.",
+		a: "Hosted plans enforce a hard cap (returning HTTP 429) so you never get a surprise bill. Monthly quotas reset on the 1st of each month (UTC). You can upgrade your plan from Settings at any time, or self-host for unlimited volume.",
 	},
 	{
 		q: "How do concurrent SSE connections work?",

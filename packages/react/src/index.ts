@@ -9,6 +9,7 @@ export type {
 	PushMessage,
 	PushState,
 	TinyPush,
+	Toast,
 	TokenResult,
 } from "@tinypush/js";
 export { TinyPushProvider, useTinyPush } from "./context";
@@ -17,6 +18,7 @@ export {
 	useConnectionStatus,
 	useInboxCounts,
 	useNotificationEvents,
+	useToastEvents,
 } from "./live";
 export { useInbox } from "./useInbox";
 export { usePush } from "./usePush";

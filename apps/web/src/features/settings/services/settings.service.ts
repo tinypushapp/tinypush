@@ -1,5 +1,6 @@
 import {
 	changePassword,
+	changePlan,
 	createCheckoutSession,
 	createPortalSession,
 	getOrganization,
@@ -24,6 +25,9 @@ export const settingsService = {
 	},
 	createCheckout(plan: "pro" | "scale") {
 		return unwrap(createCheckoutSession({ body: { plan } }));
+	},
+	changePlan(plan: "pro" | "scale") {
+		return unwrap(changePlan({ body: { plan } }));
 	},
 	createPortal() {
 		return unwrap(createPortalSession());

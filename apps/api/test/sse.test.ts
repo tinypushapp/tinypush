@@ -78,13 +78,31 @@ describe("sse jitter & storm protection", () => {
 		expect(onClose).toHaveBeenCalledTimes(1);
 	});
 
+	it("RealtimeHub tracks open connections per organization", () => {
+		const hub = new RealtimeHub({
+			notifications: async () => [],
+			counts: async () => ({}),
+		});
+		const closers: (() => void)[] = [];
+		const open = (userId: string) =>
+			hub.add(
+				{ projectId: "p1", userId, organizationId: "org-1" },
+				{ send: () => {}, close: () => {}, onClose: (fn) => closers.push(fn) },
+			);
+		open("a");
+		open("b");
+		expect(hub.connectionsForOrg("org-1")).toBe(2);
+		closers[0]?.();
+		expect(hub.connectionsForOrg("org-1")).toBe(1);
+		closers[1]?.();
+		expect(hub.connectionsForOrg("org-1")).toBe(0);
+	});
+
 	it("RealtimeHub.drain closes all connections in staggered batches", async () => {
 		vi.useFakeTimers();
 		const hub = new RealtimeHub({
 			notifications: async () => [],
 			counts: async () => ({}),
-			broadcastItems: async () => new Map(),
-			countsByUser: async () => new Map(),
 		});
 
 		let closed = 0;

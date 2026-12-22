@@ -1,6 +1,6 @@
 {
-  "id": "3d30ad2f-5fec-4df1-90ae-a5536212e3ab",
-  "prevId": "63b29915-20aa-47a5-a65d-81efa7503d04",
+  "id": "1e1b8779-c5b6-4c59-9766-99e97b332bcf",
+  "prevId": "2b6f7cce-614a-4430-bd8b-4e2d95ac7663",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -568,6 +568,12 @@
           "notNull": true,
           "default": "'free'"
         },
+        "preview_until": {
+          "name": "preview_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "allow_overage": {
           "name": "allow_overage",
           "type": "boolean",
@@ -578,6 +584,24 @@
         "billing_customer_id": {
           "name": "billing_customer_id",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "billing_subscription_id": {
+          "name": "billing_subscription_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "billing_event_at": {
+          "name": "billing_event_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "billing_on_hold_since": {
+          "name": "billing_on_hold_since",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -917,6 +941,27 @@
         },
         "notifications_sent": {
           "name": "notifications_sent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "overage_units": {
+          "name": "overage_units",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "overage_claimed": {
+          "name": "overage_claimed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "overage_reported": {
+          "name": "overage_reported",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,

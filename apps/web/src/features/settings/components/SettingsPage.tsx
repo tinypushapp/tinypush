@@ -23,13 +23,19 @@ export function SettingsPage() {
 		toggleOverage,
 		updatePassword,
 		startCheckout,
+		changePlan,
 		openPortal,
 	} = useOrgSettings();
 
-	// If returning from Dodo Checkout while the webhook is still in flight,
-	// poll briefly so the upgraded plan badge appears without a manual refresh.
+	const plan = org.data?.usage.plan;
+	const isAwaitingPlan =
+		(checkoutSuccess && plan === "free") ||
+		(changePlan.isSuccess && plan !== changePlan.variables);
+
+	// The plan changes when Dodo's webhook arrives, so poll briefly to show it
+	// without a manual refresh.
 	useEffect(() => {
-		if (!checkoutSuccess || org.data?.usage.plan !== "free") return;
+		if (!isAwaitingPlan) return;
 		const timer = setInterval(() => {
 			void org.refetch();
 		}, 1_500);
@@ -38,7 +44,7 @@ export function SettingsPage() {
 			clearInterval(timer);
 			clearTimeout(stop);
 		};
-	}, [checkoutSuccess, org.data?.usage.plan, org.refetch]);
+	}, [isAwaitingPlan, org.refetch]);
 
 	function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -62,6 +68,7 @@ export function SettingsPage() {
 					renameOrg.error ??
 					toggleOverage.error ??
 					startCheckout.error ??
+					changePlan.error ??
 					openPortal.error
 				}
 				onRetry={
@@ -140,6 +147,9 @@ export function SettingsPage() {
 						onRetryHistory={() => void billingHistory.refetch()}
 						overagePending={toggleOverage.isPending}
 						onToggleOverage={(allow) => toggleOverage.mutate(allow)}
+						changePlanPending={changePlan.isPending}
+						isAwaitingPlan={isAwaitingPlan}
+						onChangePlan={(plan) => changePlan.mutate(plan)}
 						checkoutPendingPlan={
 							startCheckout.isPending ? (startCheckout.variables ?? null) : null
 						}

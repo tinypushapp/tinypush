@@ -792,17 +792,6 @@
                     "name": {
                       "type": "string"
                     },
-                    "plan": {
-                      "type": "string",
-                      "enum": [
-                        "free",
-                        "pro",
-                        "scale"
-                      ]
-                    },
-                    "allowOverage": {
-                      "type": "boolean"
-                    },
                     "suspendedAt": {
                       "nullable": true,
                       "type": "string",
@@ -834,7 +823,22 @@
                             "scale"
                           ]
                         },
+                        "previewUntil": {
+                          "nullable": true,
+                          "description": "Early-preview limits apply until then",
+                          "type": "string",
+                          "format": "date-time"
+                        },
                         "allowOverage": {
+                          "type": "boolean"
+                        },
+                        "overageAvailable": {
+                          "type": "boolean"
+                        },
+                        "hasSubscription": {
+                          "type": "boolean"
+                        },
+                        "paymentOnHold": {
                           "type": "boolean"
                         },
                         "notificationsThisMonth": {
@@ -891,7 +895,11 @@
                       "required": [
                         "edition",
                         "plan",
+                        "previewUntil",
                         "allowOverage",
+                        "overageAvailable",
+                        "hasSubscription",
+                        "paymentOnHold",
                         "notificationsThisMonth",
                         "monthlyNotificationLimit",
                         "projects",
@@ -908,8 +916,6 @@
                   "required": [
                     "id",
                     "name",
-                    "plan",
-                    "allowOverage",
                     "suspendedAt",
                     "suspendedReason",
                     "createdAt",
@@ -980,17 +986,6 @@
                     "name": {
                       "type": "string"
                     },
-                    "plan": {
-                      "type": "string",
-                      "enum": [
-                        "free",
-                        "pro",
-                        "scale"
-                      ]
-                    },
-                    "allowOverage": {
-                      "type": "boolean"
-                    },
                     "suspendedAt": {
                       "nullable": true,
                       "type": "string",
@@ -1022,7 +1017,22 @@
                             "scale"
                           ]
                         },
+                        "previewUntil": {
+                          "nullable": true,
+                          "description": "Early-preview limits apply until then",
+                          "type": "string",
+                          "format": "date-time"
+                        },
                         "allowOverage": {
+                          "type": "boolean"
+                        },
+                        "overageAvailable": {
+                          "type": "boolean"
+                        },
+                        "hasSubscription": {
+                          "type": "boolean"
+                        },
+                        "paymentOnHold": {
                           "type": "boolean"
                         },
                         "notificationsThisMonth": {
@@ -1079,7 +1089,11 @@
                       "required": [
                         "edition",
                         "plan",
+                        "previewUntil",
                         "allowOverage",
+                        "overageAvailable",
+                        "hasSubscription",
+                        "paymentOnHold",
                         "notificationsThisMonth",
                         "monthlyNotificationLimit",
                         "projects",
@@ -1096,8 +1110,6 @@
                   "required": [
                     "id",
                     "name",
-                    "plan",
-                    "allowOverage",
                     "suspendedAt",
                     "suspendedReason",
                     "createdAt",
@@ -1268,6 +1280,58 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/change-plan": {
+      "post": {
+        "operationId": "changePlan",
+        "summary": "Move your existing subscription to another paid plan (prorated)",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "userJwt": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "pro",
+                      "scale"
+                    ]
+                  }
+                },
+                "required": [
+                  "plan"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
           },
           "default": {
             "description": "Error",
@@ -2285,7 +2349,7 @@
     "/v1/notifications/broadcast": {
       "post": {
         "operationId": "broadcastNotification",
-        "summary": "Broadcast to every known user (stored + SSE, no web push)",
+        "summary": "Send a live toast to every connected user (SSE only, not stored)",
         "tags": [
           "Notifications"
         ],
@@ -2337,7 +2401,7 @@
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
-                      "description": "How many users received a copy of the notification."
+                      "description": "Approximately how many users were connected."
                     }
                   },
                   "required": [

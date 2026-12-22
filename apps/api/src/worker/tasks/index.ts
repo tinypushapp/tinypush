@@ -1,6 +1,7 @@
 import type { TaskList } from "graphile-worker";
 import type { JobName } from "../../core/jobs.js";
 import { deliverNotifications } from "./deliver-notifications.js";
+import { expireOnHoldPlans } from "./expire-on-hold-plans.js";
 import { pruneIdempotencyKeys } from "./prune-idempotency-keys.js";
 import { pruneInstances } from "./prune-instances.js";
 import { pruneNotifications } from "./prune-notifications.js";
@@ -16,12 +17,15 @@ export const taskList = {
 	prune_presence: prunePresence,
 	prune_instances: pruneInstances,
 	prune_notifications: pruneNotifications,
+	expire_on_hold_plans: expireOnHoldPlans,
 } satisfies Record<
 	| JobName
 	| "prune_idempotency_keys"
 	| "prune_presence"
 	| "prune_instances"
-	| "prune_notifications",
+	| "prune_notifications"
+	| "report_overage"
+	| "expire_on_hold_plans",
 	TaskList[string]
 >;
 
@@ -31,4 +35,6 @@ export const crontab = `
 */5 * * * * prune_presence
 */5 * * * * prune_instances
 15 3 * * * prune_notifications
+*/5 * * * * report_overage
+0 * * * * expire_on_hold_plans
 `;
