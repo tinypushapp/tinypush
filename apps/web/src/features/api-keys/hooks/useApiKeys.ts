@@ -14,6 +14,8 @@ export function useApiKeys(projectId: string) {
 		mutationFn: (name: string) => apiKeysService.create(projectId, name),
 		onSuccess: () => {
 			qc.invalidateQueries({ queryKey });
+			// The project list shows how many keys each one has.
+			qc.invalidateQueries({ queryKey: ["projects"], exact: true });
 		},
 	});
 
@@ -21,6 +23,8 @@ export function useApiKeys(projectId: string) {
 		mutationFn: (keyId: string) => apiKeysService.revoke(projectId, keyId),
 		onSuccess: () => {
 			qc.invalidateQueries({ queryKey });
+			// The project list shows how many keys each one has.
+			qc.invalidateQueries({ queryKey: ["projects"], exact: true });
 		},
 	});
 

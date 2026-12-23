@@ -40,7 +40,7 @@ export function AdminProjectsPage() {
 							<th className="is-num">Sent 24h</th>
 							<th>Last notification</th>
 							<th>Created</th>
-							<th className="is-right">Actions</th>
+							<th className="is-right" aria-label="Actions" />
 						</tr>
 					</thead>
 					<tbody>
@@ -61,7 +61,7 @@ export function AdminProjectsPage() {
 								<td className="is-num">{p.activeApiKeys}</td>
 								<td className="is-num">{p.sentLast24h.toLocaleString()}</td>
 								<td>
-									<TimeDisplay value={p.lastNotificationAt} />
+									<TimeDisplay value={p.lastNotificationAt} relative />
 								</td>
 								<td>
 									<TimeDisplay value={p.createdAt} />
@@ -69,7 +69,7 @@ export function AdminProjectsPage() {
 								<td className="is-right">
 									<button
 										type="button"
-										className="tp-btn tp-btn-ghost tp-btn-sm is-danger-text"
+										className="tp-btn tp-btn-danger tp-btn-sm"
 										onClick={() => setTarget({ id: p.id, name: p.name })}
 									>
 										Delete

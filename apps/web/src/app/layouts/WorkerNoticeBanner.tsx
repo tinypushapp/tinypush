@@ -10,8 +10,8 @@ export function WorkerNoticeBanner() {
 					until the background worker starts.
 				</span>
 			</div>
-			<Link to="/system" className="tp-btn tp-btn-secondary tp-btn-sm">
-				See System →
+			<Link to="/system" className="tp-btn tp-btn-sm">
+				System health
 			</Link>
 		</div>
 	);

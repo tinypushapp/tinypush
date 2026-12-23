@@ -3,6 +3,8 @@ import { Link, useSearchParams } from "react-router";
 import {
 	EmptyState,
 	ErrorBanner,
+	Icon,
+	SkeletonTable,
 	TimeDisplay,
 } from "../../../components/shared/index.ts";
 import { readFormValues } from "../../../lib/form.ts";
@@ -22,7 +24,7 @@ function readPayloadText(
 }
 
 const STREAM_LABELS = {
-	live: { label: "SSE live", dot: "ok" as const },
+	live: { label: "Connected", dot: "ok" as const },
 	connecting: { label: "Connecting…", dot: "unknown" as const },
 	reconnecting: { label: "Reconnecting…", dot: "warn" as const },
 };
@@ -56,7 +58,7 @@ export function TestbedPage() {
 			userIds: [activeUserId],
 			category: "testbed",
 			payload: {
-				title: "Live testbed ping",
+				title: "Test notification",
 				body: `Delivered over SSE to ${activeUserId} at ${new Date().toLocaleTimeString()}.`,
 			},
 		});
@@ -78,7 +80,7 @@ export function TestbedPage() {
 						placeholder="user_1"
 						required
 					/>
-					<button type="submit" className="tp-btn tp-btn-secondary">
+					<button type="submit" className="tp-btn">
 						Connect
 					</button>
 				</form>
@@ -86,27 +88,26 @@ export function TestbedPage() {
 				<div className="tp-testbed-status">
 					<StatusDot status={streamMeta.dot} />
 					<span>{streamMeta.label}</span>
-					<span>·</span>
 					<button
 						type="button"
-						className="tp-btn tp-btn-accent tp-btn-sm"
+						className="tp-btn tp-btn-accent"
 						disabled={sendPing.isPending}
 						onClick={handleSendPing}
 					>
-						{sendPing.isPending ? "Sending…" : "Send test ping"}
+						{sendPing.isPending ? "Sending…" : "Send test notification"}
 					</button>
 					<Link
 						to={`/projects/${projectId}/notifications?userId=${encodeURIComponent(activeUserId)}`}
-						className="tp-btn tp-btn-ghost tp-btn-sm"
+						className="tp-btn"
 					>
-						View delivery log →
+						View in Notifications
 					</Link>
 				</div>
 			</div>
 
 			<div className="tp-testbed-appbar">
 				<div className="tp-testbed-appbar-brand">
-					<span>Demo App Inbox</span>
+					<span>Your app’s inbox</span>
 					<code className="tp-mono small muted">{activeUserId}</code>
 				</div>
 				<div className="tp-testbed-bell-wrap">
@@ -123,7 +124,7 @@ export function TestbedPage() {
 					</label>
 					<button
 						type="button"
-						className="tp-testbed-bell-btn"
+						className="tp-btn is-icon tp-testbed-bell-btn"
 						aria-label="Mark all viewed"
 						title={
 							unseen > 0
@@ -134,20 +135,7 @@ export function TestbedPage() {
 							if (unseen > 0) inbox.markAll.mutate("seen");
 						}}
 					>
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-							aria-hidden="true"
-						>
-							<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-							<path d="M13.73 21a2 2 0 0 1-3.46 0" />
-						</svg>
+						<Icon name="bell" />
 						{unread > 0 && <span className="tp-testbed-badge">{unread}</span>}
 					</button>
 				</div>
@@ -166,11 +154,7 @@ export function TestbedPage() {
 							</p>
 						)}
 					</div>
-					<button
-						type="button"
-						className="tp-btn tp-btn-ghost tp-btn-sm"
-						onClick={inbox.dismissToast}
-					>
+					<button type="button" className="tp-btn" onClick={inbox.dismissToast}>
 						Dismiss
 					</button>
 				</div>
@@ -185,12 +169,13 @@ export function TestbedPage() {
 			/>
 
 			<div className="tp-notif-toolbar">
-				<div className="tp-testbed-tabs">
+				<fieldset className="tp-segmented" aria-label="Show">
 					{(["inbox", "unread", "archived"] as const).map((t) => (
 						<button
 							key={t}
 							type="button"
-							className={`tp-btn tp-btn-sm ${tab === t ? "tp-btn-accent" : "tp-btn-secondary"}`}
+							className={tab === t ? "is-active" : ""}
+							aria-pressed={tab === t}
 							onClick={() => setTab(t)}
 						>
 							{t === "inbox"
@@ -200,13 +185,13 @@ export function TestbedPage() {
 									: "Archived"}
 						</button>
 					))}
-				</div>
+				</fieldset>
 
 				<div className="tp-notif-actions">
 					{unseen > 0 && (
 						<button
 							type="button"
-							className="tp-btn tp-btn-secondary tp-btn-sm"
+							className="tp-btn"
 							disabled={inbox.markAll.isPending}
 							onClick={() => inbox.markAll.mutate("seen")}
 						>
@@ -216,7 +201,7 @@ export function TestbedPage() {
 					{unread > 0 && (
 						<button
 							type="button"
-							className="tp-btn tp-btn-secondary tp-btn-sm"
+							className="tp-btn"
 							disabled={inbox.markAll.isPending}
 							onClick={() => inbox.markAll.mutate("read")}
 						>
@@ -227,17 +212,11 @@ export function TestbedPage() {
 			</div>
 
 			{inbox.tokenQuery.isLoading || inbox.list.isLoading ? (
-				<div className="tp-card" aria-busy="true">
-					<div className="tp-skel" style={{ height: 18, width: "100%" }} />
-					<div
-						className="tp-skel"
-						style={{ height: 18, width: "85%", marginTop: 12 }}
-					/>
-				</div>
+				<SkeletonTable rows={4} columns={2} />
 			) : inbox.list.isSuccess && items.length === 0 ? (
 				<EmptyState
 					title={`No ${tab === "archived" ? "archived" : tab === "unread" ? "unread" : ""} notifications for ${activeUserId}`}
-					description="Click “Send test ping” above, or send a notification from the Notifications or Users tab to watch it arrive live over SSE."
+					description="Send a test notification above and watch it arrive here."
 				/>
 			) : (
 				<ul className="tp-testbed-list">
@@ -261,7 +240,7 @@ export function TestbedPage() {
 										>
 											{item.readAt ? "Read" : item.seenAt ? "Viewed" : "Sent"}
 										</span>
-										<TimeDisplay value={item.createdAt} />
+										<TimeDisplay value={item.createdAt} relative />
 									</div>
 									{body && (
 										<p className="small muted" style={{ margin: 0 }}>
@@ -272,7 +251,7 @@ export function TestbedPage() {
 								<div className="tp-testbed-item-actions">
 									<button
 										type="button"
-										className="tp-btn tp-btn-ghost tp-btn-sm"
+										className="tp-btn tp-btn-sm"
 										disabled={inbox.updateItem.isPending}
 										onClick={() =>
 											inbox.updateItem.mutate({
@@ -285,7 +264,7 @@ export function TestbedPage() {
 									</button>
 									<button
 										type="button"
-										className="tp-btn tp-btn-ghost tp-btn-sm"
+										className="tp-btn tp-btn-sm"
 										disabled={inbox.updateItem.isPending}
 										onClick={() =>
 											inbox.updateItem.mutate({

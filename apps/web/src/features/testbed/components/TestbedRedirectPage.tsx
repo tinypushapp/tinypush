@@ -1,5 +1,5 @@
 import { Navigate } from "react-router";
-import { ErrorBanner } from "../../../components/shared/index.ts";
+import { ErrorBanner, SkeletonCard } from "../../../components/shared/index.ts";
 import { session } from "../../../session.ts";
 import { useProjectsList } from "../../projects/hooks/useProjects.ts";
 
@@ -18,9 +18,7 @@ export function TestbedRedirectPage() {
 	if (projects.isLoading) {
 		return (
 			<div className="tp-page">
-				<div className="tp-card" aria-busy="true">
-					<div className="tp-skel" style={{ height: 20, width: "40%" }} />
-				</div>
+				<SkeletonCard />
 			</div>
 		);
 	}

@@ -1,5 +1,4 @@
 import type { GetProjectPresenceResponse } from "@tinypush/sdk";
-import { EmptyState } from "../../../components/shared/index.ts";
 import { StatusDot } from "../../system/index.ts";
 
 const formatConnectedSince = (iso: string) => {
@@ -23,22 +22,19 @@ export function OnlineNowCard({ presence, onSend }: OnlineNowCardProps) {
 		<section className="tp-online-card">
 			<div className="tp-online-head">
 				<span className="tp-online-title">
-					<StatusDot status="ok" />
-					Online now (SSE stream)
+					<StatusDot status={presence.users > 0 ? "ok" : "unknown"} />
+					{presence.users === 0
+						? "Nobody is online"
+						: `${presence.users} user${presence.users === 1 ? "" : "s"} online`}
 				</span>
 				<span className="tp-online-meta">
-					{presence.users} user{presence.users === 1 ? "" : "s"} ·{" "}
-					{presence.connections} connection
-					{presence.connections === 1 ? "" : "s"} · polls every 10s
+					{presence.users === 0
+						? "Users show up here while your app is open in a tab."
+						: `${presence.connections} open connection${presence.connections === 1 ? "" : "s"}`}
 				</span>
 			</div>
 
-			{presence.users === 0 ? (
-				<EmptyState
-					title="No active SSE streams"
-					description="When end users open your app and subscribe to /v1/inbox/stream, they appear here in real time."
-				/>
-			) : (
+			{presence.users > 0 && (
 				<ul className="tp-online-list">
 					{presence.data.map((u) => (
 						<li key={u.userId} className="tp-online-row">
@@ -50,7 +46,7 @@ export function OnlineNowCard({ presence, onSend }: OnlineNowCardProps) {
 								</span>
 								<button
 									type="button"
-									className="tp-btn tp-btn-secondary tp-btn-sm"
+									className="tp-btn tp-btn-sm"
 									onClick={() => onSend(u.userId)}
 								>
 									Send

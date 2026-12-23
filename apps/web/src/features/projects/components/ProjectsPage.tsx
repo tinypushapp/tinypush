@@ -3,22 +3,14 @@ import { Link } from "react-router";
 import {
 	EmptyState,
 	ErrorBanner,
+	Icon,
 	PageHeader,
+	Skeleton,
 	TimeDisplay,
 } from "../../../components/shared/index.ts";
 import { useProjectsList } from "../hooks/useProjects.ts";
 import { CreateProjectDialog } from "./CreateProjectDialog.tsx";
 import "../projects.css";
-
-const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
-
-function relativeTime(value: string) {
-	const minutes = Math.round((new Date(value).getTime() - Date.now()) / 60_000);
-	if (Math.abs(minutes) < 60) return rtf.format(minutes, "minute");
-	const hours = Math.round(minutes / 60);
-	if (Math.abs(hours) < 48) return rtf.format(hours, "hour");
-	return rtf.format(Math.round(hours / 24), "day");
-}
 
 export function ProjectsPage() {
 	const projects = useProjectsList();
@@ -29,16 +21,16 @@ export function ProjectsPage() {
 	return (
 		<div className="tp-page">
 			<PageHeader
-				eyebrow="Workspace"
 				title="Projects"
-				subtitle="Each project has its own API keys, end-user streams, and notification history."
+				subtitle="Each project has its own API keys, users and notifications."
 				actions={
 					<button
 						type="button"
 						className="tp-btn tp-btn-accent"
 						onClick={() => setIsCreateOpen(true)}
 					>
-						+ New project
+						<Icon name="plus" size={15} />
+						New project
 					</button>
 				}
 			/>
@@ -52,8 +44,10 @@ export function ProjectsPage() {
 				<div className="tp-projects-grid" aria-busy="true">
 					{[1, 2, 3].map((i) => (
 						<div key={i} className="tp-project-card">
-							<div className="tp-skel" style={{ height: 20, width: "55%" }} />
-							<div className="tp-skel" style={{ height: 14, width: "80%" }} />
+							<Skeleton width="45%" height={18} />
+							<Skeleton width="80%" height={12} />
+							<Skeleton height={40} />
+							<Skeleton width="60%" height={12} />
 						</div>
 					))}
 				</div>
@@ -67,7 +61,7 @@ export function ProjectsPage() {
 							className="tp-btn tp-btn-accent tp-btn-sm"
 							onClick={() => setIsCreateOpen(true)}
 						>
-							+ Create project
+							Create project
 						</button>
 					}
 				/>
@@ -75,12 +69,15 @@ export function ProjectsPage() {
 				<div className="tp-projects-grid">
 					{list.map((p) => (
 						<div key={p.id} className="tp-project-card">
-							<Link to={`/projects/${p.id}`} className="tp-project-card-top">
+							<Link
+								to={`/projects/${p.id}/overview`}
+								className="tp-project-card-top"
+							>
 								<div>
 									<div className="tp-project-name">{p.name}</div>
 									<div className="tp-project-id">{p.id}</div>
 								</div>
-								<span className="tp-pill">Open →</span>
+								<Icon name="chevronRight" />
 							</Link>
 							<dl className="tp-project-metrics">
 								<div>
@@ -94,19 +91,23 @@ export function ProjectsPage() {
 								<div>
 									<dt>Last sent</dt>
 									<dd>
-										{p.lastNotificationAt
-											? relativeTime(p.lastNotificationAt)
-											: "Never"}
+										{p.lastNotificationAt ? (
+											<TimeDisplay value={p.lastNotificationAt} relative />
+										) : (
+											"Never"
+										)}
 									</dd>
 								</div>
 							</dl>
 							<div className="tp-project-card-foot">
 								<span>
-									Created <TimeDisplay value={p.createdAt} />
+									Created <TimeDisplay value={p.createdAt} relative />
 								</span>
 								<div className="tp-project-quicklinks">
-									<Link to={`/projects/${p.id}/notifications`}>Feed</Link>
-									<Link to={`/projects/${p.id}/api-keys`}>Keys</Link>
+									<Link to={`/projects/${p.id}/notifications`}>
+										Notifications
+									</Link>
+									<Link to={`/projects/${p.id}/api-keys`}>API keys</Link>
 								</div>
 							</div>
 						</div>

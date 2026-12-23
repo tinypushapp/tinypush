@@ -63,7 +63,7 @@ export function CopyCode({ value, fullWidth = false }: CopyCodeProps) {
 			<code title={value}>{value}</code>
 			<button
 				type="button"
-				className="tp-btn tp-btn-ghost tp-btn-sm"
+				className="tp-btn tp-btn-sm"
 				onClick={handleCopy}
 				aria-label={copied ? "Copied" : "Copy to clipboard"}
 				title={copied ? "Copied" : "Copy"}

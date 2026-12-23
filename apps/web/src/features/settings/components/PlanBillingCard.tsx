@@ -3,7 +3,11 @@ import type {
 	ListBillingHistoryResponse,
 } from "@tinypush/sdk";
 import { useState } from "react";
-import { TimeDisplay } from "../../../components/shared/index.ts";
+import {
+	Meter,
+	Skeleton,
+	TimeDisplay,
+} from "../../../components/shared/index.ts";
 import { Dialog } from "../../../components/ui/index.ts";
 import { PRICING_URL } from "../../../lib/config.ts";
 
@@ -35,38 +39,16 @@ function UsageMeterRow({
 	used: number;
 	limit: number | null;
 }) {
-	const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-	const tone = limit
-		? pct >= 100
-			? "is-full"
-			: pct >= 80
-				? "is-warn"
-				: ""
-		: "";
-
 	return (
 		<div className="tp-usage-row">
 			<div className="tp-usage-head">
 				<span>{label}</span>
-				<span className="tp-mono small">
+				<span className="tp-usage-num">
 					{used.toLocaleString()}
 					{limit !== null ? ` / ${limit.toLocaleString()}` : " · Unlimited"}
 				</span>
 			</div>
-			{limit !== null && (
-				<div
-					className="tp-usage-track"
-					role="progressbar"
-					aria-valuenow={used}
-					aria-valuemin={0}
-					aria-valuemax={limit}
-				>
-					<div
-						className={`tp-usage-fill ${tone}`}
-						style={{ width: `${pct}%` }}
-					/>
-				</div>
-			)}
+			{limit !== null && <Meter label={label} value={used} max={limit} />}
 			{hint && (
 				<span className="small muted" style={{ fontSize: 12 }}>
 					{hint}
@@ -125,11 +107,11 @@ export function PlanBillingCard({
 		<section className="tp-card">
 			<div className="tp-card-head">
 				<div>
-					<h2 className="tp-card-title">Plan &amp; Usage</h2>
+					<h2 className="tp-card-title">Plan and usage</h2>
 					<p className="tp-card-desc">
 						{isHosted
-							? "Current workspace tier, live resource limits, and billing."
-							: "Open-source deployment with no usage limits."}
+							? "What your organization uses, against its plan’s limits."
+							: "Self-hosted, with no usage limits."}
 					</p>
 				</div>
 				<span className="tp-pill is-accent">
@@ -164,13 +146,13 @@ export function PlanBillingCard({
 			>
 				<UsageMeterRow
 					label="Notifications this month"
-					hint={isHosted ? "Resets on the 1st of each month (UTC)." : undefined}
+					hint={isHosted ? "Resets on the 1st of each month, UTC." : undefined}
 					used={usage.notificationsThisMonth}
 					limit={usage.monthlyNotificationLimit}
 				/>
 				<UsageMeterRow
-					label="Live SSE connections (now)"
-					hint="Active open streams across all projects — frees up when tabs close."
+					label="Live connections right now"
+					hint="One for each open tab, across all projects."
 					used={usage.concurrentSse}
 					limit={usage.concurrentSseLimit}
 				/>
@@ -198,7 +180,7 @@ export function PlanBillingCard({
 								rel="noopener noreferrer"
 								style={{ color: "var(--link)" }}
 							>
-								Plans &amp; limits →
+								Compare plans
 							</a>
 						</p>
 						{canManage && usage.overageAvailable && (
@@ -241,14 +223,14 @@ export function PlanBillingCard({
 										onClick={() => onUpgrade("pro")}
 									>
 										{checkoutPendingPlan === "pro"
-											? "Redirecting..."
+											? "Redirecting…"
 											: "Upgrade to Pro ($19/mo)"}
 									</button>
 								)}
 								{(canCheckout || usage.plan === "pro") && (
 									<button
 										type="button"
-										className="tp-btn tp-btn-secondary"
+										className="tp-btn"
 										disabled={
 											checkoutPendingPlan !== null ||
 											changePlanPending ||
@@ -262,14 +244,14 @@ export function PlanBillingCard({
 										}
 									>
 										{checkoutPendingPlan === "scale"
-											? "Redirecting..."
+											? "Redirecting…"
 											: "Upgrade to Scale ($59/mo)"}
 									</button>
 								)}
 								{(usage.plan !== "free" || usage.hasSubscription) && (
 									<button
 										type="button"
-										className="tp-btn tp-btn-secondary"
+										className="tp-btn"
 										disabled={portalPending}
 										onClick={onManageBilling}
 									>
@@ -286,14 +268,13 @@ export function PlanBillingCard({
 				<div className="tp-billing-history">
 					<h3 className="tp-billing-history-title">Billing history</h3>
 					{historyLoading ? (
-						<div className="tp-skel" style={{ height: 42, width: "100%" }} />
+						<Skeleton height={72} />
 					) : historyError ? (
 						<p className="small muted" style={{ margin: 0 }}>
 							Could not load billing history.{" "}
 							<button
 								type="button"
-								className="tp-btn-ghost"
-								style={{ padding: "0 4px", height: "auto" }}
+								className="tp-btn tp-btn-sm"
 								onClick={onRetryHistory}
 							>
 								Retry
@@ -363,7 +344,7 @@ export function PlanBillingCard({
 					</button>
 					<button
 						type="button"
-						className="tp-btn tp-btn-secondary"
+						className="tp-btn"
 						onClick={() => setIsConfirmingScale(false)}
 					>
 						Cancel

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { BarChart } from "../../../components/shared/index.ts";
 
 interface Day {
 	date: string;
@@ -6,58 +6,39 @@ interface Day {
 	signups: number;
 }
 
-const fmt = (date: string) =>
-	new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, {
-		month: "short",
-		day: "numeric",
-		timeZone: "UTC",
-	});
+const sum = (values: number[]) => values.reduce((s, v) => s + v, 0);
 
-/** 30-day bars of notifications, with signups listed in the tooltip. */
+/** Two charts, not one with two scales: sign-ups are far fewer than notifications. */
 export function ActivityChart({ daily }: { daily: Day[] }) {
-	const [active, setActive] = useState<number | null>(null);
-	const max = Math.max(1, ...daily.map((d) => d.notifications));
-	const shown = active === null ? undefined : daily[active];
-	const total = daily.reduce((s, d) => s + d.notifications, 0);
-	const signups = daily.reduce((s, d) => s + d.signups, 0);
+	const charts = [
+		{
+			title: "Notifications",
+			points: daily.map((d) => ({ date: d.date, value: d.notifications })),
+			height: 150,
+		},
+		{
+			title: "Sign-ups",
+			points: daily.map((d) => ({ date: d.date, value: d.signups })),
+			height: 84,
+		},
+	];
 
 	return (
-		<section className="tp-card">
-			<div className="tp-card-head">
-				<div>
-					<h2 className="tp-card-title">Last 30 days</h2>
-					<p className="tp-card-desc">
-						{shown
-							? `${fmt(shown.date)}: ${shown.notifications.toLocaleString()} notifications · ${shown.signups} signups`
-							: `${total.toLocaleString()} notifications · ${signups} signups (UTC)`}
-					</p>
+		<section className="tp-card tp-admin-charts">
+			{charts.map((c) => (
+				<div key={c.title}>
+					<div className="tp-card-head">
+						<div>
+							<h2 className="tp-card-title">{c.title}</h2>
+							<p className="tp-card-desc">
+								{sum(c.points.map((p) => p.value)).toLocaleString()} in the last{" "}
+								{daily.length} days (UTC)
+							</p>
+						</div>
+					</div>
+					<BarChart points={c.points} valueLabel={c.title} height={c.height} />
 				</div>
-			</div>
-			<div className="tp-admin-bars">
-				{daily.map((d, i) => (
-					<button
-						type="button"
-						key={d.date}
-						className={`tp-admin-bar ${active === i ? "is-active" : ""}`}
-						aria-label={`${d.date}: ${d.notifications} notifications, ${d.signups} signups`}
-						onMouseEnter={() => setActive(i)}
-						onMouseLeave={() => setActive(null)}
-						onFocus={() => setActive(i)}
-						onBlur={() => setActive(null)}
-					>
-						<span
-							style={{
-								height: `${Math.max(2, (d.notifications / max) * 100)}%`,
-							}}
-						/>
-						{d.signups > 0 && <i className="tp-admin-signup-dot" />}
-					</button>
-				))}
-			</div>
-			<div className="tp-admin-bars-axis">
-				<span>{daily[0] && fmt(daily[0].date)}</span>
-				<span>Today</span>
-			</div>
+			))}
 		</section>
 	);
 }

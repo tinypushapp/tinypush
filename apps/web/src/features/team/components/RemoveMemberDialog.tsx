@@ -34,11 +34,7 @@ export function RemoveMemberDialog({
 		>
 			<ErrorBanner error={error} />
 			<div className="tp-inline-form tp-team-dialog-actions">
-				<button
-					type="button"
-					className="tp-btn tp-btn-secondary"
-					onClick={onClose}
-				>
+				<button type="button" className="tp-btn" onClick={onClose}>
 					Cancel
 				</button>
 				<button

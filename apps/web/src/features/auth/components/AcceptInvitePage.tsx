@@ -3,7 +3,7 @@ import { me } from "@tinypush/sdk";
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { ApiError, unwrap } from "../../../api.ts";
-import { ErrorBanner } from "../../../components/shared/index.ts";
+import { ErrorBanner, Skeleton } from "../../../components/shared/index.ts";
 import { session } from "../../../session.ts";
 import { useJoinOrganization } from "../hooks/useAuthMutation.ts";
 import { useLinkToken } from "../hooks/useLinkToken.ts";
@@ -57,8 +57,8 @@ export function AcceptInvitePage() {
 
 	if (!invitation.data || (isSignedIn && user.isLoading)) {
 		return (
-			<AuthShell title="Join your team" subtitle="Opening your invitation...">
-				<div className="tp-skel" style={{ height: 88 }} aria-busy="true" />
+			<AuthShell title="Join your team" subtitle="Opening your invitation…">
+				<Skeleton height={88} />
 			</AuthShell>
 		);
 	}
@@ -83,11 +83,11 @@ export function AcceptInvitePage() {
 					<ErrorBanner error={join.error} />
 					<button
 						type="button"
-						className="tp-auth-submit"
+						className="tp-btn tp-btn-accent tp-btn-lg"
 						disabled={join.isPending}
 						onClick={() => join.mutate(token)}
 					>
-						{join.isPending ? "Joining..." : "Join organization"}
+						{join.isPending ? "Joining…" : "Join organization"}
 					</button>
 				</div>
 			) : signedInAs ? (
@@ -97,7 +97,7 @@ export function AcceptInvitePage() {
 					</p>
 					<button
 						type="button"
-						className="tp-auth-submit"
+						className="tp-btn tp-btn-accent tp-btn-lg"
 						onClick={handleLogout}
 					>
 						Log out and continue
@@ -108,7 +108,7 @@ export function AcceptInvitePage() {
 					<p className="tp-auth-notice">
 						You already have a tinypush account. Log in, then join.
 					</p>
-					<Link to="/login" className="tp-auth-submit">
+					<Link to="/login" className="tp-btn tp-btn-accent tp-btn-lg">
 						Log in to join
 					</Link>
 				</div>

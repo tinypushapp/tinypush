@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ErrorBanner, TimeDisplay } from "../../../components/shared/index.ts";
+import { useCurrentUser } from "../../../hooks/useCurrentUser.ts";
 import { useAdminMutations, useAdminUsers } from "../hooks/useAdmin.ts";
-import { useCurrentUser } from "../hooks/useCurrentUser.ts";
 import { ListStates } from "./ListStates.tsx";
 import { SearchBox } from "./SearchBox.tsx";
 
@@ -37,7 +37,7 @@ export function AdminUsersPage() {
 							<th>Organization</th>
 							<th>Role</th>
 							<th>Joined</th>
-							<th className="is-right">Actions</th>
+							<th className="is-right" aria-label="Actions" />
 						</tr>
 					</thead>
 					<tbody>
@@ -61,7 +61,7 @@ export function AdminUsersPage() {
 										{!isSelf && (
 											<button
 												type="button"
-												className="tp-btn tp-btn-secondary tp-btn-sm"
+												className="tp-btn tp-btn-sm"
 												disabled={setRole.isPending}
 												onClick={() =>
 													setRole.mutate({

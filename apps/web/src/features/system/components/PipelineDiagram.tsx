@@ -1,25 +1,27 @@
 const PIPELINE_STEPS = [
-	{ label: "1. API", detail: "Writes row + job" },
-	{ label: "2. Queue", detail: "Persists delivery task" },
-	{ label: "3. Worker", detail: "Emits pg_notify" },
-	{ label: "4. SSE Hub", detail: "Pushes to open tabs" },
+	{ label: "API", detail: "Saves the notification and a job" },
+	{ label: "Queue", detail: "Keeps the job until it is done" },
+	{ label: "Worker", detail: "Announces the new notification" },
+	{ label: "Live stream", detail: "Pushes it to open tabs" },
 ];
 
 export function PipelineDiagram() {
 	return (
-		<section className="tp-sys-pipeline" aria-label="Delivery pipeline">
-			<div className="tp-sys-pipeline-head">
-				<h2>Delivery path</h2>
-				<span>Shared across all organizations on this server</span>
+		<section className="tp-card" aria-label="Delivery pipeline">
+			<div className="tp-card-head">
+				<h2 className="tp-card-title">How a notification is delivered</h2>
+				<span className="muted small">
+					Shared by every organization on this server
+				</span>
 			</div>
-			<div className="tp-sys-pipeline-steps">
+			<ol className="tp-sys-pipeline-steps">
 				{PIPELINE_STEPS.map((step) => (
-					<div key={step.label} className="tp-sys-pipeline-step">
+					<li key={step.label} className="tp-sys-pipeline-step">
 						<strong>{step.label}</strong>
 						<span>{step.detail}</span>
-					</div>
+					</li>
 				))}
-			</div>
+			</ol>
 		</section>
 	);
 }

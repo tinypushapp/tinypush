@@ -1,5 +1,6 @@
 import type { TaskList } from "graphile-worker";
 import type { JobName } from "../../core/jobs.js";
+import { announceSignup } from "./announce-signup.js";
 import { deliverNotifications } from "./deliver-notifications.js";
 import { expireOnHoldPlans } from "./expire-on-hold-plans.js";
 import { pruneIdempotencyKeys } from "./prune-idempotency-keys.js";
@@ -18,6 +19,7 @@ export const taskList = {
 	send_password_reset: sendPasswordReset,
 	send_signup_link: sendSignupLink,
 	send_invitation: sendInvitation,
+	announce_signup: announceSignup,
 	report_overage: reportOverage,
 	prune_idempotency_keys: pruneIdempotencyKeys,
 	prune_presence: prunePresence,

@@ -13,15 +13,13 @@ export function SystemMetricsGrid({ health }: SystemMetricsGridProps) {
 		<div className="tp-sys-grid">
 			<article className="tp-sys-card">
 				<div className="tp-sys-card-top">
-					<span className="tp-sys-card-label">API Server</span>
+					<span className="tp-sys-card-label">API</span>
 					<StatusBadge status={health.api.status} />
 				</div>
 				<div className="tp-sys-metric">
 					{pluralize(health.api.instances, "instance")}
 				</div>
-				<p className="tp-sys-detail">
-					HTTP endpoints and SSE stream gateway active.
-				</p>
+				<p className="tp-sys-detail">Serving requests and live streams.</p>
 			</article>
 
 			<article className="tp-sys-card">
@@ -36,14 +34,14 @@ export function SystemMetricsGrid({ health }: SystemMetricsGridProps) {
 					{isDbDown ? (
 						<span className="tp-sys-error-text">{health.database.error}</span>
 					) : (
-						"Postgres round-trip query latency."
+						"Time for one Postgres query."
 					)}
 				</p>
 			</article>
 
 			<article className="tp-sys-card">
 				<div className="tp-sys-card-top">
-					<span className="tp-sys-card-label">Background Worker</span>
+					<span className="tp-sys-card-label">Worker</span>
 					<StatusBadge status={isDbDown ? "unknown" : health.worker.status} />
 				</div>
 				<div className="tp-sys-metric">
@@ -60,8 +58,8 @@ export function SystemMetricsGrid({ health }: SystemMetricsGridProps) {
 						`Last heartbeat ${formatAgo(health.worker.lastSeenAt)}.`
 					) : (
 						<>
-							Last seen {formatAgo(health.worker.lastSeenAt)}. Start worker for
-							live SSE pushes:
+							Last seen {formatAgo(health.worker.lastSeenAt)}. Start it to
+							deliver notifications live:
 							<code className="tp-sys-cmd">
 								npm run worker -w @tinypush/api
 							</code>
@@ -72,7 +70,7 @@ export function SystemMetricsGrid({ health }: SystemMetricsGridProps) {
 
 			<article className="tp-sys-card">
 				<div className="tp-sys-card-top">
-					<span className="tp-sys-card-label">Job Queue</span>
+					<span className="tp-sys-card-label">Job queue</span>
 					<StatusBadge status={isDbDown ? "unknown" : health.queue.status} />
 				</div>
 				<div className="tp-sys-metric">

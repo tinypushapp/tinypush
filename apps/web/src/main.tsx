@@ -11,9 +11,15 @@ import { RouterProvider } from "react-router";
 import { ApiError } from "./api.ts";
 import { router } from "./app/router/routes.tsx";
 import "./components/shared/shared.css";
+import "./fonts.css";
+import { reloadOnStaleBuild } from "./lib/reloadOnStaleBuild.ts";
 import { session } from "./session.ts";
 import "./styles.css";
 
+reloadOnStaleBuild(() => {
+	const { location } = router.state.navigation;
+	return location && location.pathname + location.search + location.hash;
+});
 configure({ baseUrl: import.meta.env.VITE_API_URL ?? "", token: session.get });
 
 // Any 401 means the token is gone or expired: drop it and go to login.

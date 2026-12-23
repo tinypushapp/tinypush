@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "../../components/shared/index.ts";
 
 export interface ProjectSummary {
 	id: string;
@@ -64,42 +65,14 @@ export function ProjectSwitcher({
 				aria-haspopup="menu"
 				onClick={() => setIsOpen((prev) => !prev)}
 			>
-				<span>{activeProject?.name ?? "All Projects"}</span>
-				<svg
-					width="14"
-					height="14"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="1.9"
-					strokeLinecap="round"
-					strokeLinejoin="round"
-					aria-hidden="true"
-					className="tp-chevron"
-				>
-					<path d="M7 15l5 5 5-5" />
-					<path d="M7 9l5-5 5 5" />
-				</svg>
+				<span>{activeProject?.name ?? "Projects"}</span>
+				<Icon name="chevronsUpDown" size={14} className="tp-chevron" />
 			</button>
 
 			{isOpen && (
 				<div className="tp-switcher-popover" role="menu">
 					<div className="tp-switcher-search">
-						<svg
-							width="14"
-							height="14"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-							aria-hidden="true"
-							className="tp-switcher-search-icon"
-						>
-							<circle cx="11" cy="11" r="8" />
-							<line x1="21" y1="21" x2="16.65" y2="16.65" />
-						</svg>
+						<Icon name="search" size={14} className="tp-switcher-search-icon" />
 						<input
 							ref={searchInputRef}
 							type="text"
@@ -112,7 +85,7 @@ export function ProjectSwitcher({
 									onSelectProject(filtered[0].id);
 								}
 							}}
-							placeholder="Find Project..."
+							placeholder="Find project..."
 							aria-label="Find project"
 							className="tp-switcher-input"
 						/>
@@ -144,11 +117,7 @@ export function ProjectSwitcher({
 										}}
 									>
 										<span className="tp-dropdown-item-name">{p.name}</span>
-										{isCurrent && (
-											<span className="tp-check-mark" aria-hidden="true">
-												✓
-											</span>
-										)}
+										{isCurrent && <Icon name="check" size={14} />}
 									</button>
 								);
 							})
@@ -167,10 +136,8 @@ export function ProjectSwitcher({
 						}}
 					>
 						<span className="tp-switcher-item-left">
-							<span className="tp-switcher-plus" aria-hidden="true">
-								+
-							</span>
-							<span>Create Project</span>
+							<Icon name="plus" size={14} />
+							<span>New project</span>
 						</span>
 					</button>
 				</div>

@@ -15,11 +15,10 @@
 
 .tp-select.tp-team-role {
 	width: auto;
-	height: 36px;
 }
 
 .tp-table .tp-select.tp-team-role {
-	height: 30px;
+	height: 28px;
 	padding: 2px 8px;
 	font-size: 12.5px;
 }

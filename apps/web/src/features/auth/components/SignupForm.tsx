@@ -81,10 +81,10 @@ export function SignupForm({ oauthError }: SignupFormProps) {
 
 			<button
 				type="submit"
-				className="tp-auth-submit"
+				className="tp-btn tp-btn-accent tp-btn-lg"
 				disabled={submit.isPending}
 			>
-				{submit.isPending ? "One moment..." : "Continue"}
+				{submit.isPending ? "One moment…" : "Continue"}
 			</button>
 		</form>
 	);

@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
-import { EmptyState, ErrorBanner } from "../../../components/shared/index.ts";
+import {
+	EmptyState,
+	ErrorBanner,
+	SkeletonTable,
+} from "../../../components/shared/index.ts";
 
 interface ListStatesProps {
 	isLoading: boolean;
@@ -25,18 +29,7 @@ export function ListStates({
 	onLoadMore,
 	children,
 }: ListStatesProps) {
-	if (isLoading)
-		return (
-			<div className="tp-card" aria-busy="true">
-				{[100, 92, 96, 88].map((w) => (
-					<div
-						key={w}
-						className="tp-skel"
-						style={{ height: 18, width: `${w}%`, marginBottom: 12 }}
-					/>
-				))}
-			</div>
-		);
+	if (isLoading) return <SkeletonTable rows={8} columns={5} />;
 	return (
 		<>
 			<ErrorBanner error={error} onRetry={onRetry} />
@@ -49,7 +42,7 @@ export function ListStates({
 				<div className="tp-admin-more">
 					<button
 						type="button"
-						className="tp-btn tp-btn-secondary"
+						className="tp-btn"
 						disabled={isFetchingNextPage}
 						onClick={onLoadMore}
 					>

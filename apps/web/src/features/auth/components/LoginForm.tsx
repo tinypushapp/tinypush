@@ -51,10 +51,10 @@ export function LoginForm({ oauthError }: LoginFormProps) {
 
 			<button
 				type="submit"
-				className="tp-auth-submit"
+				className="tp-btn tp-btn-accent tp-btn-lg"
 				disabled={login.isPending}
 			>
-				{login.isPending ? "Signing in..." : "Log in"}
+				{login.isPending ? "Signing in…" : "Log in"}
 			</button>
 		</form>
 	);

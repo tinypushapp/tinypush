@@ -3,6 +3,7 @@ const INVITE_KEY = "tinypush.invite";
 const PROJECT_KEY = "tinypush.projectId";
 const SETUP_WIDGET_DISMISSED_KEY = "tinypush.setupWidgetDismissed";
 const QUICKSTART_DISMISSED_KEY = "tinypush.quickstartDismissed";
+const SIDEBAR_COLLAPSED_KEY = "tinypush.sidebarCollapsed";
 
 export const session = {
 	get: () => localStorage.getItem(TOKEN_KEY),
@@ -33,4 +34,7 @@ export const session = {
 		localStorage.getItem(SETUP_WIDGET_DISMISSED_KEY) === "1",
 	dismissSetupWidget: () =>
 		localStorage.setItem(SETUP_WIDGET_DISMISSED_KEY, "1"),
+	isSidebarCollapsed: () => localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1",
+	setSidebarCollapsed: (isCollapsed: boolean) =>
+		localStorage.setItem(SIDEBAR_COLLAPSED_KEY, isCollapsed ? "1" : "0"),
 };

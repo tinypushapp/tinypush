@@ -39,7 +39,7 @@ export function ChangePasswordCard({
 				<div>
 					<h2 className="tp-card-title">Password</h2>
 					<p className="tp-card-desc">
-						Use at least 8 characters. Existing sessions stay signed in.
+						Use at least 8 characters. You’ll be signed out everywhere else.
 					</p>
 				</div>
 			</div>

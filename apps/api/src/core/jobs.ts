@@ -25,7 +25,14 @@ export const jobs = {
 	send_password_reset: z.object({ email: z.email() }),
 	send_signup_link: z.object({ email: z.email(), name: z.string() }),
 	send_invitation: z.object({ invitationId: z.uuid() }),
+	/** Tells the operator's Discord channel about a new account. */
+	announce_signup: z.object({
+		userId: z.uuid(),
+		via: z.enum(["email", "google", "github", "invitation"]),
+	}),
 } as const;
+
+export type SignupMethod = z.output<typeof jobs.announce_signup>["via"];
 
 export type JobName = keyof typeof jobs;
 export type JobPayload<N extends JobName> = z.input<(typeof jobs)[N]>;
@@ -35,7 +42,7 @@ export type JobPayload<N extends JobName> = z.input<(typeof jobs)[N]>;
  * transaction commits (no outbox needed). The worker is woken by LISTEN/NOTIFY.
  */
 export async function enqueue<N extends JobName>(
-	tx: Db,
+	tx: Pick<Db, "execute">,
 	name: N,
 	payload: JobPayload<N>,
 	opts: { maxAttempts?: number } = {},

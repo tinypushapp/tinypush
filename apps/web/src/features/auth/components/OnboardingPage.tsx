@@ -48,7 +48,7 @@ function PillGroup({ options, value, onChange }: PillGroupProps) {
 					<button
 						key={opt.value}
 						type="button"
-						className={`tp-choice ${isSelected ? "is-selected" : ""}`}
+						className="tp-btn tp-choice"
 						aria-pressed={isSelected}
 						onClick={() => onChange(isSelected ? undefined : opt.value)}
 					>
@@ -214,11 +214,11 @@ export function OnboardingPage() {
 								<div className="tp-stepper-actions">
 									<button
 										type="button"
-										className="tp-stepper-next"
+										className="tp-btn tp-btn-sm"
 										disabled={!organizationName.trim()}
 										onClick={() => setOpenStep(2)}
 									>
-										Next →
+										Next
 									</button>
 								</div>
 							</StepperItem>
@@ -240,10 +240,10 @@ export function OnboardingPage() {
 								<div className="tp-stepper-actions">
 									<button
 										type="button"
-										className="tp-stepper-next"
+										className="tp-btn tp-btn-sm"
 										onClick={() => setOpenStep(3)}
 									>
-										Next →
+										Next
 									</button>
 								</div>
 							</StepperItem>
@@ -265,10 +265,10 @@ export function OnboardingPage() {
 								<div className="tp-stepper-actions">
 									<button
 										type="button"
-										className="tp-stepper-next"
+										className="tp-btn tp-btn-sm"
 										onClick={() => setOpenStep(4)}
 									>
-										Next →
+										Next
 									</button>
 								</div>
 							</StepperItem>
@@ -295,12 +295,10 @@ export function OnboardingPage() {
 
 						<button
 							type="submit"
-							className="tp-auth-submit"
+							className="tp-btn tp-btn-accent tp-btn-lg"
 							disabled={submit.isPending || !organizationName.trim()}
 						>
-							{submit.isPending
-								? "Saving workspace..."
-								: "Continue to dashboard →"}
+							{submit.isPending ? "Saving workspace…" : "Continue to dashboard"}
 						</button>
 					</form>
 

@@ -26,7 +26,7 @@
 	align-items: center;
 	gap: 8px;
 	font-size: 13px;
-	color: var(--ink-muted);
+	color: var(--muted);
 }
 
 .tp-testbed-appbar {
@@ -57,20 +57,6 @@
 
 .tp-testbed-bell-btn {
 	position: relative;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 36px;
-	height: 36px;
-	border-radius: 999px;
-	border: 1px solid var(--border);
-	background: var(--bg-elevated);
-	color: var(--ink);
-	cursor: pointer;
-}
-
-.tp-testbed-bell-btn:hover {
-	border-color: #ff6700;
 }
 
 .tp-testbed-badge {
@@ -81,7 +67,7 @@
 	height: 18px;
 	padding: 0 5px;
 	border-radius: 999px;
-	background: #ff6700;
+	background: var(--accent);
 	color: #fff;
 	font-size: 11px;
 	font-weight: 600;
@@ -97,8 +83,8 @@
 	gap: 12px;
 	padding: 14px 16px;
 	border-radius: 12px;
-	border: 1px solid rgb(255 103 0 / 0.45);
-	background: rgb(255 103 0 / 0.08);
+	border: 1px solid var(--accent-line);
+	background: var(--accent-soft);
 	animation: tp-slide-in 180ms ease-out;
 }
 
@@ -111,13 +97,6 @@
 		opacity: 1;
 		transform: translateY(0);
 	}
-}
-
-.tp-testbed-tabs {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	flex-wrap: wrap;
 }
 
 .tp-testbed-list {
@@ -157,7 +136,7 @@
 	gap: 8px;
 	flex-wrap: wrap;
 	font-size: 12px;
-	color: var(--ink-muted);
+	color: var(--muted);
 }
 
 .tp-testbed-item-actions {

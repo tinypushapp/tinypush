@@ -6,6 +6,7 @@ import { filterNotifications } from "../notifications/filters.js";
 import { loadProject } from "../projects/handlers.js";
 import type { projectParams } from "../projects/schemas.js";
 import type { statsQuery, usersQuery } from "./schemas.js";
+import { currentZoneName } from "./time-zones.js";
 
 const { notifications: n } = schema;
 // Byte order: predictable sorting and a stable keyset cursor, independent of DB locale.
@@ -29,7 +30,7 @@ export async function getProjectStats({
 }) {
 	const project = await loadProject(auth, params.projectId);
 	const where = filterNotifications(project.id, query);
-	const day = sql<string>`to_char(${n.createdAt} AT TIME ZONE ${query.tz}, 'YYYY-MM-DD')`;
+	const day = sql<string>`to_char(${n.createdAt} AT TIME ZONE ${currentZoneName(query.tz)}, 'YYYY-MM-DD')`;
 
 	const [totals, daily, categories] = await Promise.all([
 		db.select(counts).from(n).where(where),

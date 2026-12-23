@@ -7,7 +7,7 @@ export function SocialAuthButtons({ onProviderClick }: SocialAuthButtonsProps) {
 		<div className="tp-auth-social">
 			<button
 				type="button"
-				className="tp-social-btn"
+				className="tp-btn tp-btn-lg"
 				onClick={() => onProviderClick("Google")}
 			>
 				<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -33,7 +33,7 @@ export function SocialAuthButtons({ onProviderClick }: SocialAuthButtonsProps) {
 
 			<button
 				type="button"
-				className="tp-social-btn"
+				className="tp-btn tp-btn-lg"
 				onClick={() => onProviderClick("GitHub")}
 			>
 				<svg

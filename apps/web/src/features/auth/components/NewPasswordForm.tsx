@@ -40,8 +40,12 @@ export function NewPasswordForm({
 
 			<ErrorBanner error={error} />
 
-			<button type="submit" className="tp-auth-submit" disabled={isPending}>
-				{isPending ? "Saving..." : submitLabel}
+			<button
+				type="submit"
+				className="tp-btn tp-btn-accent tp-btn-lg"
+				disabled={isPending}
+			>
+				{isPending ? "Saving…" : submitLabel}
 			</button>
 		</form>
 	);

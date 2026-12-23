@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "../shared/Icons.tsx";
 
 export interface SelectOption<T extends string = string> {
 	value: T;
@@ -62,21 +63,7 @@ export function Select<T extends string = string>({
 					{prefix ? `${prefix}: ` : ""}
 					{active?.label ?? value}
 				</span>
-				<svg
-					width="14"
-					height="14"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="1.9"
-					strokeLinecap="round"
-					strokeLinejoin="round"
-					aria-hidden="true"
-					className="tp-chevron"
-				>
-					<path d="M7 15l5 5 5-5" />
-					<path d="M7 9l5-5 5 5" />
-				</svg>
+				<Icon name="chevronsUpDown" size={14} className="tp-chevron" />
 			</button>
 
 			{isOpen && (
@@ -102,11 +89,7 @@ export function Select<T extends string = string>({
 									}}
 								>
 									<span className="tp-dropdown-item-name">{opt.label}</span>
-									{isSelected && (
-										<span className="tp-check-mark" aria-hidden="true">
-											✓
-										</span>
-									)}
+									{isSelected && <Icon name="check" size={14} />}
 								</button>
 							);
 						})}

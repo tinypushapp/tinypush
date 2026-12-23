@@ -1,4 +1,4 @@
-import { getOrganization, listProjects, me } from "@tinypush/sdk";
+import { getOrganization, me } from "@tinypush/sdk";
 import { unwrap } from "../../../api.ts";
 
 export const homeService = {
@@ -7,8 +7,5 @@ export const homeService = {
 	},
 	getOrganization() {
 		return unwrap(getOrganization());
-	},
-	listProjects() {
-		return unwrap(listProjects());
 	},
 };

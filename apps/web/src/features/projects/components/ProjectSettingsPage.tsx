@@ -1,8 +1,12 @@
 import { type FormEvent, useState } from "react";
-import { CopyCode, ErrorBanner } from "../../../components/shared/index.ts";
-import { DOCS_URL } from "../../../lib/config.ts";
+import {
+	CopyCode,
+	ErrorBanner,
+	SkeletonCard,
+} from "../../../components/shared/index.ts";
+import { useCurrentUser } from "../../../hooks/useCurrentUser.ts";
+import { API_REFERENCE_URL } from "../../../lib/config.ts";
 import { readFormValues } from "../../../lib/form.ts";
-import { useCurrentUser } from "../../admin/index.ts";
 import {
 	useDeleteProject,
 	useProject,
@@ -21,7 +25,7 @@ export function ProjectSettingsPage() {
 	const rename = useUpdateProject(projectId);
 	const remove = useDeleteProject(projectId);
 
-	if (!project) return null;
+	if (!project) return <SkeletonCard />;
 
 	function handleRename(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -37,7 +41,7 @@ export function ProjectSettingsPage() {
 					<div>
 						<h2 className="tp-card-title">General</h2>
 						<p className="tp-card-desc">
-							Configure project identity and copy its unique identifier.
+							The project’s name, and the ID used in API calls.
 						</p>
 					</div>
 				</div>
@@ -67,11 +71,9 @@ export function ProjectSettingsPage() {
 							className="tp-btn"
 							disabled={rename.isPending}
 						>
-							{rename.isPending ? "Saving..." : "Rename"}
+							{rename.isPending ? "Saving…" : "Rename"}
 						</button>
-						{rename.isSuccess && (
-							<span className="tp-saved-note">Saved changes</span>
-						)}
+						{rename.isSuccess && <span className="tp-saved-note">Saved</span>}
 					</div>
 				</form>
 
@@ -111,12 +113,12 @@ export function ProjectSettingsPage() {
 					style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}
 				>
 					<a
-						href={DOCS_URL}
+						href={API_REFERENCE_URL}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="tp-btn tp-btn-secondary tp-btn-sm"
+						className="tp-btn tp-btn-sm"
 					>
-						Push API Docs ↗
+						Push API docs
 					</a>
 				</div>
 			</section>
@@ -153,7 +155,7 @@ export function ProjectSettingsPage() {
 							disabled={confirmName !== project.name || remove.isPending}
 							onClick={() => remove.mutate()}
 						>
-							{remove.isPending ? "Deleting..." : "Delete project"}
+							{remove.isPending ? "Deleting…" : "Delete project"}
 						</button>
 					</div>
 

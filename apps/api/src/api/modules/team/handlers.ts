@@ -359,6 +359,7 @@ export async function acceptInvitation({
 			email,
 			name: body.name,
 			passwordHash,
+			via: "invitation",
 			joins: { organizationId, role },
 		});
 	});

@@ -28,6 +28,12 @@ export function daysBetween(start: Date, end: Date): string[] {
 	return out;
 }
 
+/** The last `n` calendar days, today included. */
+export function lastDays(n: number) {
+	const end = startOfDay(new Date());
+	return { start: addDays(end, 1 - n), end };
+}
+
 /**
  * URL-synced filter state (?range=30d&category=comment&userId=u1).
  */
@@ -42,10 +48,7 @@ export function useFilters() {
 	const window = useMemo(() => {
 		const today = startOfDay(new Date());
 		if (range in RANGES) {
-			return {
-				start: addDays(today, 1 - RANGES[range as keyof typeof RANGES]),
-				end: today,
-			};
+			return lastDays(RANGES[range as keyof typeof RANGES]);
 		}
 		if (range === "custom" && fromDay) {
 			return {
