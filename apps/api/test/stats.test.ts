@@ -55,6 +55,12 @@ describe("stats", () => {
 				.query({ tz: "Pacific/Kiritimati" })
 		).body;
 		expect(tz.daily[0].date).toBe("2020-01-02"); // UTC+14
+		// Chrome's name for Asia/Kolkata, which this Postgres may not know.
+		const renamed = await as
+			.get(`/v1/projects/${projectId}/stats`)
+			.query({ tz: "Asia/Calcutta" });
+		expect(renamed.status).toBe(200);
+		expect(renamed.body.daily[0].date).toBe("2020-01-01");
 		expect(
 			(
 				await as
