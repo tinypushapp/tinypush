@@ -2,9 +2,10 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Request, Response } from "express";
 import type { z } from "zod";
 import { TtlCache } from "../../../core/cache.js";
+import { config } from "../../../core/config.js";
 import { db, schema } from "../../../core/db/index.js";
 import type { OrgRole } from "../../../core/db/schema.js";
-import { enqueue } from "../../../core/jobs.js";
+import { enqueue, type SignupMethod } from "../../../core/jobs.js";
 import { verifyPasswordResetToken } from "../../../core/password-reset.js";
 import { verifySignupToken } from "../../../core/signup-link.js";
 import { first, type UserAuth } from "../../http/auth-context.js";
@@ -113,6 +114,7 @@ export async function createAccount(
 		email: string;
 		name?: string | undefined;
 		passwordHash: string | null;
+		via: SignupMethod;
 		/** Joins this organization. Without it, the account gets its own. */
 		joins?: { organizationId: string; role: OrgRole };
 	},
@@ -143,6 +145,14 @@ export async function createAccount(
 		userId: user.id,
 		role: input.joins?.role ?? "owner",
 	});
+	if (config.discordWebhookUrl) {
+		await enqueue(
+			tx,
+			"announce_signup",
+			{ userId: user.id, via: input.via },
+			{ maxAttempts: 5 },
+		);
+	}
 	return user;
 }
 
@@ -197,6 +207,7 @@ async function findOrCreateOAuthUser(
 				email: profile.email,
 				name: profile.name?.trim().slice(0, 100) || undefined,
 				passwordHash: null,
+				via: provider,
 			}));
 
 		await tx.insert(oauthAccounts).values({
@@ -259,7 +270,7 @@ export async function completeSignup({
 			where: eq(users.email, email),
 		});
 		if (existing) throw new HttpError(409, "email_taken");
-		return createAccount(tx, { email, name, passwordHash });
+		return createAccount(tx, { email, name, passwordHash, via: "email" });
 	});
 	return sessionFor(user);
 }

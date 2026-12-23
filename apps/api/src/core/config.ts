@@ -1,11 +1,14 @@
 import { tmpdir } from "node:os";
 import { z } from "zod";
 
-const optionalEnvString = () =>
+/** Treats `NAME=` in an env file, as in .env.example, like leaving it out. */
+const blankAsUnset = <T extends z.ZodType>(schema: T) =>
 	z.preprocess(
 		(v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-		z.string().min(1).optional(),
+		schema.optional(),
 	);
+
+const optionalEnvString = () => blankAsUnset(z.string().min(1));
 
 const schema = z.object({
 	PORT: z.coerce.number().default(3000),
@@ -40,13 +43,12 @@ const schema = z.object({
 		.int()
 		.min(0)
 		.default(process.env.NODE_ENV === "test" ? 0 : 20),
-	// Error alerts: a Discord webhook URL (keep it secret) and an optional
-	// user id to @mention. Off when unset.
-	DISCORD_WEBHOOK_URL: z.url().optional(),
-	DISCORD_MENTION_USER_ID: z
-		.string()
-		.regex(/^\d+$/, "a numeric Discord user id")
-		.optional(),
+	// Error alerts and new sign-ups go to this Discord webhook (keep it secret).
+	// Neither is sent without it. Alerts can @mention a user id.
+	DISCORD_WEBHOOK_URL: blankAsUnset(z.url()),
+	DISCORD_MENTION_USER_ID: blankAsUnset(
+		z.string().regex(/^\d+$/, "a numeric Discord user id"),
+	),
 	// Shown in alerts, e.g. production / staging.
 	ALERT_ENV: z.string().default("production"),
 	LOG_RETENTION_DAYS: z.coerce.number().int().min(1).default(7),

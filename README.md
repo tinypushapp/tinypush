@@ -166,6 +166,7 @@ Postgres with Drizzle migrations, organizations, projects and per-project API ke
 - [ ] User preferences (by category and by channel)
 - [x] Dashboard: stats by date and category, notification list, user list with online status, send from the UI
 - [x] Error alerts sent to a Discord webhook, with dedupe and a cap of 30 an hour
+- [x] New sign-ups announced in Discord (same webhook as the alerts), without names or email addresses
 - [x] Usage metering, plan limits and billing (hosted edition): Hobby, Pro and Scale through Dodo Payments, with opt-in overages
 - [x] Google and GitHub sign-in
 - [x] Admin area: organizations, projects, users, logs and suspension
