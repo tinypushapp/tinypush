@@ -37,6 +37,7 @@ export function useSendNotification(projectId: string) {
 			for (const key of ["notifications", "stats", "users"]) {
 				qc.invalidateQueries({ queryKey: [key, projectId] });
 			}
+			qc.invalidateQueries({ queryKey: ["projects"], exact: true });
 		},
 	});
 }

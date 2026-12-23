@@ -94,14 +94,14 @@ export function FilterBar({
 				/>
 			)}
 
-			<button type="submit" className="tp-btn tp-btn-secondary tp-btn-sm">
+			<button type="submit" className="tp-btn">
 				Apply
 			</button>
 
 			{(f.category || f.userId) && (
 				<button
 					type="button"
-					className="tp-btn tp-btn-ghost tp-btn-sm"
+					className="tp-btn"
 					onClick={() => f.update({ category: undefined, userId: undefined })}
 				>
 					Clear

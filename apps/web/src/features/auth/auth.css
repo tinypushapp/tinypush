@@ -75,7 +75,7 @@
 .tp-auth-eyebrow {
 	display: inline-block;
 	margin-bottom: 14px;
-	font-family: "Geist Mono", ui-monospace, monospace;
+	font-family: var(--font-mono);
 	font-size: 11px;
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
@@ -84,7 +84,7 @@
 
 .tp-auth-left-copy h2 {
 	margin: 0;
-	font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+	font-family: var(--font-display);
 	font-weight: 500;
 	font-size: clamp(32px, 3vw, 44px);
 	line-height: 1.04;
@@ -93,7 +93,7 @@
 }
 
 .tp-auth-accent {
-	color: #ff6700;
+	color: var(--accent);
 }
 
 .tp-auth-left-copy p {
@@ -115,7 +115,7 @@
 	align-items: center;
 	gap: 8px;
 	margin-bottom: 10px;
-	font-family: "Geist Mono", ui-monospace, monospace;
+	font-family: var(--font-mono);
 	font-size: 11px;
 	color: rgb(255 255 255 / 0.55);
 }
@@ -124,7 +124,7 @@
 	width: 7px;
 	height: 7px;
 	border-radius: 999px;
-	background: #ff6700;
+	background: var(--accent);
 }
 
 .tp-preview-time {
@@ -173,48 +173,24 @@
 
 .tp-auth-header h1 {
 	margin: 0;
-	font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+	font-family: var(--font-display);
 	font-weight: 600;
 	font-size: 28px;
 	line-height: 1.15;
-	letter-spacing: -0.03em;
+	letter-spacing: -0.015em;
+	word-spacing: 0.06em;
 	color: rgb(var(--ink) / 0.92);
 }
 
 .tp-auth-header p {
 	margin: 6px 0 0;
 	font-size: 14.5px;
-	color: rgb(var(--ink) / 0.55);
+	color: var(--muted);
 }
 
 .tp-auth-social {
 	display: grid;
 	gap: 10px;
-}
-
-.tp-social-btn {
-	width: 100%;
-	height: 42px;
-	padding: 0 14px;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 10px;
-	background: var(--bg-elevated);
-	color: rgb(var(--ink) / 0.88);
-	border: 1px solid rgb(var(--ink) / 0.14);
-	border-radius: 8px;
-	font-size: 14px;
-	font-weight: 500;
-	cursor: pointer;
-	transition:
-		background-color 150ms ease,
-		border-color 150ms ease;
-}
-
-.tp-social-btn:hover {
-	background: var(--bg-subtle);
-	border-color: rgb(var(--ink) / 0.24);
 }
 
 .tp-auth-notice {
@@ -233,7 +209,7 @@
 	align-items: center;
 	gap: 12px;
 	font-size: 12px;
-	color: rgb(var(--ink) / 0.42);
+	color: var(--muted);
 }
 
 .tp-auth-divider::before,
@@ -241,7 +217,7 @@
 	content: "";
 	flex: 1;
 	height: 1px;
-	background: rgb(var(--ink) / 0.08);
+	background: var(--border);
 }
 
 .tp-auth-form {
@@ -255,73 +231,43 @@
 	min-height: 65px;
 }
 
-.tp-field {
+.tp-auth-shell .tp-field {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
 }
 
-.tp-field span {
+.tp-auth-shell .tp-field span {
 	font-size: 13px;
 	font-weight: 500;
 	color: rgb(var(--ink) / 0.78);
 }
 
-.tp-field input {
-	height: 42px;
+.tp-auth-shell .tp-field input {
+	height: 40px;
 	padding: 0 12px;
 	font-family: inherit;
 	font-size: 14px;
 	color: rgb(var(--ink) / 0.92);
 	background: var(--bg-elevated);
 	border: 1px solid rgb(var(--ink) / 0.14);
-	border-radius: 8px;
+	border-radius: 6px;
 	outline: none;
 	transition:
 		border-color 150ms ease,
 		box-shadow 150ms ease;
 }
 
-.tp-field input:focus {
-	border-color: #ff6700;
+.tp-auth-shell .tp-field input:focus {
+	border-color: var(--accent);
 	box-shadow: 0 0 0 3px rgb(255 103 0 / 0.14);
-}
-
-.tp-auth-submit {
-	height: 44px;
-	margin-top: 4px;
-	padding: 0 18px;
-	background: var(--strong);
-	color: var(--on-strong);
-	border: 0;
-	border-radius: 8px;
-	font-size: 14px;
-	font-weight: 500;
-	cursor: pointer;
-	transition: background-color 150ms ease;
-}
-
-a.tp-auth-submit {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	text-decoration: none;
-}
-
-.tp-auth-submit:disabled {
-	opacity: 0.6;
-	cursor: not-allowed;
-}
-
-.tp-auth-submit:hover:not(:disabled) {
-	background: #ff6700;
 }
 
 .tp-auth-switch {
 	margin: 4px 0 0;
 	text-align: center;
 	font-size: 13.5px;
-	color: rgb(var(--ink) / 0.55);
+	color: var(--muted);
 }
 
 .tp-auth-switch a {
@@ -334,7 +280,7 @@ a.tp-auth-submit {
 .tp-auth-forgot {
 	align-self: flex-end;
 	font-size: 13px;
-	color: rgb(var(--ink) / 0.6);
+	color: var(--text-2);
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
@@ -356,7 +302,7 @@ a.tp-auth-submit {
 	font-size: 12px;
 	line-height: 1.5;
 	text-align: center;
-	color: rgb(var(--ink) / 0.5);
+	color: var(--muted);
 }
 
 .tp-auth-legal-note a,
@@ -374,7 +320,7 @@ a.tp-auth-submit {
 	margin-top: 2px;
 	font-size: 13px;
 	line-height: 1.45;
-	color: rgb(var(--ink) / 0.68);
+	color: var(--text-2);
 	cursor: pointer;
 }
 
@@ -383,7 +329,7 @@ a.tp-auth-submit {
 	width: 16px;
 	height: 16px;
 	flex: none;
-	accent-color: #ff6700;
+	accent-color: var(--accent);
 	cursor: pointer;
 }
 
@@ -394,11 +340,11 @@ a.tp-auth-submit {
 .tp-onboarding-eyebrow {
 	display: inline-block;
 	margin-bottom: 6px;
-	font-family: "Geist Mono", ui-monospace, monospace;
+	font-family: var(--font-mono);
 	font-size: 11px;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
-	color: #ff6700;
+	color: var(--accent);
 }
 
 .tp-field-label-row {
@@ -411,7 +357,7 @@ a.tp-auth-submit {
 .tp-field-optional {
 	font-size: 11.5px;
 	font-weight: 400;
-	color: rgb(var(--ink) / 0.42);
+	color: var(--muted);
 }
 
 .tp-choice-group {
@@ -420,32 +366,10 @@ a.tp-auth-submit {
 	gap: 8px;
 }
 
-.tp-choice {
-	height: 34px;
-	padding: 0 12px;
-	border-radius: 999px;
-	border: 1px solid rgb(var(--ink) / 0.14);
-	background: var(--bg-elevated);
-	color: rgb(var(--ink) / 0.78);
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 500;
-	cursor: pointer;
-	transition:
-		background-color 150ms ease,
-		border-color 150ms ease,
-		color 150ms ease;
-}
-
-.tp-choice:hover {
-	background: var(--bg-subtle);
-	border-color: rgb(var(--ink) / 0.26);
-}
-
-.tp-choice.is-selected {
-	background: rgb(255 103 0 / 0.1);
-	border-color: #ff6700;
-	color: #ff6700;
+.tp-btn.tp-choice[aria-pressed="true"] {
+	background: var(--accent-soft);
+	border-color: var(--accent);
+	color: var(--link);
 }
 
 .tp-inline-link-btn {
@@ -486,8 +410,8 @@ a.tp-auth-submit {
 	border-radius: 999px;
 	border: 1px solid rgb(var(--ink) / 0.14);
 	background: var(--bg-elevated);
-	color: rgb(var(--ink) / 0.65);
-	font-family: "Geist Mono", ui-monospace, monospace;
+	color: var(--text-2);
+	font-family: var(--font-mono);
 	font-size: 12.5px;
 	font-weight: 500;
 	display: grid;
@@ -505,9 +429,9 @@ a.tp-auth-submit {
 }
 
 .tp-stepper-item.is-open .tp-stepper-circle {
-	border-color: #ff6700;
+	border-color: var(--accent);
 	background: rgb(255 103 0 / 0.1);
-	color: #ff6700;
+	color: var(--accent);
 }
 
 .tp-stepper-line {
@@ -552,7 +476,7 @@ a.tp-auth-submit {
 .tp-stepper-title {
 	font-size: 14px;
 	font-weight: 500;
-	color: rgb(var(--ink) / 0.72);
+	color: var(--text-2);
 	transition: color 150ms ease;
 }
 
@@ -562,17 +486,17 @@ a.tp-auth-submit {
 }
 
 .tp-stepper-badge {
-	font-family: "Geist Mono", ui-monospace, monospace;
+	font-family: var(--font-mono);
 	font-size: 10.5px;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
-	color: rgb(var(--ink) / 0.42);
+	color: var(--muted);
 	flex-shrink: 0;
 }
 
 .tp-stepper-summary {
 	font-size: 12.5px;
-	color: #ff6700;
+	color: var(--accent);
 	font-weight: 500;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -589,30 +513,4 @@ a.tp-auth-submit {
 .tp-stepper-actions {
 	display: flex;
 	justify-content: flex-end;
-}
-
-.tp-stepper-next {
-	height: 30px;
-	padding: 0 12px;
-	border-radius: 7px;
-	border: 1px solid rgb(var(--ink) / 0.14);
-	background: var(--bg-elevated);
-	color: rgb(var(--ink) / 0.88);
-	font-family: inherit;
-	font-size: 12.5px;
-	font-weight: 500;
-	cursor: pointer;
-	transition:
-		background-color 150ms ease,
-		border-color 150ms ease;
-}
-
-.tp-stepper-next:disabled {
-	opacity: 0.45;
-	cursor: not-allowed;
-}
-
-.tp-stepper-next:hover:not(:disabled) {
-	background: var(--bg-subtle);
-	border-color: rgb(var(--ink) / 0.28);
 }

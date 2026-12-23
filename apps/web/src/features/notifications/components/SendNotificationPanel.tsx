@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { CloseIcon, ErrorBanner } from "../../../components/shared/index.ts";
+import { ErrorBanner } from "../../../components/shared/index.ts";
 import { Select } from "../../../components/ui/index.ts";
 import { useProjectPresence } from "../../stats/index.ts";
 import { StatusDot } from "../../system/index.ts";
@@ -155,107 +155,86 @@ export function SendNotificationPanel({
 
 	return (
 		<form className="tp-send-panel" onSubmit={handleSubmit}>
-			<div className="tp-card-head" style={{ marginBottom: 0 }}>
-				<div>
-					<h3 className="tp-card-title">Send notification</h3>
-					<p className="tp-card-desc">
-						Stored in Postgres and pushed live over SSE to connected tabs.
-					</p>
-				</div>
-				<div className="tp-send-presets">
-					<Select
-						prefix="Preset"
-						ariaLabel="Select notification preset"
-						options={PRESETS.map((p) => ({ value: p.label, label: p.label }))}
-						value={selectedPreset}
-						onChange={(label) => {
-							setSelectedPreset(label);
-							const preset = PRESETS.find((p) => p.label === label);
-							if (preset) applyPreset(preset);
-						}}
-					/>
-					<button
-						type="button"
-						className="tp-btn tp-btn-ghost tp-btn-sm"
-						onClick={() => onDone(0)}
-						aria-label="Close"
-						title="Close"
-					>
-						<CloseIcon />
-					</button>
-				</div>
+			<div className="tp-field">
+				<span className="tp-label">Start from</span>
+				<Select
+					ariaLabel="Example to start from"
+					options={PRESETS.map((p) => ({ value: p.label, label: p.label }))}
+					value={selectedPreset}
+					onChange={(label) => {
+						setSelectedPreset(label);
+						const preset = PRESETS.find((p) => p.label === label);
+						if (preset) applyPreset(preset);
+					}}
+				/>
 			</div>
 
-			<div className="tp-send-grid">
-				<div className="tp-field">
-					<label htmlFor="tp-send-users" className="tp-label">
-						User IDs (comma separated)
-					</label>
-					<input
-						id="tp-send-users"
-						name="userIds"
-						className="tp-input"
-						placeholder="user_1, user_2"
-						value={userIdsText}
-						onChange={(e) => setUserIdsText(e.target.value)}
-						required
-					/>
-					{onlineUsers.length > 0 && (
-						<div className="tp-online-chips">
-							<span className="tp-label">Online:</span>
-							{onlineUsers.slice(0, 6).map((u) => (
-								<button
-									key={u.userId}
-									type="button"
-									className="tp-online-chip"
-									onClick={() => addOnlineUser(u.userId)}
-									title={`Add ${u.userId}`}
-								>
-									<StatusDot status="ok" />
-									<span>+ {u.userId}</span>
-								</button>
-							))}
-						</div>
-					)}
-				</div>
-
-				<label className="tp-field">
-					<span className="tp-label">Category (optional)</span>
-					<input
-						name="category"
-						className="tp-input"
-						placeholder="comment"
-						value={category}
-						onChange={(e) => setCategory(e.target.value)}
-					/>
+			<div className="tp-field">
+				<label htmlFor="tp-send-users" className="tp-label">
+					User IDs, separated by commas
 				</label>
+				<input
+					id="tp-send-users"
+					name="userIds"
+					className="tp-input"
+					placeholder="user_1, user_2"
+					value={userIdsText}
+					onChange={(e) => setUserIdsText(e.target.value)}
+					required
+				/>
+				{onlineUsers.length > 0 && (
+					<div className="tp-online-chips">
+						<span className="tp-label">Online:</span>
+						{onlineUsers.slice(0, 6).map((u) => (
+							<button
+								key={u.userId}
+								type="button"
+								className="tp-btn tp-btn-sm"
+								onClick={() => addOnlineUser(u.userId)}
+								title={`Add ${u.userId}`}
+							>
+								<StatusDot status="ok" />
+								<span>+ {u.userId}</span>
+							</button>
+						))}
+					</div>
+				)}
 			</div>
 
-			<div className="tp-send-grid">
-				<label className="tp-field">
-					<span className="tp-label">Payload (opaque JSON)</span>
-					<textarea
-						name="payload"
-						className="tp-textarea"
-						rows={6}
-						value={payloadText}
-						onChange={(e) => setPayloadText(e.target.value)}
-						required
-					/>
-				</label>
+			<label className="tp-field">
+				<span className="tp-label">Category (optional)</span>
+				<input
+					name="category"
+					className="tp-input"
+					placeholder="comment"
+					value={category}
+					onChange={(e) => setCategory(e.target.value)}
+				/>
+			</label>
 
-				<label className="tp-field">
-					<span className="tp-label">Metadata (JSON, optional)</span>
-					<textarea
-						name="metadata"
-						className="tp-textarea"
-						rows={6}
-						value={metadataText}
-						onChange={(e) => setMetadataText(e.target.value)}
-						placeholder='{ "postId": "p_1" }'
-					/>
-				</label>
-			</div>
+			<label className="tp-field">
+				<span className="tp-label">Payload (JSON)</span>
+				<textarea
+					name="payload"
+					className="tp-textarea"
+					rows={7}
+					value={payloadText}
+					onChange={(e) => setPayloadText(e.target.value)}
+					required
+				/>
+			</label>
+
+			<label className="tp-field">
+				<span className="tp-label">Metadata (JSON, optional)</span>
+				<textarea
+					name="metadata"
+					className="tp-textarea"
+					rows={4}
+					value={metadataText}
+					onChange={(e) => setMetadataText(e.target.value)}
+					placeholder='{ "postId": "p_1" }'
+				/>
+			</label>
 
 			{jsonError && (
 				<div className="tp-error-banner" role="alert">
@@ -265,23 +244,27 @@ export function SendNotificationPanel({
 
 			<ErrorBanner error={send.error} />
 
+			<label className="tp-send-check">
+				<input
+					type="checkbox"
+					name="webPush"
+					checked={isWebPush}
+					onChange={(e) => setIsWebPush(e.target.checked)}
+				/>
+				Also send as web push to subscribed browsers
+			</label>
+
 			<div className="tp-send-actions">
+				<button type="button" className="tp-btn" onClick={() => onDone(0)}>
+					Cancel
+				</button>
 				<button
 					type="submit"
 					className="tp-btn tp-btn-accent"
 					disabled={send.isPending}
 				>
-					{send.isPending ? "Sending..." : "Send notification"}
+					{send.isPending ? "Sending…" : "Send notification"}
 				</button>
-				<label className="tp-send-check">
-					<input
-						type="checkbox"
-						name="webPush"
-						checked={isWebPush}
-						onChange={(e) => setIsWebPush(e.target.checked)}
-					/>
-					Also send as web push to subscribed browsers
-				</label>
 			</div>
 		</form>
 	);

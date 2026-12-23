@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { EmptyState, ErrorBanner } from "../../../components/shared/index.ts";
+import {
+	EmptyState,
+	ErrorBanner,
+	Skeleton,
+} from "../../../components/shared/index.ts";
 import { type LogRange, useLogs } from "../hooks/useAdmin.ts";
 import type { LogsQuery } from "../services/admin.service.ts";
 import { SearchBox } from "./SearchBox.tsx";
@@ -108,7 +112,11 @@ export function AdminLogsPage() {
 
 			{logs.isLoading ? (
 				<div className="tp-admin-logs" aria-busy="true">
-					<div className="tp-skel" style={{ height: 14, margin: 12 }} />
+					<div className="tp-skel-stack tp-log-skel">
+						{[82, 64, 91, 48, 73, 58, 86, 40].map((w) => (
+							<Skeleton key={w} width={`${w}%`} height={12} />
+						))}
+					</div>
 				</div>
 			) : rows.length === 0 ? (
 				<EmptyState
@@ -138,14 +146,16 @@ export function AdminLogsPage() {
 						</div>
 					))}
 					{logs.hasNextPage && (
-						<button
-							type="button"
-							className="tp-log-more"
-							disabled={logs.isFetchingNextPage}
-							onClick={() => void logs.fetchNextPage()}
-						>
-							{logs.isFetchingNextPage ? "Loading..." : "Load older logs"}
-						</button>
+						<div className="tp-log-more">
+							<button
+								type="button"
+								className="tp-btn tp-btn-sm"
+								disabled={logs.isFetchingNextPage}
+								onClick={() => void logs.fetchNextPage()}
+							>
+								{logs.isFetchingNextPage ? "Loading…" : "Load older logs"}
+							</button>
+						</div>
 					)}
 				</div>
 			)}

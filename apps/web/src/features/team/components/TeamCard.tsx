@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { ErrorBanner } from "../../../components/shared/index.ts";
+import {
+	ErrorBanner,
+	SkeletonTable,
+} from "../../../components/shared/index.ts";
 import { useTeam } from "../hooks/useTeam.ts";
 import type { Member } from "../services/team.service.ts";
 import { InvitationsTable } from "./InvitationsTable.tsx";
@@ -82,7 +85,7 @@ export function TeamCard({
 				/>
 
 				{team.members.isLoading ? (
-					<div className="tp-skel" style={{ height: 88 }} aria-busy="true" />
+					<SkeletonTable rows={2} columns={3} />
 				) : (
 					<MembersTable
 						members={members}

@@ -1,39 +1,34 @@
 import { Fragment, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import {
 	EmptyState,
 	ErrorBanner,
 	FilterBar,
-	RefreshIcon,
+	Icon,
+	SkeletonTable,
 	TimeDisplay,
 } from "../../../components/shared/index.ts";
+import { Dialog } from "../../../components/ui/index.ts";
 import { useFilters } from "../../../hooks/useFilters.ts";
 import { useProjectId } from "../../projects/index.ts";
 import { StatusDot } from "../../system/index.ts";
 import { useNotificationsList } from "../hooks/useNotifications.ts";
+import { notificationTitle } from "../utils.ts";
 import { NotificationInspector } from "./NotificationInspector.tsx";
+import { NotificationStatus } from "./NotificationStatus.tsx";
 import {
 	formatSendFlash,
 	SendNotificationPanel,
 } from "./SendNotificationPanel.tsx";
 import "../notifications.css";
 
-function getStatusPill(item: {
-	archivedAt: string | null;
-	readAt: string | null;
-	seenAt: string | null;
-}) {
-	if (item.archivedAt) return { label: "Archived", cls: "tp-pill" };
-	if (item.readAt) return { label: "Read", cls: "tp-pill is-ok" };
-	if (item.seenAt) return { label: "Viewed", cls: "tp-pill is-accent" };
-	return { label: "Sent", cls: "tp-pill" };
-}
-
 export function NotificationsPage() {
 	const projectId = useProjectId();
 	const f = useFilters();
 	const [openId, setOpenId] = useState<string | null>(null);
-	const [showSend, setShowSend] = useState(false);
+	// In the URL, so other pages can link straight to the composer.
+	const [searchParams, setSearchParams] = useSearchParams();
+	const isComposing = searchParams.has("compose");
 	const [isLiveTail, setIsLiveTail] = useState(false);
 	const [flash, setFlash] = useState<{
 		message: string;
@@ -49,6 +44,19 @@ export function NotificationsPage() {
 	const rows = list.data?.pages.flatMap((p) => p.data) ?? [];
 	const hasFilters = !!(f.category || f.userId);
 
+	function setComposing(next: boolean) {
+		if (next) setFlash(null);
+		setSearchParams(
+			(prev) => {
+				const p = new URLSearchParams(prev);
+				if (next) p.set("compose", "1");
+				else p.delete("compose");
+				return p;
+			},
+			{ replace: true },
+		);
+	}
+
 	return (
 		<div className="tp-page">
 			<div className="tp-notif-toolbar">
@@ -56,36 +64,35 @@ export function NotificationsPage() {
 				<div className="tp-notif-actions">
 					<button
 						type="button"
-						className={`tp-btn tp-btn-sm ${isLiveTail ? "tp-btn-secondary is-tail-active" : "tp-btn-secondary"}`}
+						className="tp-btn"
+						aria-pressed={isLiveTail}
 						onClick={() => setIsLiveTail((prev) => !prev)}
-						title="Auto-refresh feed every 5 seconds"
+						title="Refresh the list every 5 seconds"
 					>
 						<StatusDot status={isLiveTail ? "ok" : "unknown"} />
-						<span>{isLiveTail ? "Live tail: On" : "Live tail"}</span>
+						<span>{isLiveTail ? "Live" : "Go live"}</span>
 					</button>
 					<button
 						type="button"
-						className="tp-btn tp-btn-secondary tp-btn-sm"
+						className="tp-btn is-icon"
 						onClick={() => void list.refetch()}
 						disabled={list.isFetching}
 						aria-label="Refresh notifications"
 						title="Refresh notifications"
 					>
-						<RefreshIcon spinning={list.isFetching} />
+						<Icon
+							name="refresh"
+							size={15}
+							className={list.isFetching ? "tp-icon-spin" : undefined}
+						/>
 					</button>
 					<button
 						type="button"
-						className={
-							showSend
-								? "tp-btn tp-btn-secondary tp-btn-sm"
-								: "tp-btn tp-btn-accent tp-btn-sm"
-						}
-						onClick={() => {
-							setFlash(null);
-							setShowSend((prev) => !prev);
-						}}
+						className="tp-btn tp-btn-accent"
+						onClick={() => setComposing(true)}
 					>
-						{showSend ? "Close composer" : "Send notification"}
+						<Icon name="send" size={15} />
+						Send notification
 					</button>
 				</div>
 			</div>
@@ -102,13 +109,13 @@ export function NotificationsPage() {
 							}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="tp-btn tp-btn-secondary tp-btn-sm"
+							className="tp-btn tp-btn-sm"
 						>
-							Watch it arrive →
+							Open their inbox
 						</Link>
 						<button
 							type="button"
-							className="tp-btn tp-btn-ghost tp-btn-sm"
+							className="tp-btn tp-btn-sm"
 							onClick={() => setFlash(null)}
 						>
 							Dismiss
@@ -117,12 +124,18 @@ export function NotificationsPage() {
 				</div>
 			)}
 
-			{showSend && (
+			<Dialog
+				open={isComposing}
+				onClose={() => setComposing(false)}
+				variant="drawer"
+				title="Send notification"
+				description="Saved to the user’s inbox and shown live in every tab they have open."
+			>
 				<SendNotificationPanel
 					projectId={projectId}
 					userIds={f.userId ? [f.userId] : []}
 					onDone={(sent, recipients, webPush) => {
-						setShowSend(false);
+						setComposing(false);
 						if (sent) {
 							setFlash({
 								message: formatSendFlash(sent, webPush),
@@ -131,22 +144,12 @@ export function NotificationsPage() {
 						}
 					}}
 				/>
-			)}
+			</Dialog>
 
 			<ErrorBanner error={list.error} onRetry={() => void list.refetch()} />
 
 			{list.isLoading ? (
-				<div className="tp-card" aria-busy="true">
-					<div className="tp-skel" style={{ height: 18, width: "100%" }} />
-					<div
-						className="tp-skel"
-						style={{ height: 18, width: "100%", marginTop: 12 }}
-					/>
-					<div
-						className="tp-skel"
-						style={{ height: 18, width: "85%", marginTop: 12 }}
-					/>
-				</div>
+				<SkeletonTable rows={10} columns={5} />
 			) : list.isSuccess && rows.length === 0 ? (
 				<EmptyState
 					title={
@@ -156,15 +159,15 @@ export function NotificationsPage() {
 					}
 					description={
 						hasFilters
-							? "Try clearing the category or user ID filter, or expanding the date range."
-							: "Click 'Send notification' above to dispatch one and inspect it here."
+							? "Clear the category or user ID, or pick a longer range."
+							: "Send one to see it here with its status and payload."
 					}
 					action={
-						!hasFilters && !showSend ? (
+						!hasFilters ? (
 							<button
 								type="button"
 								className="tp-btn tp-btn-accent tp-btn-sm"
-								onClick={() => setShowSend(true)}
+								onClick={() => setComposing(true)}
 							>
 								Send notification
 							</button>
@@ -177,20 +180,17 @@ export function NotificationsPage() {
 						<table className="tp-table">
 							<thead>
 								<tr>
-									<th>Created</th>
+									<th>Title</th>
 									<th>User</th>
 									<th>Category</th>
-									<th>Title</th>
 									<th>Status</th>
+									<th>Sent</th>
 								</tr>
 							</thead>
 							<tbody>
 								{rows.map((n) => {
 									const isOpen = openId === n.id;
-									const status = getStatusPill(n);
-									const title = String(
-										(n.payload as { title?: unknown })?.title ?? "",
-									);
+									const title = notificationTitle(n);
 
 									return (
 										<Fragment key={n.id}>
@@ -199,7 +199,18 @@ export function NotificationsPage() {
 												onClick={() => setOpenId(isOpen ? null : n.id)}
 											>
 												<td>
-													<TimeDisplay value={n.createdAt} />
+													<button
+														type="button"
+														className="tp-notif-toggle"
+														aria-expanded={isOpen}
+													>
+														<Icon
+															name="chevronRight"
+															size={14}
+															className={isOpen ? "is-open" : undefined}
+														/>
+														{title || <span className="muted">No title</span>}
+													</button>
 												</td>
 												<td>
 													<code className="tp-mono">{n.userId}</code>
@@ -212,15 +223,15 @@ export function NotificationsPage() {
 													)}
 												</td>
 												<td>
-													{title || <span className="muted">(no title)</span>}
+													<NotificationStatus item={n} />
 												</td>
 												<td>
-													<span className={status.cls}>{status.label}</span>
+													<TimeDisplay value={n.createdAt} />
 												</td>
 											</tr>
 											{isOpen && (
 												<tr>
-													<td colSpan={5} style={{ padding: 12 }}>
+													<td colSpan={5} className="tp-inspector-cell">
 														<NotificationInspector item={n} />
 													</td>
 												</tr>
@@ -238,7 +249,7 @@ export function NotificationsPage() {
 				<div className="tp-load-more-wrap">
 					<button
 						type="button"
-						className="tp-btn tp-btn-secondary"
+						className="tp-btn"
 						disabled={list.isFetchingNextPage}
 						onClick={() => list.fetchNextPage()}
 					>

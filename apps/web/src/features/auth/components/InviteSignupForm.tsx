@@ -58,10 +58,10 @@ export function InviteSignupForm({ token }: { token: string }) {
 				<ErrorBanner error={accept.error} />
 				<button
 					type="submit"
-					className="tp-auth-submit"
+					className="tp-btn tp-btn-accent tp-btn-lg"
 					disabled={accept.isPending}
 				>
-					{accept.isPending ? "Joining..." : "Create account and join"}
+					{accept.isPending ? "Joining…" : "Create account and join"}
 				</button>
 			</form>
 			<LegalNote />

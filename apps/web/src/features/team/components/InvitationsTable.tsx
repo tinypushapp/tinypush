@@ -40,7 +40,7 @@ export function InvitationsTable({
 							<td className="is-right">
 								<button
 									type="button"
-									className="tp-btn tp-btn-ghost tp-btn-sm"
+									className="tp-btn tp-btn-sm"
 									disabled={isPending}
 									onClick={() => onResend(i)}
 								>
@@ -48,7 +48,7 @@ export function InvitationsTable({
 								</button>
 								<button
 									type="button"
-									className="tp-btn tp-btn-ghost tp-btn-sm"
+									className="tp-btn tp-btn-sm"
 									disabled={isPending}
 									onClick={() => onCancel(i)}
 								>

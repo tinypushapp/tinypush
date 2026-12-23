@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { Link } from "react-router";
 import { ErrorBanner } from "../../../components/shared/index.ts";
 import { PRICING_URL } from "../../../lib/config.ts";
 import { readFormValues } from "../../../lib/form.ts";
@@ -33,9 +34,17 @@ export function InviteForm({
 		<div className="tp-team-invite">
 			{isFull ? (
 				<p className="small muted" style={{ margin: 0 }}>
-					Every seat on your plan is taken. Upgrade below to invite more people,
-					or{" "}
-					<a href={PRICING_URL} target="_blank" rel="noopener noreferrer">
+					Every seat on your plan is taken.{" "}
+					<Link to="/settings?tab=billing" className="tp-text-link">
+						Upgrade
+					</Link>{" "}
+					to invite more people, or{" "}
+					<a
+						className="tp-text-link"
+						href={PRICING_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
 						compare plans
 					</a>
 					.
@@ -61,7 +70,7 @@ export function InviteForm({
 						<option value="owner">Owner</option>
 					</select>
 					<button type="submit" className="tp-btn" disabled={isPending}>
-						{isPending ? "Sending..." : "Send invite"}
+						{isPending ? "Sending…" : "Send invite"}
 					</button>
 				</form>
 			)}

@@ -1,9 +1,12 @@
 import { Link } from "react-router";
-import { ErrorBanner } from "../../../components/shared/index.ts";
+import {
+	ErrorBanner,
+	SkeletonCard,
+	SkeletonTiles,
+	StatTile,
+} from "../../../components/shared/index.ts";
 import { useAdminOverview } from "../hooks/useAdmin.ts";
 import { ActivityChart } from "./ActivityChart.tsx";
-// Stat tile styles are shared with the project overview.
-import "../../stats/stats.css";
 
 const n = (v: number) => v.toLocaleString();
 
@@ -13,17 +16,10 @@ export function AdminOverviewPage() {
 
 	if (overview.isLoading)
 		return (
-			<div className="tp-stats-tiles" aria-busy="true">
-				{[1, 2, 3, 4, 5, 6].map((i) => (
-					<div key={i} className="tp-stat-tile">
-						<div className="tp-skel" style={{ height: 14, width: "50%" }} />
-						<div
-							className="tp-skel"
-							style={{ height: 28, width: "70%", marginTop: 10 }}
-						/>
-					</div>
-				))}
-			</div>
+			<>
+				<SkeletonTiles count={6} />
+				<SkeletonCard blockHeight={220} />
+			</>
 		);
 
 	if (!d)
@@ -38,7 +34,7 @@ export function AdminOverviewPage() {
 		{
 			label: "Organizations",
 			value: d.totals.organizations,
-			note: `+${n(d.last24h.signups)} signups today`,
+			note: `+${n(d.last24h.signups)} sign-ups in 24h`,
 			to: "/admin/organizations",
 		},
 		{
@@ -66,36 +62,18 @@ export function AdminOverviewPage() {
 		{
 			label: "Online end users",
 			value: d.totals.onlineUsers,
-			note: "Open SSE streams",
-			isLive: true,
+			note: "Connected right now",
+			marker: <span className="tp-live-dot" />,
 		},
 	];
 
 	return (
 		<>
 			<ErrorBanner error={overview.error} />
-			<div className="tp-stats-tiles tp-admin-tiles">
-				{tiles.map((t) => {
-					const body = (
-						<>
-							<span className="tp-stat-label">
-								{t.isLive && <span className="tp-live-dot" />}
-								{t.label}
-							</span>
-							<span className="tp-stat-value">{n(t.value)}</span>
-							<span className="tp-stat-note">{t.note}</span>
-						</>
-					);
-					return t.to ? (
-						<Link key={t.label} to={t.to} className="tp-stat-tile is-link">
-							{body}
-						</Link>
-					) : (
-						<div key={t.label} className="tp-stat-tile">
-							{body}
-						</div>
-					);
-				})}
+			<div className="tp-stats-tiles">
+				{tiles.map((t) => (
+					<StatTile key={t.label} {...t} />
+				))}
 			</div>
 
 			<div className="tp-admin-grid">
@@ -123,8 +101,8 @@ export function AdminOverviewPage() {
 						</ol>
 					)}
 					<div className="tp-admin-links">
-						<Link to="/system">System health →</Link>
-						<Link to="/admin/logs">Logs →</Link>
+						<Link to="/system">System health</Link>
+						<Link to="/admin/logs">Logs</Link>
 					</div>
 				</section>
 			</div>

@@ -3,6 +3,10 @@ import {
 	EmptyState,
 	ErrorBanner,
 	FilterBar,
+	SkeletonCard,
+	SkeletonTable,
+	SkeletonTiles,
+	StatTile,
 } from "../../../components/shared/index.ts";
 import { timeZone, useFilters } from "../../../hooks/useFilters.ts";
 import { useProjectId } from "../../projects/index.ts";
@@ -32,17 +36,10 @@ export function OverviewPage() {
 	);
 
 	const t = stats.data?.totals;
+	const connections = presence.data?.connections;
 	const tiles = t
 		? [
-				{
-					label: "Online now",
-					value: presence.data?.users ?? 0,
-					note: presence.data
-						? `${presence.data.connections} open connection(s)`
-						: "Checking...",
-					isLive: true,
-				},
-				{ label: "Sent", value: t.sent, note: "Notifications created" },
+				{ label: "Sent", value: t.sent, note: "In this range" },
 				{
 					label: "Viewed",
 					value: t.seen,
@@ -73,48 +70,43 @@ export function OverviewPage() {
 
 			<ErrorBanner error={stats.error} onRetry={() => void stats.refetch()} />
 
-			{stats.isLoading ? (
-				<div className="tp-stats-tiles" aria-busy="true">
-					{[1, 2, 3, 4, 5].map((i) => (
-						<div key={i} className="tp-stat-tile">
-							<div className="tp-skel" style={{ height: 12, width: "50%" }} />
-							<div className="tp-skel" style={{ height: 28, width: "40%" }} />
-							<div className="tp-skel" style={{ height: 12, width: "70%" }} />
-						</div>
+			{stats.isLoading && (
+				<>
+					<SkeletonTiles count={5} />
+					<SkeletonCard blockHeight={248} />
+					<SkeletonTable rows={4} />
+				</>
+			)}
+
+			{tiles.length > 0 && (
+				<div className="tp-stats-tiles">
+					<StatTile
+						label="Online now"
+						marker={<StatusDot status={presence.data ? "ok" : "unknown"} />}
+						value={presence.data?.users ?? "—"}
+						note={
+							connections === undefined
+								? "Checking…"
+								: `${connections} open connection${connections === 1 ? "" : "s"}`
+						}
+						to="../users"
+					/>
+					{tiles.map((tile) => (
+						<StatTile key={tile.label} {...tile} />
 					))}
 				</div>
-			) : (
-				tiles.length > 0 && (
-					<div className="tp-stats-tiles">
-						{tiles.map((tile) => (
-							<article
-								key={tile.label}
-								className={`tp-stat-tile ${tile.isLive ? "is-live" : ""}`}
-							>
-								<span className="tp-stat-label">
-									{tile.isLive && <StatusDot status="ok" />}
-									{tile.label}
-								</span>
-								<span className="tp-stat-value">
-									{tile.value.toLocaleString()}
-								</span>
-								<span className="tp-stat-note">{tile.note}</span>
-							</article>
-						))}
-					</div>
-				)
 			)}
 
 			{stats.data && t?.sent === 0 && (
 				<EmptyState
 					title="No notifications in this range"
-					description="Send a notification from the Notifications tab or post to /v1/notifications using an API key."
+					description="Try a longer range, or send one from the console or with an API key."
 					action={
 						<Link
-							to={`../notifications`}
+							to="../notifications?compose=1"
 							className="tp-btn tp-btn-accent tp-btn-sm"
 						>
-							Send notification →
+							Send notification
 						</Link>
 					}
 				/>
@@ -128,8 +120,10 @@ export function OverviewPage() {
 						end={f.window.end}
 					/>
 
-					<section>
-						<h2 className="tp-section-label">Delivery by category</h2>
+					<section className="tp-card is-flush">
+						<div className="tp-card-head">
+							<h2 className="tp-card-title">By category</h2>
+						</div>
 						<div className="tp-table-wrap">
 							<table className="tp-table">
 								<thead>
@@ -145,14 +139,19 @@ export function OverviewPage() {
 									{stats.data.categories.map((c) => (
 										<tr key={c.category ?? "__none"}>
 											<td>
-												<Link
-													to={notificationsLink(c.category)}
-													className="tp-cat-link"
-												>
-													{c.category ?? (
-														<span className="muted">(uncategorized)</span>
-													)}
-												</Link>
+												<div className="tp-cat-cell">
+													<Link
+														to={notificationsLink(c.category)}
+														className="tp-row-link"
+													>
+														{c.category ?? "No category"}
+													</Link>
+													<span
+														className="tp-cat-share"
+														style={{ width: `${(c.sent / t.sent) * 100}%` }}
+														aria-hidden="true"
+													/>
+												</div>
 											</td>
 											<td className="is-num">{c.sent.toLocaleString()}</td>
 											<td className="is-num">{c.seen.toLocaleString()}</td>
@@ -168,8 +167,7 @@ export function OverviewPage() {
 			)}
 
 			<p className="muted small" style={{ margin: 0 }}>
-				Viewed and read metrics update automatically when end users open or
-				acknowledge notifications via the Inbox API.
+				Viewed and read counts come from your users’ inboxes, as they open them.
 			</p>
 		</div>
 	);

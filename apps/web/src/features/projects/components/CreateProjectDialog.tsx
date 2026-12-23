@@ -73,7 +73,7 @@ export function CreateProjectDialog({
 						<button
 							key={preset}
 							type="button"
-							className="tp-btn tp-btn-secondary tp-btn-sm"
+							className="tp-btn tp-btn-sm"
 							onClick={() => setName(preset)}
 						>
 							{preset}
@@ -86,7 +86,7 @@ export function CreateProjectDialog({
 				<div className="tp-dialog-foot">
 					<button
 						type="button"
-						className="tp-btn tp-btn-secondary"
+						className="tp-btn"
 						onClick={onClose}
 						disabled={create.isPending}
 					>

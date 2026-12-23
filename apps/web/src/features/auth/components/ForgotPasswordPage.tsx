@@ -41,10 +41,10 @@ export function ForgotPasswordPage() {
 
 					<button
 						type="submit"
-						className="tp-auth-submit"
+						className="tp-btn tp-btn-accent tp-btn-lg"
 						disabled={request.isPending}
 					>
-						{request.isPending ? "Sending..." : "Send reset link"}
+						{request.isPending ? "Sending…" : "Send reset link"}
 					</button>
 				</form>
 			)}

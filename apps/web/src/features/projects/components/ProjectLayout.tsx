@@ -6,28 +6,27 @@ import "../projects.css";
 const SECTION_LABELS: Record<string, { title: string; subtitle: string }> = {
 	overview: {
 		title: "Overview",
-		subtitle: "Live SSE presence, daily volume, and category engagement.",
+		subtitle: "Who is online, how much you send, and what gets read.",
 	},
 	notifications: {
 		title: "Notifications",
-		subtitle: "Inspect delivery lifecycle and send notifications.",
+		subtitle: "Every notification sent from this project, newest first.",
 	},
 	users: {
-		title: "Users & Presence",
-		subtitle: "Active SSE connections and per-recipient delivery counts.",
+		title: "Users",
+		subtitle: "People you have notified, and who is connected right now.",
 	},
 	testbed: {
-		title: "Live Inbox Testbed",
-		subtitle:
-			"Act as an end user and watch notifications arrive live over SSE.",
+		title: "Live testbed",
+		subtitle: "Act as one of your users and watch notifications arrive.",
 	},
 	"api-keys": {
-		title: "API Keys",
-		subtitle: "Manage server keys and integrate tinypush into your stack.",
+		title: "API keys",
+		subtitle: "Keys for your backend, with code to get started.",
 	},
 	settings: {
-		title: "Project Settings",
-		subtitle: "Project identity, Web Push configuration, and danger zone.",
+		title: "Project settings",
+		subtitle: "Name, web push and deletion.",
 	},
 };
 
@@ -40,24 +39,15 @@ export function ProjectLayout() {
 
 	return (
 		<div className="tp-project-shell">
-			<PageHeader
-				eyebrow={project.data?.name ?? "Project"}
-				title={meta.title}
-				subtitle={meta.subtitle}
-			/>
+			<PageHeader title={meta.title} subtitle={meta.subtitle} />
 
 			<ErrorBanner
 				error={project.error}
 				onRetry={() => void project.refetch()}
 			/>
 
-			{project.isLoading && (
-				<div className="tp-card" aria-busy="true">
-					<div className="tp-skel" style={{ height: 24, width: "40%" }} />
-				</div>
-			)}
-
-			{project.isSuccess && <Outlet />}
+			{/* Not held back until the project is in: pages load their data beside it. */}
+			{!project.error && <Outlet />}
 		</div>
 	);
 }

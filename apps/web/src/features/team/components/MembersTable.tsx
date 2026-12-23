@@ -77,7 +77,7 @@ export function MembersTable({
 									{!isLastOwner && (isSelf || isOwner) && (
 										<button
 											type="button"
-											className="tp-btn tp-btn-ghost tp-btn-sm"
+											className="tp-btn tp-btn-sm"
 											onClick={() => onRemove(m)}
 										>
 											{isSelf ? "Leave" : "Remove"}

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { ErrorBanner, TimeDisplay } from "../../../components/shared/index.ts";
+import { useCurrentUser } from "../../../hooks/useCurrentUser.ts";
 import { useAdminMutations, useAdminOrganizations } from "../hooks/useAdmin.ts";
-import { useCurrentUser } from "../hooks/useCurrentUser.ts";
 import type { OrgStatus } from "../services/admin.service.ts";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog.tsx";
 import { ListStates } from "./ListStates.tsx";
+import { SearchBox } from "./SearchBox.tsx";
 import { SuspendDialog } from "./SuspendDialog.tsx";
 
 const STATUSES: { value: OrgStatus | undefined; label: string }[] = [
@@ -12,8 +13,6 @@ const STATUSES: { value: OrgStatus | undefined; label: string }[] = [
 	{ value: "active", label: "Active" },
 	{ value: "suspended", label: "Suspended" },
 ];
-
-import { SearchBox } from "./SearchBox.tsx";
 
 export function AdminOrganizationsPage() {
 	const [search, setSearch] = useState("");
@@ -74,7 +73,7 @@ export function AdminOrganizationsPage() {
 							<th className="is-num">Projects</th>
 							<th className="is-num">Sent 24h</th>
 							<th>Created</th>
-							<th className="is-right">Actions</th>
+							<th className="is-right" aria-label="Actions" />
 						</tr>
 					</thead>
 					<tbody>
@@ -107,7 +106,7 @@ export function AdminOrganizationsPage() {
 									{o.suspendedAt ? (
 										<button
 											type="button"
-											className="tp-btn tp-btn-secondary tp-btn-sm"
+											className="tp-btn tp-btn-sm"
 											disabled={unsuspendOrganization.isPending}
 											onClick={() => unsuspendOrganization.mutate(o.id)}
 										>
@@ -116,7 +115,7 @@ export function AdminOrganizationsPage() {
 									) : (
 										<button
 											type="button"
-											className="tp-btn tp-btn-secondary tp-btn-sm"
+											className="tp-btn tp-btn-sm"
 											disabled={o.id === me.data?.organizationId}
 											onClick={() =>
 												setSuspendTarget({ id: o.id, name: o.name })
@@ -127,7 +126,7 @@ export function AdminOrganizationsPage() {
 									)}
 									<button
 										type="button"
-										className="tp-btn tp-btn-ghost tp-btn-sm is-danger-text"
+										className="tp-btn tp-btn-danger tp-btn-sm"
 										disabled={o.id === me.data?.organizationId}
 										title={
 											o.id === me.data?.organizationId

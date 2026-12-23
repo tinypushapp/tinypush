@@ -4,10 +4,11 @@ import { projectsService } from "../services/projects.service.ts";
 
 export const useProjectId = () => useParams().projectId as string;
 
-export function useProjectsList() {
+export function useProjectsList({ enabled = true } = {}) {
 	return useQuery({
 		queryKey: ["projects"],
 		queryFn: () => projectsService.list(),
+		enabled,
 	});
 }
 

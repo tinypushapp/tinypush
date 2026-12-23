@@ -51,11 +51,7 @@ export function SuspendDialog({
 					/>
 					{error ? <p className="error">{errorMessage(error)}</p> : null}
 					<div className="tp-admin-dialog-actions">
-						<button
-							type="button"
-							className="tp-btn tp-btn-secondary"
-							onClick={close}
-						>
+						<button type="button" className="tp-btn" onClick={close}>
 							Cancel
 						</button>
 						<button

@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { CopyIcon } from "../../../components/shared/CopyCode.tsx";
-import { API_BASE_URL, DOCS_URL } from "../../../lib/config.ts";
+import {
+	API_BASE_URL,
+	API_REFERENCE_URL,
+	INTEGRATION_DOCS_URL,
+} from "../../../lib/config.ts";
 
 type GuideTab = "send" | "node" | "token" | "sse";
 
@@ -16,7 +20,7 @@ export function IntegrationGuide({ activeKey }: IntegrationGuideProps) {
 
 	const snippets: Record<GuideTab, { title: string; code: string }> = {
 		send: {
-			title: "1. Send a notification from your backend",
+			title: "Send a notification from your backend",
 			code: `curl -X POST ${API_BASE_URL}/v1/notifications \\
   -H "X-API-Key: ${keyPlaceholder}" \\
   -H "Idempotency-Key: order_123_shipped" \\
@@ -31,7 +35,7 @@ export function IntegrationGuide({ activeKey }: IntegrationGuideProps) {
   }'`,
 		},
 		node: {
-			title: "Or send from Node.js",
+			title: "Send a notification from Node.js",
 			code: `await fetch("${API_BASE_URL}/v1/notifications", {
   method: "POST",
   headers: {
@@ -46,7 +50,7 @@ export function IntegrationGuide({ activeKey }: IntegrationGuideProps) {
 });`,
 		},
 		token: {
-			title: "2. Mint a short-lived end-user inbox token (backend)",
+			title: "Give a signed-in user a short-lived token, from your backend",
 			code: `curl -X POST ${API_BASE_URL}/v1/end-user-tokens \\
   -H "X-API-Key: ${keyPlaceholder}" \\
   -H "Content-Type: application/json" \\
@@ -55,7 +59,7 @@ export function IntegrationGuide({ activeKey }: IntegrationGuideProps) {
 # Returns: { "token": "eyJ...", "expiresAt": "..." }`,
 		},
 		sse: {
-			title: "3. Stream live events & mark read (frontend)",
+			title: "Stream live events and mark them read, in the browser",
 			code: `const stream = new EventSource(
   "${API_BASE_URL}/v1/inbox/stream?token=" + endUserToken
 );
@@ -89,30 +93,37 @@ await fetch("${API_BASE_URL}/v1/inbox/notifications/" + id, {
 		<section className="tp-card">
 			<div className="tp-card-head">
 				<div>
-					<h2 className="tp-card-title">Integration quickstart</h2>
-					<p className="tp-card-desc">
-						{current.title} · API origin{" "}
-						<code className="tp-mono">{API_BASE_URL}</code>
-					</p>
+					<h2 className="tp-card-title">Quickstart</h2>
+					<p className="tp-card-desc">{current.title}</p>
 				</div>
-				<a
-					href={DOCS_URL}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="tp-btn tp-btn-secondary tp-btn-sm"
-				>
-					Full OpenAPI Docs ↗
-				</a>
+				<div className="tp-guide-links">
+					<a
+						href={INTEGRATION_DOCS_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="tp-btn tp-btn-sm"
+					>
+						Integration docs
+					</a>
+					<a
+						href={API_REFERENCE_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="tp-btn tp-btn-sm"
+					>
+						API reference
+					</a>
+				</div>
 			</div>
 
 			<div className="tp-guide-bar">
-				<div className="tp-snippet-tabs" role="tablist">
+				<div className="tp-segmented" role="tablist">
 					{(
 						[
-							["send", "1. Send (cURL)"],
-							["node", "1b. Send (Node.js)"],
-							["token", "2. End-User Token"],
-							["sse", "3. Live SSE & Read"],
+							["send", "Send (cURL)"],
+							["node", "Send (Node.js)"],
+							["token", "User token"],
+							["sse", "Live stream"],
 						] as const
 					).map(([id, label]) => (
 						<button
@@ -130,17 +141,16 @@ await fetch("${API_BASE_URL}/v1/inbox/notifications/" + id, {
 
 				<button
 					type="button"
-					className="tp-btn tp-btn-secondary tp-btn-sm"
+					className="tp-btn tp-btn-sm is-icon"
 					onClick={handleCopyCode}
 					aria-label={copied ? "Copied" : "Copy snippet"}
 					title={copied ? "Copied" : "Copy snippet"}
-					style={{ width: 32, padding: 0 }}
 				>
 					<CopyIcon copied={copied} />
 				</button>
 			</div>
 
-			<div className="tp-code-block" style={{ marginTop: 12 }}>
+			<div className="tp-code-block">
 				<pre>{current.code}</pre>
 			</div>
 		</section>

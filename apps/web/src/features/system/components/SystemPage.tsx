@@ -1,53 +1,70 @@
 import { errorMessage } from "../../../api.ts";
+import {
+	Icon,
+	PageHeader,
+	SkeletonTiles,
+} from "../../../components/shared/index.ts";
 import { useSystemHealth } from "../hooks/useSystemHealth.ts";
-import type { HealthStatus } from "../utils/formatters.ts";
+import { formatAgo, type HealthStatus } from "../utils/formatters.ts";
 import { PipelineDiagram } from "./PipelineDiagram.tsx";
-import { SystemHeader } from "./SystemHeader.tsx";
+import { StatusBadge } from "./StatusBadge.tsx";
 import { SystemMetricsGrid } from "./SystemMetricsGrid.tsx";
 import "../system.css";
 
+const HEALTH_POLL_MS = 10_000;
+
 export function SystemPage() {
-	const health = useSystemHealth();
+	const health = useSystemHealth(HEALTH_POLL_MS);
 	const overallStatus: HealthStatus = health.error
 		? "down"
 		: (health.data?.status ?? "unknown");
 
 	return (
-		<div className="tp-sys-page">
-			<SystemHeader
-				status={overallStatus}
-				checkedAt={health.data?.checkedAt}
-				isFetching={health.isFetching}
-				onRefresh={() => void health.refetch()}
+		<div className="tp-page">
+			<PageHeader
+				title="System health"
+				badge={<StatusBadge status={overallStatus} />}
+				subtitle={
+					health.data
+						? `Checked ${formatAgo(health.data.checkedAt)}. Refreshes every 10 seconds.`
+						: "Checking…"
+				}
+				actions={
+					<button
+						type="button"
+						className="tp-btn"
+						onClick={() => void health.refetch()}
+						disabled={health.isFetching}
+					>
+						<Icon
+							name="refresh"
+							size={15}
+							className={health.isFetching ? "tp-icon-spin" : undefined}
+						/>
+						Refresh
+					</button>
+				}
 			/>
 
 			{health.error ? (
-				<div className="tp-sys-error-box" role="alert">
+				<div className="tp-error-banner" role="alert">
 					<div>
 						<strong>Unable to reach the API</strong>
-						<p>
+						<p className="tp-page-sub">
 							{errorMessage(health.error)}. Check that the API server is
 							running.
 						</p>
 					</div>
 					<button
 						type="button"
-						className="tp-sys-retry"
+						className="tp-btn tp-btn-sm"
 						onClick={() => void health.refetch()}
 					>
 						Retry
 					</button>
 				</div>
 			) : health.isLoading || !health.data ? (
-				<div className="tp-sys-grid" aria-busy="true">
-					{["API", "Database", "Worker", "Job Queue"].map((name) => (
-						<div key={name} className="tp-sys-card is-skeleton">
-							<span className="tp-sys-card-label">{name}</span>
-							<div className="tp-skel-bar" />
-							<div className="tp-skel-bar is-short" />
-						</div>
-					))}
-				</div>
+				<SkeletonTiles count={4} />
 			) : (
 				<SystemMetricsGrid health={health.data} />
 			)}

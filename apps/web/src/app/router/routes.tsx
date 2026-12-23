@@ -1,80 +1,100 @@
+import type { ComponentType } from "react";
 import { createBrowserRouter, Navigate } from "react-router";
-import {
-	AdminLayout,
-	AdminLogsPage,
-	AdminOrganizationsPage,
-	AdminOverviewPage,
-	AdminProjectsPage,
-	AdminUsersPage,
-} from "../../features/admin/index.ts";
-import { ApiKeysPage } from "../../features/api-keys/index.ts";
-import {
-	AcceptInvitePage,
-	AuthPage,
-	ForgotPasswordPage,
-	OAuthCallbackPage,
-	OnboardingPage,
-	ResetPasswordPage,
-	SetPasswordPage,
-} from "../../features/auth/index.ts";
-import { HomePage } from "../../features/home/index.ts";
-import { NotificationsPage } from "../../features/notifications/index.ts";
-import {
-	ProjectLayout,
-	ProjectSettingsPage,
-	ProjectsPage,
-} from "../../features/projects/index.ts";
-import { SettingsPage } from "../../features/settings/index.ts";
-import { OverviewPage } from "../../features/stats/index.ts";
-import { SystemPage } from "../../features/system/index.ts";
-import {
-	TestbedPage,
-	TestbedRedirectPage,
-} from "../../features/testbed/index.ts";
-import { UsersPage } from "../../features/users/index.ts";
-import { DashboardLayout } from "../layouts/DashboardLayout.tsx";
+import { RouteError } from "./RouteError.tsx";
+
+/*
+ * Three downloads: signing in, the console, and the admin area. Finer splits cost
+ * more in requests than they save, and would make moving between pages wait.
+ * Import these only here: a static import elsewhere undoes the split.
+ */
+const auth = () => import("../../features/auth/index.ts");
+const pages = () => import("./consolePages.ts");
+const admin = () => import("../../features/admin/index.ts");
+
+/** `lazy` for the page that `pick` takes from one of the downloads. */
+const page = <M,>(load: () => Promise<M>, pick: (m: M) => ComponentType) => ({
+	Component: async () => pick(await load()),
+});
 
 export const router = createBrowserRouter([
-	{ path: "/login", element: <AuthPage mode="login" /> },
-	{ path: "/signup", element: <AuthPage mode="signup" /> },
-	{ path: "/forgot-password", element: <ForgotPasswordPage /> },
-	{ path: "/set-password", element: <SetPasswordPage /> },
-	{ path: "/accept-invite", element: <AcceptInvitePage /> },
-	{ path: "/reset-password", element: <ResetPasswordPage /> },
-	{ path: "/onboarding", element: <OnboardingPage /> },
-	{ path: "/auth/callback", element: <OAuthCallbackPage /> },
-	{ path: "*", element: <Navigate to="/home" replace /> },
 	{
-		element: <DashboardLayout />,
+		ErrorBoundary: RouteError,
+		// The page's background shows for the moment its code takes to arrive.
+		HydrateFallback: () => null,
 		children: [
-			{ index: true, element: <Navigate to="/home" replace /> },
-			{ path: "home", element: <HomePage /> },
-			{ path: "projects", element: <ProjectsPage /> },
-			{ path: "settings", element: <SettingsPage /> },
-			{ path: "system", element: <SystemPage /> },
-			{ path: "testbed", element: <TestbedRedirectPage /> },
 			{
-				path: "admin",
-				element: <AdminLayout />,
-				children: [
-					{ index: true, element: <AdminOverviewPage /> },
-					{ path: "organizations", element: <AdminOrganizationsPage /> },
-					{ path: "projects", element: <AdminProjectsPage /> },
-					{ path: "users", element: <AdminUsersPage /> },
-					{ path: "logs", element: <AdminLogsPage /> },
-				],
+				path: "/login",
+				lazy: {
+					element: async () => {
+						const { AuthPage } = await auth();
+						return <AuthPage mode="login" />;
+					},
+				},
 			},
 			{
-				path: "projects/:projectId",
-				element: <ProjectLayout />,
+				path: "/signup",
+				lazy: {
+					element: async () => {
+						const { AuthPage } = await auth();
+						return <AuthPage mode="signup" />;
+					},
+				},
+			},
+			{
+				path: "/forgot-password",
+				lazy: page(auth, (m) => m.ForgotPasswordPage),
+			},
+			{ path: "/set-password", lazy: page(auth, (m) => m.SetPasswordPage) },
+			{ path: "/accept-invite", lazy: page(auth, (m) => m.AcceptInvitePage) },
+			{ path: "/reset-password", lazy: page(auth, (m) => m.ResetPasswordPage) },
+			{ path: "/onboarding", lazy: page(auth, (m) => m.OnboardingPage) },
+			{ path: "/auth/callback", lazy: page(auth, (m) => m.OAuthCallbackPage) },
+			{ path: "*", element: <Navigate to="/home" replace /> },
+			{
+				lazy: page(pages, (m) => m.DashboardLayout),
 				children: [
-					{ index: true, element: <Navigate to="overview" replace /> },
-					{ path: "overview", element: <OverviewPage /> },
-					{ path: "notifications", element: <NotificationsPage /> },
-					{ path: "users", element: <UsersPage /> },
-					{ path: "testbed", element: <TestbedPage /> },
-					{ path: "api-keys", element: <ApiKeysPage /> },
-					{ path: "settings", element: <ProjectSettingsPage /> },
+					{ index: true, element: <Navigate to="/home" replace /> },
+					{ path: "home", lazy: page(pages, (m) => m.HomePage) },
+					{ path: "projects", lazy: page(pages, (m) => m.ProjectsPage) },
+					{ path: "settings", lazy: page(pages, (m) => m.SettingsPage) },
+					{ path: "system", lazy: page(pages, (m) => m.SystemPage) },
+					{ path: "testbed", lazy: page(pages, (m) => m.TestbedRedirectPage) },
+					{
+						path: "admin",
+						lazy: page(admin, (m) => m.AdminLayout),
+						children: [
+							{ index: true, lazy: page(admin, (m) => m.AdminOverviewPage) },
+							{
+								path: "organizations",
+								lazy: page(admin, (m) => m.AdminOrganizationsPage),
+							},
+							{
+								path: "projects",
+								lazy: page(admin, (m) => m.AdminProjectsPage),
+							},
+							{ path: "users", lazy: page(admin, (m) => m.AdminUsersPage) },
+							{ path: "logs", lazy: page(admin, (m) => m.AdminLogsPage) },
+						],
+					},
+					{
+						path: "projects/:projectId",
+						lazy: page(pages, (m) => m.ProjectLayout),
+						children: [
+							{ index: true, element: <Navigate to="overview" replace /> },
+							{ path: "overview", lazy: page(pages, (m) => m.OverviewPage) },
+							{
+								path: "notifications",
+								lazy: page(pages, (m) => m.NotificationsPage),
+							},
+							{ path: "users", lazy: page(pages, (m) => m.UsersPage) },
+							{ path: "testbed", lazy: page(pages, (m) => m.TestbedPage) },
+							{ path: "api-keys", lazy: page(pages, (m) => m.ApiKeysPage) },
+							{
+								path: "settings",
+								lazy: page(pages, (m) => m.ProjectSettingsPage),
+							},
+						],
+					},
 				],
 			},
 		],

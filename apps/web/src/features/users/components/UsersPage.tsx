@@ -4,8 +4,11 @@ import {
 	EmptyState,
 	ErrorBanner,
 	FilterBar,
+	Icon,
+	SkeletonTable,
 	TimeDisplay,
 } from "../../../components/shared/index.ts";
+import { Dialog } from "../../../components/ui/index.ts";
 import { useFilters } from "../../../hooks/useFilters.ts";
 import { readFormValues } from "../../../lib/form.ts";
 import {
@@ -54,58 +57,29 @@ export function UsersPage() {
 	function openSend(ids: string[]) {
 		setFlash(null);
 		setSendTo(ids);
-		window.scrollTo({ top: 0, behavior: "smooth" });
 	}
 
 	return (
 		<div className="tp-page">
-			<FilterBar />
+			<OnlineNowCard presence={presence.data} onSend={(id) => openSend([id])} />
 
 			<div className="tp-users-toolbar">
-				<form className="tp-users-search" onSubmit={handleSearch}>
+				<FilterBar />
+				<form className="tp-search" onSubmit={handleSearch}>
+					<Icon name="search" size={15} />
 					<input
 						name="search"
+						type="search"
 						className="tp-input"
-						placeholder="Search user ID (prefix)"
+						placeholder="User ID starts with…"
+						aria-label="Search by the start of the user ID"
 						defaultValue={search}
+						onChange={(e) => {
+							if (!e.target.value) setSearch("");
+						}}
 					/>
-					<button type="submit" className="tp-btn tp-btn-secondary">
-						Search
-					</button>
-					{search && (
-						<button
-							type="button"
-							className="tp-btn tp-btn-ghost tp-btn-sm"
-							onClick={() => setSearch("")}
-						>
-							Clear
-						</button>
-					)}
 				</form>
-
-				<div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-					{selected.size > 0 && (
-						<button
-							type="button"
-							className="tp-btn tp-btn-ghost tp-btn-sm"
-							onClick={() => setSelected(new Set())}
-						>
-							Clear selection
-						</button>
-					)}
-					<button
-						type="button"
-						className="tp-btn tp-btn-accent"
-						disabled={selected.size === 0}
-						onClick={() => openSend([...selected])}
-						title={selected.size === 0 ? "Select users below" : undefined}
-					>
-						Send to {selected.size || ""} selected
-					</button>
-				</div>
 			</div>
-
-			<OnlineNowCard presence={presence.data} onSend={(id) => openSend([id])} />
 
 			{flash && (
 				<div className="tp-flash-banner" role="status">
@@ -119,13 +93,13 @@ export function UsersPage() {
 							}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="tp-btn tp-btn-secondary tp-btn-sm"
+							className="tp-btn tp-btn-sm"
 						>
-							Watch it arrive →
+							Open their inbox
 						</Link>
 						<button
 							type="button"
-							className="tp-btn tp-btn-ghost tp-btn-sm"
+							className="tp-btn tp-btn-sm"
 							onClick={() => setFlash(null)}
 						>
 							Dismiss
@@ -134,11 +108,16 @@ export function UsersPage() {
 				</div>
 			)}
 
-			{sendTo && (
+			<Dialog
+				open={!!sendTo}
+				onClose={() => setSendTo(null)}
+				variant="drawer"
+				title="Send notification"
+				description="Saved to the user’s inbox and shown live in every tab they have open."
+			>
 				<SendNotificationPanel
-					key={sendTo.join(",")}
 					projectId={projectId}
-					userIds={sendTo}
+					userIds={sendTo ?? []}
 					onDone={(sent, recipients, webPush) => {
 						setSendTo(null);
 						if (sent) {
@@ -150,26 +129,18 @@ export function UsersPage() {
 						}
 					}}
 				/>
-			)}
+			</Dialog>
 
 			<ErrorBanner error={list.error} onRetry={() => void list.refetch()} />
 
 			{list.isLoading ? (
-				<div className="tp-card" aria-busy="true">
-					<div className="tp-skel" style={{ height: 18, width: "100%" }} />
-					<div
-						className="tp-skel"
-						style={{ height: 18, width: "90%", marginTop: 12 }}
-					/>
-				</div>
+				<SkeletonTable rows={8} columns={5} />
 			) : list.isSuccess && users.length === 0 ? (
 				<EmptyState
 					title={
-						search
-							? `No users matching “${search}”`
-							: "No recipients in this range"
+						search ? `No users matching “${search}”` : "No users in this range"
 					}
-					description="Users appear here automatically once you send them a notification."
+					description="Users appear here once you send them a notification."
 				/>
 			) : (
 				users.length > 0 && (
@@ -195,7 +166,7 @@ export function UsersPage() {
 									<th className="is-num">Sent</th>
 									<th className="is-num">Unread</th>
 									<th>Last notified</th>
-									<th className="is-right">Actions</th>
+									<th className="is-right" aria-label="Actions" />
 								</tr>
 							</thead>
 							<tbody>
@@ -223,12 +194,12 @@ export function UsersPage() {
 										<td className="is-num">{u.sent.toLocaleString()}</td>
 										<td className="is-num">{u.unread.toLocaleString()}</td>
 										<td>
-											<TimeDisplay value={u.lastSentAt} />
+											<TimeDisplay value={u.lastSentAt} relative />
 										</td>
 										<td className="is-right">
 											<div className="tp-row-actions">
 												<Link
-													className="tp-btn tp-btn-ghost tp-btn-sm"
+													className="tp-btn tp-btn-sm"
 													to={`../testbed?userId=${encodeURIComponent(u.userId)}`}
 													target="_blank"
 													rel="noopener noreferrer"
@@ -236,14 +207,14 @@ export function UsersPage() {
 													Open inbox
 												</Link>
 												<Link
-													className="tp-btn tp-btn-ghost tp-btn-sm"
+													className="tp-btn tp-btn-sm"
 													to={`../notifications?userId=${encodeURIComponent(u.userId)}&range=${f.range}`}
 												>
 													History
 												</Link>
 												<button
 													type="button"
-													className="tp-btn tp-btn-secondary tp-btn-sm"
+													className="tp-btn tp-btn-sm"
 													onClick={() => openSend([u.userId])}
 												>
 													Send
@@ -262,11 +233,33 @@ export function UsersPage() {
 				<div className="tp-load-more-wrap">
 					<button
 						type="button"
-						className="tp-btn tp-btn-secondary"
+						className="tp-btn"
 						disabled={list.isFetchingNextPage}
 						onClick={() => list.fetchNextPage()}
 					>
 						{list.isFetchingNextPage ? "Loading..." : "Load more"}
+					</button>
+				</div>
+			)}
+
+			{selected.size > 0 && (
+				<div className="tp-selection-bar" role="status">
+					<span>
+						{selected.size} user{selected.size === 1 ? "" : "s"} selected
+					</span>
+					<button
+						type="button"
+						className="tp-btn tp-btn-sm"
+						onClick={() => setSelected(new Set())}
+					>
+						Clear
+					</button>
+					<button
+						type="button"
+						className="tp-btn tp-btn-accent tp-btn-sm"
+						onClick={() => openSend([...selected])}
+					>
+						Send notification
 					</button>
 				</div>
 			)}

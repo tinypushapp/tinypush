@@ -52,7 +52,7 @@ export function OAuthCallbackPage() {
 						<p>
 							{error
 								? "We couldn’t complete your OAuth sign-in."
-								: "Redirecting you to your tinypush dashboard..."}
+								: "Redirecting you to your tinypush dashboard…"}
 						</p>
 					</header>
 

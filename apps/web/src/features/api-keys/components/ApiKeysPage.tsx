@@ -3,6 +3,7 @@ import {
 	CopyCode,
 	EmptyState,
 	ErrorBanner,
+	SkeletonTable,
 	TimeDisplay,
 } from "../../../components/shared/index.ts";
 import { readFormValues } from "../../../lib/form.ts";
@@ -36,11 +37,11 @@ export function ApiKeysPage() {
 		<div className="tp-page">
 			<section className="tp-card tp-keys-create">
 				<div>
-					<h2 className="tp-card-title">Server API keys</h2>
+					<h2 className="tp-card-title">Create a key</h2>
 					<p className="tp-card-desc">
-						Authenticate server-to-server requests with the{" "}
-						<code className="tp-mono">X-API-Key</code> header. Keys start with{" "}
-						<code className="tp-mono">tp_</code>.
+						Your backend sends it in the{" "}
+						<code className="tp-mono">X-API-Key</code> header. Never put it in a
+						browser or mobile app.
 					</p>
 				</div>
 
@@ -48,7 +49,8 @@ export function ApiKeysPage() {
 					<input
 						name="name"
 						className="tp-input"
-						placeholder="Key name, e.g. production"
+						placeholder="Name, e.g. production"
+						aria-label="Key name"
 						required
 						maxLength={100}
 					/>
@@ -57,7 +59,7 @@ export function ApiKeysPage() {
 						className="tp-btn tp-btn-accent"
 						disabled={create.isPending}
 					>
-						{create.isPending ? "Creating..." : "Create API key"}
+						{create.isPending ? "Creating…" : "Create key"}
 					</button>
 				</form>
 			</section>
@@ -71,16 +73,15 @@ export function ApiKeysPage() {
 				<section className="tp-secret-reveal" aria-live="polite">
 					<div className="tp-secret-head">
 						<div>
-							<strong>Copy your new secret key now</strong>
+							<strong>Copy your new key now</strong>
 							<p>
-								For security, tinypush stores only a hash and will never show
-								this key again. The quickstart snippets below are pre-filled
-								with this key.
+								You won’t be able to see it again. The examples below already
+								use it.
 							</p>
 						</div>
 						<button
 							type="button"
-							className="tp-btn tp-btn-secondary tp-btn-sm"
+							className="tp-btn tp-btn-sm"
 							onClick={() => setCreatedKey(null)}
 						>
 							Dismiss
@@ -92,17 +93,11 @@ export function ApiKeysPage() {
 			)}
 
 			{keys.isLoading ? (
-				<div className="tp-card" aria-busy="true">
-					<div className="tp-skel" style={{ height: 20, width: "100%" }} />
-					<div
-						className="tp-skel"
-						style={{ height: 20, width: "100%", marginTop: 12 }}
-					/>
-				</div>
+				<SkeletonTable rows={2} columns={5} />
 			) : keys.isSuccess && keyList.length === 0 ? (
 				<EmptyState
 					title="No API keys yet"
-					description="Create a server key above to start posting notifications from your backend."
+					description="Create one above to send notifications from your backend."
 				/>
 			) : (
 				keyList.length > 0 && (
@@ -111,11 +106,11 @@ export function ApiKeysPage() {
 							<thead>
 								<tr>
 									<th>Name</th>
-									<th>Prefix</th>
+									<th>Key</th>
 									<th>Created</th>
 									<th>Last used</th>
 									<th>Status</th>
-									<th className="is-right">Action</th>
+									<th className="is-right" aria-label="Actions" />
 								</tr>
 							</thead>
 							<tbody>
@@ -125,14 +120,14 @@ export function ApiKeysPage() {
 											<strong>{k.name}</strong>
 										</td>
 										<td>
-											<span className="tp-pill">{k.prefix}…</span>
+											<code className="tp-mono">{k.prefix}…</code>
 										</td>
 										<td>
 											<TimeDisplay value={k.createdAt} />
 										</td>
 										<td>
 											{k.lastUsedAt ? (
-												<TimeDisplay value={k.lastUsedAt} />
+												<TimeDisplay value={k.lastUsedAt} relative />
 											) : (
 												<span className="muted">Never</span>
 											)}
@@ -163,7 +158,7 @@ export function ApiKeysPage() {
 													</button>
 													<button
 														type="button"
-														className="tp-btn tp-btn-ghost tp-btn-sm"
+														className="tp-btn tp-btn-sm"
 														onClick={() => setConfirmingId(null)}
 													>
 														Cancel
@@ -172,7 +167,7 @@ export function ApiKeysPage() {
 											) : (
 												<button
 													type="button"
-													className="tp-btn tp-btn-secondary tp-btn-sm"
+													className="tp-btn tp-btn-sm"
 													onClick={() => setConfirmingId(k.id)}
 												>
 													Revoke

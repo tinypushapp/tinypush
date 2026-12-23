@@ -2,24 +2,42 @@
 	color-scheme: light;
 	/* Theme tokens. Feature CSS uses these; [data-theme="dark"] swaps them. */
 	--ink: 0 0 0;
-	--paper: 255 255 255;
+	/* Surfaces, back to front: page, card, inset (inputs' neighbours, code), hover. */
+	--bg: #f7f7f5;
 	--bg-elevated: #ffffff;
-	--bg-subtle: #f5f5f4;
-	--bg-hover: #fbfbfa;
+	--bg-subtle: #f4f4f2;
+	--bg-hover: #fafaf8;
+	--topbar: rgb(247 247 245 / 0.86);
 	--strong: #0a0a0a;
-	--strong-hover: #262626;
 	--on-strong: #ffffff;
-	--ok-text: #15803d;
-	--danger-text: #b91c1c;
-	--bg: #ffffff;
-	--surface: #f5f5f4;
-	--dark: #0a0a0a;
+	--btn: #f6f6f4;
+	--btn-hover: #eeeeeb;
+	--btn-active: #e5e5e1;
+	--btn-border: rgb(0 0 0 / 0.16);
+	--btn-fg: rgb(0 0 0 / 0.86);
+	--btn-shadow: 0 1px 0 rgb(0 0 0 / 0.04);
 	--accent: #ff6700;
+	--accent-hover: #ec5f00;
+	--accent-active: #d95700;
+	--accent-soft: rgb(255 103 0 / 0.08);
+	--accent-line: rgb(255 103 0 / 0.28);
 	--link: #bf5000;
-	--fg: rgb(var(--ink) / 0.92);
-	--muted: rgb(var(--ink) / 0.55);
-	--border: rgb(var(--ink) / 0.08);
+	--ok: #16a34a;
+	--ok-text: #15803d;
 	--danger: #dc2626;
+	--danger-text: #b91c1c;
+	--fg: rgb(var(--ink) / 0.92);
+	--text-2: rgb(var(--ink) / 0.68);
+	--muted: rgb(var(--ink) / 0.58);
+	--border: rgb(var(--ink) / 0.09);
+	--border-strong: rgb(var(--ink) / 0.16);
+	--shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+	--shadow-pop: 0 12px 32px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
+	/* Loading placeholders: a flat block with a soft band of light moving over it. */
+	--skel: rgb(0 0 0 / 0.07);
+	--skel-shine: rgb(255 255 255 / 0.65);
+	--font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+	--font-mono: "Geist Mono", ui-monospace, monospace;
 	font-family: "Inter", system-ui, -apple-system, sans-serif;
 	font-size: 15px;
 	color: var(--fg);
@@ -29,24 +47,34 @@
 :root[data-theme="dark"] {
 	color-scheme: dark;
 	--ink: 255 255 255;
-	--paper: 17 17 19;
-	--bg: #0b0b0d;
-	--bg-elevated: #141417;
-	--bg-subtle: #1b1b1f;
-	--bg-hover: #1f1f24;
-	--surface: #1b1b1f;
+	--bg: #0c0c0e;
+	--bg-elevated: #151518;
+	--bg-subtle: #1d1d21;
+	--bg-hover: #1a1a1e;
+	--topbar: rgb(12 12 14 / 0.82);
 	--strong: #f5f5f4;
-	--strong-hover: #e2e2e0;
 	--on-strong: #0a0a0a;
+	--btn: #212125;
+	--btn-hover: #2a2a2f;
+	--btn-active: #323238;
+	--btn-border: rgb(255 255 255 / 0.14);
+	--btn-fg: rgb(255 255 255 / 0.88);
+	--btn-shadow: none;
+	--accent-soft: rgb(255 103 0 / 0.12);
+	--accent-line: rgb(255 103 0 / 0.36);
 	--link: #ff9a52;
+	--ok: #22c55e;
 	--ok-text: #4ade80;
 	--danger-text: #f87171;
+	--shadow-card: none;
+	--shadow-pop: 0 16px 40px rgb(0 0 0 / 0.55);
+	--skel: rgb(255 255 255 / 0.07);
+	--skel-shine: rgb(255 255 255 / 0.06);
 }
 
 /* Panels that stay dark in both themes need an edge on a dark page. */
 :root[data-theme="dark"] .tp-code-block,
-:root[data-theme="dark"] .tp-admin-logs,
-:root[data-theme="dark"] .tp-chart-tooltip {
+:root[data-theme="dark"] .tp-admin-logs {
 	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 
@@ -76,6 +104,35 @@ h3 {
 a {
 	color: inherit;
 	text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+	font-family: inherit;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+input[type="checkbox"] {
+	accent-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		/* biome-ignore lint/complexity/noImportantStyles: must win over every animation */
+		animation-duration: 0.01ms !important;
+		/* biome-ignore lint/complexity/noImportantStyles: must win over every animation */
+		animation-iteration-count: 1 !important;
+		/* biome-ignore lint/complexity/noImportantStyles: must win over every animation */
+		transition-duration: 0.01ms !important;
+	}
 }
 
 .muted {

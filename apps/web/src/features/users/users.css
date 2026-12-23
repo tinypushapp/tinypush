@@ -6,23 +6,36 @@
 	flex-wrap: wrap;
 }
 
-.tp-users-search {
+.tp-users-toolbar .tp-search {
+	width: 220px;
+}
+
+/* Floats over the list while rows are selected. */
+.tp-selection-bar {
+	position: sticky;
+	bottom: 20px;
+	z-index: 10;
+	align-self: center;
 	display: flex;
 	align-items: center;
 	gap: 8px;
-}
-
-.tp-users-search .tp-input {
-	width: 240px;
+	padding: 8px 8px 8px 16px;
+	background: var(--bg-elevated);
+	border: 1px solid var(--border-strong);
+	border-radius: 12px;
+	box-shadow: var(--shadow-pop);
+	font-size: 13.5px;
+	font-weight: 500;
 }
 
 .tp-online-card {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	padding: 18px 20px;
+	padding: 14px 16px;
+	box-shadow: var(--shadow-card);
 	background: var(--bg-elevated);
-	border: 1px solid rgb(var(--ink) / 0.08);
+	border: 1px solid var(--border);
 	border-radius: 12px;
 }
 
@@ -38,16 +51,16 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-	font-size: 15px;
+	font-family: var(--font-display);
+	font-size: 14px;
 	font-weight: 600;
+	word-spacing: 0.06em;
 	color: rgb(var(--ink) / 0.92);
 }
 
 .tp-online-meta {
-	font-family: "Geist Mono", ui-monospace, monospace;
-	font-size: 11.5px;
-	color: rgb(var(--ink) / 0.5);
+	font-size: 13px;
+	color: var(--muted);
 }
 
 .tp-online-list {

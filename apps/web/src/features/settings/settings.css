@@ -1,4 +1,6 @@
+/* Forms and short facts read better in a narrower column. */
 .tp-settings-grid {
+	max-width: 880px;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -12,11 +14,8 @@
 }
 
 .tp-kv-list dt {
-	font-family: "Geist Mono", ui-monospace, monospace;
-	font-size: 11.5px;
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
-	color: rgb(var(--ink) / 0.48);
+	font-size: 13.5px;
+	color: var(--muted);
 }
 
 .tp-kv-list dd {
@@ -45,16 +44,16 @@
 .tp-usage-section {
 	margin-top: 20px;
 	padding-top: 16px;
-	border-top: 1px solid rgb(var(--ink) / 0.08);
+	border-top: 1px solid var(--border);
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: 18px;
 }
 
 .tp-usage-row {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 5px;
 }
 
 .tp-usage-head {
@@ -65,26 +64,9 @@
 	font-size: 13px;
 }
 
-.tp-usage-track {
-	height: 6px;
-	border-radius: 999px;
-	background: rgb(var(--ink) / 0.08);
-	overflow: hidden;
-}
-
-.tp-usage-fill {
-	height: 100%;
-	border-radius: 999px;
-	background: #ff6700;
-	transition: width 200ms ease;
-}
-
-.tp-usage-fill.is-warn {
-	background: #d97706;
-}
-
-.tp-usage-fill.is-full {
-	background: #dc2626;
+.tp-usage-num {
+	font-variant-numeric: tabular-nums;
+	color: var(--text-2);
 }
 
 .tp-checkout-banner {
@@ -100,7 +82,7 @@
 .tp-billing-history {
 	margin-top: 20px;
 	padding-top: 16px;
-	border-top: 1px solid rgb(var(--ink) / 0.08);
+	border-top: 1px solid var(--border);
 }
 
 .tp-billing-history-title {
@@ -112,7 +94,7 @@
 
 .tp-billing-table-wrap {
 	overflow-x: auto;
-	border: 1px solid rgb(var(--ink) / 0.08);
+	border: 1px solid var(--border);
 	border-radius: 8px;
 }
 
@@ -131,13 +113,10 @@
 }
 
 .tp-billing-table th {
-	font-family: "Geist Mono", ui-monospace, monospace;
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 500;
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
-	color: rgb(var(--ink) / 0.5);
-	background: rgb(var(--ink) / 0.02);
+	color: var(--muted);
+	background: var(--bg-hover);
 }
 
 .tp-billing-table tbody tr:last-child td {
@@ -150,7 +129,7 @@
 	justify-content: space-between;
 	gap: 16px;
 	padding: 12px 14px;
-	border: 1px solid rgb(var(--ink) / 0.08);
+	border: 1px solid var(--border);
 	border-radius: 8px;
 	background: rgb(var(--ink) / 0.02);
 }
@@ -182,7 +161,7 @@
 }
 
 .tp-switch.is-on {
-	background: #ff6700;
+	background: var(--accent);
 }
 
 .tp-switch:disabled {

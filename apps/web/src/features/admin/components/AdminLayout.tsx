@@ -1,6 +1,11 @@
 import { Navigate, NavLink, Outlet } from "react-router";
-import { ErrorBanner } from "../../../components/shared/index.ts";
-import { useCurrentUser } from "../hooks/useCurrentUser.ts";
+import {
+	ErrorBanner,
+	PageHeader,
+	Skeleton,
+	SkeletonTiles,
+} from "../../../components/shared/index.ts";
+import { useCurrentUser } from "../../../hooks/useCurrentUser.ts";
 import "../admin.css";
 
 const TABS = [
@@ -17,8 +22,8 @@ export function AdminLayout() {
 	if (user.isLoading) {
 		return (
 			<div className="tp-page" aria-busy="true">
-				<div className="tp-skel" style={{ height: 34, width: 240 }} />
-				<div className="tp-skel" style={{ height: 180 }} />
+				<Skeleton width={220} height={28} />
+				<SkeletonTiles count={6} />
 			</div>
 		);
 	}
@@ -29,20 +34,12 @@ export function AdminLayout() {
 	if (!user.data?.isSuperAdmin) return <Navigate to="/home" replace />;
 
 	return (
-		<div className="tp-page tp-admin">
-			<header className="tp-page-head">
-				<div>
-					<span className="tp-eyebrow">Super admin</span>
-					<h1>Platform console</h1>
-					<p className="tp-page-sub">
-						Every organization, project and process on this deployment.
-					</p>
-				</div>
-				<div className="tp-page-actions">
-					<span className="tp-pill is-dark">Admin</span>
-				</div>
-			</header>
-			<nav className="tp-admin-tabs" aria-label="Admin sections">
+		<div className="tp-page">
+			<PageHeader
+				title="Admin console"
+				subtitle="Every organization, project and user on this deployment."
+			/>
+			<nav className="tp-tabs" aria-label="Admin sections">
 				{TABS.map((t) => (
 					<NavLink key={t.to} to={t.to} end={t.end}>
 						{t.label}
