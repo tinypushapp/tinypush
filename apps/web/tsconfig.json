@@ -11,5 +11,5 @@
 		"allowImportingTsExtensions": true,
 		"types": ["vite/client"]
 	},
-	"include": ["src", "../../packages/sdk/src"]
+	"include": ["src", "../../packages/sdk/src", "worker"]
 }
