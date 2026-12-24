@@ -2,16 +2,19 @@
 const PRESETS = [
 	{
 		label: "Order",
+		category: "orders",
 		title: "Order #1042 shipped",
 		body: "It should arrive tomorrow before noon.",
 	},
 	{
 		label: "Mention",
+		category: "mentions",
 		title: "Priya mentioned you",
 		body: "“Can you check the launch copy before 5?”",
 	},
 	{
 		label: "Billing",
+		category: "billing",
 		title: "Invoice paid",
 		body: "We received $49.00 for the Pro plan.",
 	},
@@ -20,60 +23,190 @@ const first = PRESETS[0];
 ---
 
 <div class="tp-live" data-live-demo>
-	<div class="tp-live-grid">
-		<form class="tp-live-panel tp-live-send" data-composer>
-			<div class="tp-live-bar">
-				<span class="tp-live-kicker">Your backend</span>
-			</div>
-			<div class="tp-live-body">
-				<div class="tp-live-presets" role="group" aria-label="Example notifications">
-					{PRESETS.map((preset, index) => (
-						<button
-							type="button"
-							data-title={preset.title}
-							data-body={preset.body}
-							aria-pressed={index === 0 ? "true" : "false"}
-						>
-							{preset.label}
-						</button>
-					))}
+	<div class="tp-live-stage">
+		<div class="tp-live-split">
+			<!-- Left: Standalone dark API caller card -->
+			<form class="tp-live-api" data-composer>
+				<div class="tp-api-bar">
+					<span class="tp-api-endpoint">
+						<span class="tp-api-dot" aria-hidden="true"></span>
+						<code>POST /v1/notifications</code>
+					</span>
 				</div>
-				<label class="tp-live-label" for="tp-live-title">Title</label>
-				<input id="tp-live-title" class="tp-live-input" value={first.title} maxlength="80" autocomplete="off" required />
-				<pre class="tp-live-code"><code>{`POST /v1/notifications
-{
+
+				<div class="tp-api-body">
+					<div class="tp-api-presets" role="group" aria-label="Example notifications">
+						{PRESETS.map((preset, index) => (
+							<button
+								type="button"
+								data-title={preset.title}
+								data-body={preset.body}
+								data-category={preset.category}
+								aria-pressed={index === 0 ? "true" : "false"}
+							>
+								{preset.label}
+							</button>
+						))}
+					</div>
+
+					<label class="tp-api-label" for="tp-live-title">Title</label>
+					<input
+						id="tp-live-title"
+						class="tp-api-input"
+						value={first.title}
+						maxlength="80"
+						autocomplete="off"
+						required
+					/>
+
+					<pre class="tp-api-code"><code>{`{
   "userIds": ["user_42"],
+  "category": `}<span data-code-category>{JSON.stringify(first.category)}</span>{`,
   "payload": {
-    "title": `}<span data-code-title>{JSON.stringify(first.title)}</span>{`
+    "title": `}<span data-code-title>{JSON.stringify(first.title)}</span>{`,
+    "body": `}<span data-code-body>{JSON.stringify(first.body)}</span>{`
   }
 }`}</code></pre>
-				<button type="submit" class="tp-live-submit">Send notification</button>
-			</div>
-		</form>
 
-		<div class="tp-live-panel tp-live-app">
-			<div class="tp-live-bar">
-				<span class="tp-live-kicker">Your app · tab 1</span>
-				<tinypush-inbox data-tab="1"></tinypush-inbox>
-			</div>
-			<div class="tp-live-page" aria-hidden="true">
-				<span class="is-title"></span><span></span><span></span><span class="is-short"></span>
-			</div>
-		</div>
+					<div class="tp-api-status" aria-live="polite">
+						<span class="tp-api-hint" data-sync-hint>Switch tabs to see both stay in sync.</span>
+						<span class="tp-api-response" data-response role="status"></span>
+					</div>
 
-		<div class="tp-live-panel tp-live-other">
-			<div class="tp-live-bar">
-				<span class="tp-live-kicker">Your app · tab 2</span>
-				<tinypush-inbox data-tab="2" align="right"></tinypush-inbox>
+					<button type="submit" class="tp-api-submit" data-submit>
+						<span>Send notification</span>
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M5 12h14M13 6l6 6-6 6" />
+						</svg>
+					</button>
+				</div>
+			</form>
+
+			<!-- Right: Standalone browser window with real clickable tabs -->
+			<div class="tp-live-browser">
+				<div class="tp-browser-tabs" role="tablist" aria-label="Open browser tabs">
+					<button
+						type="button"
+						class="tp-browser-tab is-active"
+						role="tab"
+						id="tp-tab-btn-1"
+						aria-selected="true"
+						aria-controls="tp-tab-panel-1"
+						data-tab-switch="1"
+					>
+						<span class="tp-tab-favicon" aria-hidden="true"></span>
+						<span class="tp-tab-title" data-tab-label="1" data-base-title="Dashboard">(2) Dashboard</span>
+						<span class="tp-tab-count" data-tab-count="1" aria-label="unread">2</span>
+						<span class="tp-tab-close" aria-hidden="true">×</span>
+					</button>
+
+					<button
+						type="button"
+						class="tp-browser-tab"
+						role="tab"
+						id="tp-tab-btn-2"
+						aria-selected="false"
+						aria-controls="tp-tab-panel-2"
+						data-tab-switch="2"
+					>
+						<span class="tp-tab-favicon" aria-hidden="true"></span>
+						<span class="tp-tab-title" data-tab-label="2" data-base-title="Billing">(2) Billing</span>
+						<span class="tp-tab-count" data-tab-count="2" aria-label="unread">2</span>
+						<span class="tp-tab-close" aria-hidden="true">×</span>
+					</button>
+				</div>
+
+				<div class="tp-browser-bar">
+					<div class="tp-browser-nav-icons" aria-hidden="true">
+						<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+						<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+						<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" /><path d="M21 3v5h-5" /></svg>
+					</div>
+					<div class="tp-browser-url" data-browser-url>
+						<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<rect x="3" y="11" width="18" height="11" rx="2" />
+							<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+						</svg>
+						<span>app.example.com<strong data-url-path>/dashboard</strong></span>
+					</div>
+				</div>
+
+				<!-- Tab 1 viewport -->
+				<div class="tp-browser-view is-active" role="tabpanel" id="tp-tab-panel-1" aria-labelledby="tp-tab-btn-1" data-tab-panel="1">
+					<div class="tp-app-nav">
+						<span class="tp-app-brand">Acme App</span>
+						<span class="tp-app-route">/dashboard</span>
+						<div class="tp-app-actions">
+							<tinypush-inbox data-tab="1"></tinypush-inbox>
+							<span class="tp-app-avatar" aria-hidden="true">JM</span>
+						</div>
+					</div>
+					<div class="tp-app-body" aria-hidden="true">
+						<div class="tp-app-heading">Overview</div>
+						<div class="tp-app-stats">
+							<div class="tp-app-stat">
+								<span>Active users</span>
+								<strong>1,284</strong>
+							</div>
+							<div class="tp-app-stat">
+								<span>Monthly revenue</span>
+								<strong>$14,290</strong>
+							</div>
+						</div>
+						<div class="tp-app-list">
+							<div class="tp-app-row">
+								<span>Export customers.csv</span>
+								<span>38m ago</span>
+							</div>
+							<div class="tp-app-row">
+								<span>Expense #418 approved</span>
+								<span>2h ago</span>
+							</div>
+							<div class="tp-app-row">
+								<span>Webhook endpoint verified</span>
+								<span>Yesterday</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Tab 2 viewport -->
+				<div class="tp-browser-view" role="tabpanel" id="tp-tab-panel-2" aria-labelledby="tp-tab-btn-2" data-tab-panel="2" hidden>
+					<div class="tp-app-nav">
+						<span class="tp-app-brand">Acme App</span>
+						<span class="tp-app-route">/billing</span>
+						<div class="tp-app-actions">
+							<tinypush-inbox data-tab="2"></tinypush-inbox>
+							<span class="tp-app-avatar" aria-hidden="true">JM</span>
+						</div>
+					</div>
+					<div class="tp-app-body" aria-hidden="true">
+						<div class="tp-app-heading">Subscription</div>
+						<div class="tp-app-plan">
+							<div>
+								<strong>Pro Plan</strong>
+								<span>Renews Jan 14, 2027</span>
+							</div>
+							<span class="tp-app-price">$49/mo</span>
+						</div>
+						<div class="tp-app-list">
+							<div class="tp-app-row">
+								<span>Invoice #2049 · Paid</span>
+								<span>Dec 14</span>
+							</div>
+							<div class="tp-app-row">
+								<span>Invoice #2011 · Paid</span>
+								<span>Nov 14</span>
+							</div>
+						</div>
+					</div>
+				</div>
 			</div>
-			<div class="tp-live-page" aria-hidden="true">
-				<span class="is-title"></span><span class="is-short"></span>
-			</div>
-			<p class="tp-live-toast" data-toast role="status"></p>
 		</div>
 	</div>
+
 	<p class="tp-live-note">
-		This is the real <a href="/docs/sdk/inbox"><code>&lt;tinypush-inbox&gt;</code></a> on sample data. It runs in your browser, and nothing is sent.
+		Real <a href="/docs/sdk/inbox"><code>&lt;tinypush-inbox&gt;</code></a> running in your browser on sample data. Nothing is sent.
 	</p>
 </div>
 
@@ -81,7 +214,12 @@ const first = PRESETS[0];
 	import { defineInbox } from "@tinypush/inbox";
 	import { createDemoInbox, createDemoItem } from "../lib/demoInbox";
 
-	const TOAST_MS = 3500;
+	const TAB_PATHS: Record<string, string> = {
+		"1": "/dashboard",
+		"2": "/billing",
+	};
+
+	const randomId = () => `0195a8${Math.floor(0x100000 + Math.random() * 0xef0000).toString(16)}`;
 
 	// Called explicitly: a bare import of the package source is tree-shaken from
 	// the build, because its package.json only lists dist files as side effects.
@@ -91,19 +229,93 @@ const first = PRESETS[0];
 		const composer = root.querySelector<HTMLFormElement>("[data-composer]");
 		const input = root.querySelector<HTMLInputElement>("#tp-live-title");
 		const codeTitle = root.querySelector<HTMLElement>("[data-code-title]");
-		const toast = root.querySelector<HTMLElement>("[data-toast]");
+		const codeBody = root.querySelector<HTMLElement>("[data-code-body]");
+		const codeCategory = root.querySelector<HTMLElement>("[data-code-category]");
+		const responseEl = root.querySelector<HTMLElement>("[data-response]");
+		const hint = root.querySelector<HTMLElement>("[data-sync-hint]");
+		const urlPath = root.querySelector<HTMLElement>("[data-url-path]");
+		const browserEl = root.querySelector<HTMLElement>(".tp-live-browser");
+		const submitBtn = root.querySelector<HTMLButtonElement>("[data-submit]");
 		const presets = [...root.querySelectorAll<HTMLButtonElement>("[data-title]")];
-		if (!composer || !input || !codeTitle || !toast) return;
+		const tabBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-tab-switch]")];
+		const tabPanels = [...root.querySelectorAll<HTMLElement>("[data-tab-panel]")];
+		const tabCounts = [...root.querySelectorAll<HTMLElement>("[data-tab-count]")];
+		const tabLabels = [...root.querySelectorAll<HTMLElement>("[data-tab-label]")];
+		if (!composer || !input || !codeTitle || !codeBody || !codeCategory || !responseEl) return;
 
 		const demo = createDemoInbox([
 			createDemoItem("seed-1", { title: "Sam approved your expense", body: "Team dinner, $240." }, 4),
 			createDemoItem("seed-2", { title: "Your export is ready", body: "customers.csv has 1,204 rows." }, 38),
-			createDemoItem("seed-3", { title: "New sign-in from Firefox on Linux", body: "If this wasn't you, change your password." }, 190, true),
+			createDemoItem(
+				"seed-3",
+				{ title: "New sign-in from Firefox on Linux", body: "If this wasn't you, change your password." },
+				190,
+				true,
+			),
 		]);
+
 		for (const inbox of root.querySelectorAll("tinypush-inbox")) inbox.client = demo.createClient();
 
-		const showTitle = () => {
+		let lastUnread = 2;
+		const renderUnreadCounts = (unread: number) => {
+			const increased = unread > lastUnread;
+			lastUnread = unread;
+			for (const badge of tabCounts) {
+				badge.textContent = String(unread);
+				badge.hidden = unread <= 0;
+				if (increased) {
+					badge.classList.remove("is-pop");
+					void badge.offsetWidth;
+					badge.classList.add("is-pop");
+				}
+			}
+			for (const label of tabLabels) {
+				const base = label.dataset.baseTitle ?? "";
+				label.textContent = unread > 0 ? `(${unread}) ${base}` : base;
+			}
+		};
+
+		const syncClient = demo.createClient();
+		syncClient.inbox.counts().then((c) => renderUnreadCounts(c.unread));
+		syncClient.onCounts((c) => renderUnreadCounts(c.unread));
+
+		const openInboxIn = (tabId: string) => {
+			const panel = tabPanels.find((p) => p.dataset.tabPanel === tabId);
+			const inbox = panel?.querySelector("tinypush-inbox");
+			const trigger = inbox?.shadowRoot?.querySelector<HTMLButtonElement>(".trigger");
+			const isOpen = inbox?.shadowRoot?.querySelector(".panel, [role='dialog']") !== null;
+			if (trigger && !isOpen) trigger.click();
+		};
+
+		const activateTab = (tabId: string) => {
+			for (const btn of tabBtns) {
+				const active = btn.dataset.tabSwitch === tabId;
+				btn.classList.toggle("is-active", active);
+				btn.setAttribute("aria-selected", String(active));
+			}
+			for (const panel of tabPanels) {
+				const active = panel.dataset.tabPanel === tabId;
+				panel.classList.toggle("is-active", active);
+				panel.hidden = !active;
+			}
+			if (urlPath && TAB_PATHS[tabId]) urlPath.textContent = TAB_PATHS[tabId];
+			if (matchMedia("(min-width: 900px)").matches) {
+				requestAnimationFrame(() => openInboxIn(tabId));
+			}
+		};
+
+		for (const btn of tabBtns) {
+			btn.addEventListener("mousedown", (e) => e.stopPropagation());
+			btn.addEventListener("click", () => {
+				const id = btn.dataset.tabSwitch;
+				if (id) activateTab(id);
+			});
+		}
+
+		let currentBody = presets[0]?.dataset.body ?? "";
+		const syncCode = () => {
 			codeTitle.textContent = JSON.stringify(input.value);
+			codeBody.textContent = JSON.stringify(currentBody);
 		};
 		const selectPreset = (selected?: HTMLButtonElement) => {
 			for (const preset of presets) preset.setAttribute("aria-pressed", String(preset === selected));
@@ -112,40 +324,49 @@ const first = PRESETS[0];
 		for (const preset of presets) {
 			preset.addEventListener("click", () => {
 				input.value = preset.dataset.title ?? "";
+				currentBody = preset.dataset.body ?? "";
+				codeCategory.textContent = JSON.stringify(preset.dataset.category ?? "general");
 				selectPreset(preset);
-				showTitle();
+				syncCode();
 			});
 		}
 		input.addEventListener("input", () => {
 			selectPreset();
-			showTitle();
+			codeTitle.textContent = JSON.stringify(input.value);
 		});
 
-		// The popover closes on an outside mousedown. Keep it open while composing,
-		// so visitors see the notification land in the list.
+		let sendTimer = 0;
 		composer.addEventListener("mousedown", (e) => e.stopPropagation());
 		composer.addEventListener("submit", (e) => {
 			e.preventDefault();
 			const preset = presets.find((p) => p.getAttribute("aria-pressed") === "true");
-			demo.send({ title: input.value, body: preset?.dataset.body });
+			const payload = { title: input.value, body: preset?.dataset.body ?? currentBody };
+			const start = performance.now();
+
+			clearTimeout(sendTimer);
+			if (hint) hint.classList.add("is-hidden");
+			responseEl.textContent = "POST /v1/notifications · sending…";
+			responseEl.classList.add("is-shown", "is-pending");
+			if (submitBtn) submitBtn.disabled = true;
+
+			sendTimer = window.setTimeout(() => {
+				demo.send(payload);
+				const ms = Math.max(24, Math.round(performance.now() - start - 90 + Math.random() * 18));
+				responseEl.textContent = `201 Created · ${ms}ms · id: ${randomId()}`;
+				responseEl.classList.remove("is-pending");
+				if (submitBtn) submitBtn.disabled = false;
+				if (browserEl) {
+					browserEl.classList.remove("is-receiving");
+					void browserEl.offsetWidth;
+					browserEl.classList.add("is-receiving");
+				}
+			}, 120);
 		});
 
-		let hideToast = 0;
-		demo.onNotification((item) => {
-			toast.textContent = item.payload.title ?? "";
-			toast.classList.add("is-shown");
-			clearTimeout(hideToast);
-			hideToast = window.setTimeout(() => toast.classList.remove("is-shown"), TOAST_MS);
-		});
-
-		// Start with the first tab's inbox open. The element renders in a microtask.
-		if (matchMedia("(min-width: 900px)").matches)
-			requestAnimationFrame(() => {
-				root
-					.querySelector("tinypush-inbox[data-tab='1']")
-					?.shadowRoot?.querySelector<HTMLButtonElement>(".trigger")
-					?.click();
-			});
+		// Start with Tab 1's inbox open. The element renders in a microtask.
+		if (matchMedia("(min-width: 900px)").matches) {
+			requestAnimationFrame(() => openInboxIn("1"));
+		}
 	}
 
 	const demoRoot = document.querySelector<HTMLElement>("[data-live-demo]");
@@ -155,209 +376,682 @@ const first = PRESETS[0];
 <style>
 	.tp-live {
 		width: 100%;
-		max-width: 960px;
+		max-width: 100%;
 		text-align: left;
 	}
 
-	.tp-live-grid {
-		display: grid;
-		gap: 14px;
+	/* Sage stage wrapper grouping both panels as one demo */
+	.tp-live-stage {
 		padding: 14px;
 		background: var(--stage);
 		border-radius: 16px;
 	}
 
 	@media (min-width: 900px) {
-		.tp-live-grid {
-			grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
-			grid-template-rows: auto 1fr;
+		.tp-live-stage {
+			padding: 20px;
+		}
+	}
+
+	/* Two distinct, separated panels */
+	.tp-live-split {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 16px;
+		align-items: stretch;
+	}
+
+	@media (min-width: 900px) {
+		.tp-live-split {
+			grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
 			gap: 20px;
-			padding: 28px;
-		}
-
-		.tp-live-app {
-			grid-column: 2;
-			grid-row: 1 / span 2;
-			min-height: 500px;
 		}
 	}
 
-	.tp-live-panel {
-		position: relative;
-		background: var(--card);
-		border: 1px solid var(--stage-edge);
-		border-radius: 12px;
-		box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+	/* Left: standalone dark API card (always dark for contrast) */
+	.tp-live-api {
+		display: flex;
+		flex-direction: column;
+		background: #0f0f11;
+		color: #f4f4f5;
+		border: 1px solid rgb(255 255 255 / 0.1);
+		border-radius: 10px;
+		box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45);
+		overflow: hidden;
 	}
 
-	/* Above the panels below it, so an open inbox covers them. */
-	.tp-live-app {
-		z-index: 2;
+	:global(:root[data-theme="dark"]) .tp-live-api {
+		background: #111113;
+		border-color: rgb(255 255 255 / 0.14);
 	}
 
-	.tp-live-other {
-		min-height: 128px;
-		z-index: 1;
-	}
-
-	.tp-live-bar {
+	.tp-api-bar {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		min-height: 48px;
-		padding: 4px 10px 4px 16px;
-		border-bottom: 1px solid var(--border);
+		min-height: 44px;
+		padding: 0 18px;
+		background: #17171a;
+		border-bottom: 1px solid rgb(255 255 255 / 0.08);
 	}
 
-	.tp-live-kicker {
-		font-size: 13px;
-		font-weight: 500;
-		color: var(--text-secondary);
+	:global(:root[data-theme="dark"]) .tp-api-bar {
+		background: #1a1a1f;
 	}
 
-	.tp-live-body {
-		padding: 16px;
+	.tp-api-endpoint {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: #d4d4d8;
 	}
 
-	.tp-live-presets {
+	.tp-api-dot {
+		position: relative;
+		width: 7px;
+		height: 7px;
+		border-radius: 999px;
+		background: var(--accent);
+	}
+
+	.tp-api-dot::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--accent);
+		animation: tp-api-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+	}
+
+	@keyframes tp-api-ping {
+		70%,
+		100% {
+			transform: scale(2.4);
+			opacity: 0;
+		}
+	}
+
+	.tp-api-body {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		padding: 18px;
+	}
+
+	.tp-api-presets {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
 		margin-bottom: 14px;
 	}
 
-	.tp-live-presets button {
-		padding: 5px 11px;
-		font-size: 13px;
-		color: var(--text-secondary);
+	.tp-api-presets button {
+		padding: 4px 10px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: #a1a1aa;
 		background: transparent;
-		border: 1px solid var(--border-strong);
-		border-radius: 999px;
+		border: 1px solid rgb(255 255 255 / 0.12);
+		border-radius: 5px;
 		cursor: pointer;
+		transition:
+			color 140ms ease,
+			background-color 140ms ease,
+			border-color 140ms ease;
 	}
 
-	.tp-live-presets button[aria-pressed="true"] {
-		color: var(--accent-muted);
-		background: var(--accent-tint);
-		border-color: rgb(255 103 0 / 0.4);
+	.tp-api-presets button:hover {
+		color: #fafafa;
+		background: rgb(255 255 255 / 0.06);
 	}
 
-	.tp-live-label {
+	.tp-api-presets button[aria-pressed="true"] {
+		color: #ff8a3d;
+		background: rgb(255 103 0 / 0.14);
+		border-color: rgb(255 103 0 / 0.45);
+	}
+
+	.tp-api-label {
 		display: block;
 		margin-bottom: 6px;
-		font-size: 13px;
-		color: var(--text-secondary);
+		font-size: 12px;
+		font-weight: 500;
+		color: #a1a1aa;
 	}
 
-	.tp-live-input {
+	.tp-api-input {
 		width: 100%;
-		height: 40px;
+		height: 38px;
 		padding: 0 12px;
 		font: inherit;
 		/* 16px keeps iOS from zooming in on focus. */
 		font-size: 16px;
-		color: var(--text);
-		background: var(--bg);
-		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		color: #fafafa;
+		background: #17171a;
+		border: 1px solid rgb(255 255 255 / 0.14);
+		border-radius: 6px;
+		transition: border-color 140ms ease;
 	}
 
-	.tp-live-code {
-		margin: 12px 0;
-		padding: 12px;
+	.tp-api-input:focus {
+		outline: none;
+		border-color: var(--accent);
+	}
+
+	@media (min-width: 640px) {
+		.tp-api-input {
+			font-size: 14px;
+		}
+	}
+
+	.tp-api-code {
+		margin: 14px 0 0;
+		padding: 14px;
 		overflow-x: auto;
 		font-family: var(--font-mono);
-		font-size: 12px;
+		font-size: 11.5px;
 		line-height: 1.6;
-		color: var(--text-secondary);
-		background: var(--surface-elevated);
-		border: 1px solid var(--border);
-		border-radius: 8px;
+		color: #d4d4d8;
+		background: #17171a;
+		border: 1px solid rgb(255 255 255 / 0.08);
+		border-radius: 6px;
 	}
 
-	.tp-live-code span {
-		color: var(--success);
+	.tp-api-code span {
+		color: #4ade80;
 	}
 
-	.tp-live-submit {
-		width: 100%;
-		height: 42px;
-		font-size: 15px;
-		font-weight: 500;
-		color: var(--on-dark);
-		background: var(--dark);
-		border: 0;
-		border-radius: 8px;
-		cursor: pointer;
+	.tp-api-status {
+		position: relative;
+		display: flex;
+		align-items: center;
+		min-height: 22px;
+		margin: 0 0 12px;
+		margin-top: auto;
+		padding-top: 14px;
 	}
 
-	.tp-live-submit:hover {
-		background: var(--dark-hover);
+	.tp-api-hint {
+		font-size: 12px;
+		color: #71717a;
+		transition: opacity 150ms ease;
 	}
 
-	.tp-live-presets button:focus-visible,
-	.tp-live-input:focus-visible,
-	.tp-live-submit:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+	.tp-api-hint.is-hidden {
+		opacity: 0;
 	}
 
-	.tp-live-page {
-		display: grid;
-		gap: 10px;
-		padding: 20px 16px;
-	}
-
-	.tp-live-page span {
-		height: 10px;
-		background: var(--surface);
-		border-radius: 5px;
-	}
-
-	.tp-live-page .is-title {
-		width: 40%;
-		height: 16px;
-	}
-
-	.tp-live-page .is-short {
-		width: 65%;
-	}
-
-	.tp-live-toast {
+	.tp-api-response {
 		position: absolute;
-		right: 12px;
-		bottom: 12px;
-		max-width: calc(100% - 24px);
-		margin: 0;
-		padding: 9px 14px;
+		left: 0;
+		right: 0;
+		bottom: 0;
 		overflow: hidden;
-		font-size: 13px;
-		font-weight: 500;
+		font-family: var(--font-mono);
+		font-size: 11.5px;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		color: var(--on-dark);
-		background: var(--dark);
-		border-radius: 8px;
+		color: #4ade80;
 		opacity: 0;
-		transform: translateY(6px);
+		transform: translateY(3px);
+		pointer-events: none;
 		transition:
-			opacity 180ms ease,
-			transform 180ms ease;
+			opacity 160ms ease,
+			transform 160ms ease;
 	}
 
-	.tp-live-toast.is-shown {
+	.tp-api-response.is-shown {
 		opacity: 1;
 		transform: none;
 	}
 
+	.tp-api-response.is-pending {
+		color: #ff8a3d;
+	}
+
+	.tp-api-submit {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		width: 100%;
+		height: 40px;
+		font-size: 14px;
+		font-weight: 500;
+		color: #0a0a0a;
+		background: #fafafa;
+		border: 0;
+		border-radius: 6px;
+		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			transform 120ms ease,
+			opacity 150ms ease;
+	}
+
+	.tp-api-submit svg {
+		transition: transform 180ms var(--ease);
+	}
+
+	.tp-api-submit:hover {
+		background: var(--accent);
+	}
+
+	.tp-api-submit:hover svg {
+		transform: translateX(3px);
+	}
+
+	.tp-api-submit:active:not(:disabled) {
+		transform: scale(0.985);
+	}
+
+	.tp-api-submit:disabled {
+		opacity: 0.7;
+		cursor: wait;
+	}
+
+	.tp-api-presets button:focus-visible,
+	.tp-api-submit:focus-visible,
+	.tp-browser-tab:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
+	}
+
+	/* Right: standalone browser window */
+	.tp-live-browser {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		min-height: 510px;
+		background: var(--card);
+		border: 1px solid var(--border-strong);
+		border-radius: 10px;
+		box-shadow:
+			0 18px 40px -24px rgb(0 0 0 / 0.16),
+			0 2px 6px -2px rgb(0 0 0 / 0.05);
+	}
+
+	/* Orange pulse beam sweeps across the top edge when a notification lands */
+	.tp-live-browser::before {
+		content: "";
+		position: absolute;
+		top: -1px;
+		left: 10px;
+		right: 10px;
+		height: 2px;
+		border-radius: 999px;
+		background: linear-gradient(90deg, transparent, var(--accent), transparent);
+		opacity: 0;
+		transform: scaleX(0.2);
+		transform-origin: left center;
+		pointer-events: none;
+		z-index: 4;
+	}
+
+	.tp-live-browser.is-receiving::before {
+		animation: tp-receive-beam 560ms var(--ease) both;
+	}
+
+	@keyframes tp-receive-beam {
+		0% {
+			opacity: 0;
+			transform: scaleX(0.15) translateX(0);
+		}
+		25% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			transform: scaleX(0.85) translateX(18%);
+		}
+	}
+
+	@media (max-width: 899px) {
+		.tp-live-browser {
+			min-height: 260px;
+		}
+	}
+
+	:global(:root[data-theme="dark"]) .tp-live-browser {
+		box-shadow: 0 20px 48px -24px rgb(0 0 0 / 0.6);
+	}
+
+	.tp-browser-tabs {
+		display: flex;
+		align-items: flex-end;
+		gap: 4px;
+		padding: 8px 10px 0;
+		background: var(--surface);
+		border-bottom: 1px solid var(--border-strong);
+		border-radius: 9px 9px 0 0;
+	}
+
+	.tp-browser-tab {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		height: 34px;
+		max-width: 220px;
+		padding: 0 10px 0 12px;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--text-muted);
+		background: transparent;
+		border: 1px solid transparent;
+		border-bottom: 0;
+		border-radius: 7px 7px 0 0;
+		cursor: pointer;
+		transition:
+			color 140ms ease,
+			background-color 140ms ease;
+	}
+
+	.tp-browser-tab:hover:not(.is-active) {
+		color: var(--text-secondary);
+		background: rgb(var(--ink) / 0.045);
+	}
+
+	.tp-browser-tab.is-active {
+		margin-bottom: -1px;
+		padding-bottom: 1px;
+		color: var(--text);
+		background: var(--card);
+		border-color: var(--border-strong);
+		border-bottom-color: var(--card);
+	}
+
+	.tp-tab-favicon {
+		width: 8px;
+		height: 8px;
+		border-radius: 999px;
+		background: var(--border-strong);
+		flex-shrink: 0;
+	}
+
+	.tp-browser-tab.is-active .tp-tab-favicon {
+		background: var(--accent);
+	}
+
+	.tp-tab-title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.tp-tab-count {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 17px;
+		height: 17px;
+		padding: 0 4px;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-weight: 500;
+		line-height: 1;
+		color: #0a0a0a;
+		background: var(--accent);
+		border-radius: 999px;
+	}
+
+	.tp-tab-count.is-pop {
+		animation: tp-badge-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	@keyframes tp-badge-pop {
+		0% {
+			transform: scale(1);
+		}
+		50% {
+			transform: scale(1.32);
+		}
+		100% {
+			transform: scale(1);
+		}
+	}
+
+	.tp-tab-count[hidden] {
+		display: none;
+	}
+
+	.tp-tab-close {
+		margin-left: 2px;
+		font-size: 14px;
+		line-height: 1;
+		color: var(--text-faint);
+	}
+
+	.tp-browser-bar {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 8px 12px;
+		background: var(--card);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.tp-browser-nav-icons {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--text-faint);
+		flex-shrink: 0;
+	}
+
+	.tp-browser-url {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		flex: 1;
+		min-width: 0;
+		height: 28px;
+		padding: 0 10px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--text-faint);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 5px;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	.tp-browser-url strong {
+		font-weight: 500;
+		color: var(--text-secondary);
+	}
+
+	.tp-browser-view {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		background: var(--surface-elevated);
+		border-radius: 0 0 9px 9px;
+	}
+
+	.tp-browser-view.is-active {
+		animation: tp-panel-in 200ms var(--ease);
+	}
+
+	@keyframes tp-panel-in {
+		from {
+			opacity: 0.4;
+			transform: translateY(3px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	.tp-browser-view[hidden] {
+		display: none;
+	}
+
+	.tp-app-nav {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 48px;
+		padding: 4px 14px 4px 18px;
+		background: var(--card);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.tp-app-brand {
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		color: var(--text);
+	}
+
+	.tp-app-route {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--text-faint);
+	}
+
+	.tp-app-actions {
+		margin-left: auto;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.tp-app-avatar {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 28px;
+		height: 28px;
+		font-size: 11px;
+		font-weight: 600;
+		color: var(--text-secondary);
+		background: var(--surface);
+		border: 1px solid var(--border-strong);
+		border-radius: 999px;
+		flex-shrink: 0;
+	}
+
+	/* Quiet mini-app views behind the open inbox popover */
+	.tp-app-body {
+		padding: 20px 18px;
+		display: grid;
+		gap: 14px;
+		opacity: 0.72;
+	}
+
+	.tp-app-heading {
+		font-size: 14px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		color: var(--text);
+	}
+
+	.tp-app-stats {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+
+	.tp-app-stat {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 12px 14px;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+	}
+
+	.tp-app-stat span {
+		font-size: 11px;
+		color: var(--text-muted);
+	}
+
+	.tp-app-stat strong {
+		font-family: var(--font-display);
+		font-size: 18px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		color: var(--text);
+	}
+
+	.tp-app-plan {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 14px;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+	}
+
+	.tp-app-plan strong {
+		display: block;
+		font-size: 13px;
+		color: var(--text);
+	}
+
+	.tp-app-plan span {
+		font-size: 11px;
+		color: var(--text-muted);
+	}
+
+	.tp-app-price {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--text) !important;
+	}
+
+	.tp-app-list {
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		overflow: hidden;
+	}
+
+	.tp-app-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 10px 14px;
+		font-size: 12px;
+		color: var(--text-secondary);
+	}
+
+	.tp-app-row + .tp-app-row {
+		border-top: 1px solid var(--border);
+	}
+
+	.tp-app-row span:last-child {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--text-faint);
+		white-space: nowrap;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.tp-live-toast {
+		.tp-api-response,
+		.tp-api-hint,
+		.tp-api-submit,
+		.tp-api-submit svg {
 			transition: none;
+		}
+		.tp-tab-count.is-pop,
+		.tp-api-dot::after,
+		.tp-live-browser.is-receiving::before,
+		.tp-browser-view.is-active {
+			animation: none;
 		}
 	}
 
 	.tp-live-note {
-		margin: 14px 0 0;
+		margin: 16px 0 0;
 		font-size: 13px;
 		text-align: center;
 		color: var(--text-muted);
@@ -378,11 +1072,11 @@ const first = PRESETS[0];
 		/* Reserves the bell's space until the script loads. */
 		min-width: 38px;
 		min-height: 38px;
-		--tp-width: min(380px, calc(100vw - 82px));
+		--tp-width: min(380px, calc(100vw - 64px));
 		--tp-accent: var(--accent-muted);
 		--tp-badge-bg: var(--accent);
 		--tp-badge-fg: #0a0a0a;
-		--tp-max-height: 420px;
+		--tp-max-height: 390px;
 	}
 
 	:global(:root[data-theme="dark"]) tinypush-inbox {
