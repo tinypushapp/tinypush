@@ -89,19 +89,22 @@ const isHome = Astro.url.pathname === "/";
 
 		<div class="tp-footer-bottom">
 			<span>© 2026 tinypush</span>
-			{isHome && (
-				<div class="tp-footer-badges">
-					<a href="https://launchaf.com/" target="_blank" rel="noopener" data-launchaf-badge="true">
-						<img src="/launchaf-badge.svg" alt="Featured on LaunchAF" width="142" height="18" />
-					</a>
-					<a href="https://findly.tools/tinypush?utm_source=tinypush&utm_medium=badge" target="_blank" rel="noopener noreferrer">
-						<img src="https://findly.tools/badges/findly-tools-badge-dark.svg" alt="Featured on Findly.tools" width="115" height="36" loading="lazy" />
-					</a>
-					<a href="https://twelve.tools" target="_blank" rel="noopener">Featured on Twelve Tools</a>
-				</div>
-			)}
 			<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
 		</div>
+
+		{/* Directory listings depend on these staying visible: LaunchAF and Findly need an image, Twelve Tools accepts a link */}
+		{isHome && (
+			<div class="tp-footer-badges">
+				<span>Featured on</span>
+				<a href="https://launchaf.com/" target="_blank" rel="noopener" data-launchaf-badge="true">
+					<img src="/launchaf-badge.svg" alt="Featured on LaunchAF" width="60" height="16" />
+				</a>
+				<a href="https://findly.tools/tinypush?utm_source=tinypush&utm_medium=badge" target="_blank" rel="noopener noreferrer">
+					<img src="https://findly.tools/badges/findly-tools-badge-dark.svg" alt="Featured on Findly.tools" width="88" height="28" />
+				</a>
+				<a href="https://twelve.tools" target="_blank" rel="noopener">Twelve Tools</a>
+			</div>
+		)}
 	</div>
 </footer>
 
@@ -231,9 +234,29 @@ const isHome = Astro.url.pathname === "/";
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 16px;
+		justify-content: center;
+		gap: 4px 12px;
+		margin-top: 24px;
+		padding-top: 16px;
+		border-top: 1px solid rgb(255 255 255 / 0.08);
+		font-size: 12px;
+		color: rgb(255 255 255 / 0.4);
 	}
 
+	.tp-footer-badges a {
+		display: flex;
+		font-family: system-ui, -apple-system, sans-serif;
+		font-weight: 700;
+		color: rgb(255 255 255 / 0.55);
+	}
+
+	@media (min-width: 640px) {
+		.tp-footer-badges {
+			column-gap: 20px;
+		}
+	}
+
+	.tp-footer-badges a:hover,
 	.tp-footer-bottom a:hover {
 		color: #fff;
 	}

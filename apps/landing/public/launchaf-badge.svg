@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="142" height="18" viewBox="0 0 142 18" role="img" aria-label="Featured on LaunchAF">
-  <g transform="scale(.5625)"><rect width="32" height="32" rx="10" fill="#8c8c8c"/><path d="M14.4 12.6L9.3 13.3L7.4 19.6L13.1 17.4ZM19.1 19L18.8 24.3L12.7 26L14.8 20Z" fill="#e2e2e2"/><path d="M13.1 18.9C12.8 13.9 18.1 7.3 25.5 6.5C25.1 14.1 18.9 20 14.3 20.1Z" fill="#fff"/><circle cx="20.8" cy="11.5" r="2.2" fill="#8c8c8c"/><path d="M10.8 21.5L8.7 23.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="6.5" cy="26" r="1.5" fill="#e2e2e2"/></g>
-  <text x="24" y="13" fill="#8c8c8c" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="12" textLength="117">Featured on <tspan font-weight="600">LaunchAF</tspan></text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="16" viewBox="0 0 60 16" role="img" aria-label="Featured on LaunchAF"><text x="0" y="12" fill="#fff" fill-opacity=".55" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" textLength="59">LaunchAF</text></svg>
