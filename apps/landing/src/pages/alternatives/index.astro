@@ -1,0 +1,75 @@
+---
+import { getCollection } from "astro:content";
+import PostClosingCta from "../../components/blog/PostClosingCta.astro";
+import Prose from "../../components/Prose.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
+
+const pages = (await getCollection("alternatives")).sort(
+	(a, b) => a.data.order - b.data.order,
+);
+
+const schema = [
+	{
+		"@context": "https://schema.org",
+		"@type": "ItemList",
+		name: "tinypush compared with other notification services",
+		itemListElement: pages.map((p, i) => ({
+			"@type": "ListItem",
+			position: i + 1,
+			name: p.data.metaTitle,
+			url: new URL(`/alternatives/${p.id}/`, Astro.site).href,
+		})),
+	},
+];
+---
+
+<PageLayout
+	title="Knock vs Novu vs tinypush: Notification APIs Compared"
+	description="Knock, Novu and tinypush side by side: channels, workflows, self-hosting and price. See which one fits if you need an in-app notification inbox."
+	eyebrow="Alternatives"
+	heading="Knock vs Novu vs tinypush"
+	lede="Three ways to add notifications to your product. Two are platforms for every channel. Ours is only an inbox and web push."
+	schema={schema}
+>
+	<Prose>
+		<h2>Which one should you use?</h2>
+		<ul>
+			<li><strong>Knock</strong> if you want a managed service for email, SMS, push, chat and in-app, with a workflow builder your whole team can use, and $250 a month is fine.</li>
+			<li><strong>Novu</strong> if you want the same range of channels in an open-source project, and are happy to use its cloud or run MongoDB and Redis.</li>
+			<li><strong>tinypush</strong> if you need a notification bell and web push in a web app, and nothing else. It is open source and runs on Node.js and Postgres.</li>
+		</ul>
+
+		<h2>Side by side</h2>
+		<table>
+			<thead>
+				<tr><th></th><th>tinypush</th><th>Knock</th><th>Novu</th></tr>
+			</thead>
+			<tbody>
+				<tr><td>In-app inbox</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+				<tr><td>Web push</td><td>Built in</td><td>Through FCM</td><td>Through a provider such as FCM</td></tr>
+				<tr><td>Email, SMS, chat</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+				<tr><td>Workflows and digests</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+				<tr><td>User preferences</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+				<tr><td>Open source</td><td>Yes, MIT</td><td>No, only the client SDKs</td><td>Yes, MIT core</td></tr>
+				<tr><td>Self-hosting</td><td>Node.js, Postgres</td><td>Not offered</td><td>MongoDB, Redis, S3 storage</td></tr>
+				<tr><td>Free plan, per month</td><td>25,000 notifications</td><td>10,000 messages</td><td>10,000 workflow runs</td></tr>
+				<tr><td>First paid plan</td><td>$19</td><td>$250</td><td>$30</td></tr>
+				<tr><td>250,000 in-app a month</td><td>$19</td><td>$1,250</td><td>$250</td></tr>
+			</tbody>
+		</table>
+		<p>Prices are monthly list prices for in-app notifications only. Each page below shows the sums, the sources and the date we checked them.</p>
+
+		<h2>In detail</h2>
+		{pages.map((p) => (
+			<>
+				<h3><a href={`/alternatives/${p.id}/`}>tinypush vs {p.data.competitor}</a></h3>
+				<p>{p.data.cardSummary}</p>
+			</>
+		))}
+
+		<h2>What about building it yourself?</h2>
+		<p>A table of notifications and a bell takes an afternoon. The rest takes longer: live updates in every open tab, catching up after a dropped connection, unread counts that agree across tabs, web push keys, and cleaning up expired subscriptions. We wrote up <a href="/blog/react-notification-inbox-sse/">how to build a React inbox on Server-Sent Events</a> if you'd like to try it, and tinypush is what you get if you'd rather not.</p>
+	</Prose>
+
+	<PostClosingCta />
+</PageLayout>

@@ -1,0 +1,152 @@
+---
+competitor: Knock
+metaTitle: "Open-Source Knock Alternative for In-App Notifications"
+metaDescription: "tinypush vs Knock: pricing, features and setup compared. An open-source in-app inbox with web push, free up to 25,000 notifications a month, then $19."
+heading: A Knock alternative for apps that only need an inbox
+summary: Knock runs notification workflows across email, SMS, push, chat and in-app. tinypush does the in-app inbox and web push, is open source, and starts paid plans at $19 a month instead of $250.
+cardSummary: Open source, self-hostable and $19 a month instead of $250, if in-app and web push are all you need.
+order: 1
+lastChecked: 2026-12-24
+sources:
+  - label: Knock pricing
+    url: https://knock.app/pricing
+  - label: Knock in-app feeds
+    url: https://docs.knock.app/in-app-ui/feeds/overview
+  - label: Knock web and mobile push with FCM
+    url: https://docs.knock.app/integrations/push/firebase
+  - label: Knock client authentication
+    url: https://docs.knock.app/in-app-ui/security-and-authentication
+faqs:
+  - q: Is there an open-source alternative to Knock?
+    a: Yes. tinypush is MIT licensed and covers in-app notifications and web push. If you also need email, SMS or workflows from an open-source tool, look at Novu.
+  - q: Is tinypush cheaper than Knock?
+    a: For in-app notifications, yes, at list prices. 250,000 in-app messages a month cost $19 on tinypush Pro. On Knock Starter they come to $1,250, which is $250 plus 200,000 extra messages at $0.005 each. Knock offers volume discounts on Enterprise.
+  - q: Can I use tinypush for in-app and keep another service for email?
+    a: Yes. Call tinypush for the inbox and your email provider, such as Postmark, Resend or Amazon SES, for email, from the same place in your code. tinypush won't hold back an email because the user already read the notification, so add that check yourself if you need it.
+  - q: Can I self-host Knock?
+    a: Knock is a managed service and its pricing page lists no self-hosted plan. tinypush can run on your own server with Node.js and Postgres, without usage limits.
+  - q: Does tinypush work with React?
+    a: Yes. @tinypush/react has hooks and a ready-made Inbox component for React 18 and 19, including Next.js. For other frameworks there is a web component and a plain JavaScript client. There are no iOS, Android or React Native components.
+---
+import CodeBlock from "../../components/CodeBlock.astro";
+import { BROWSER_INBOX, TOKEN_NODE } from "../../lib/snippets";
+
+**The short answer:** pick Knock if you send across several channels, or if people outside engineering edit your notifications. Pick tinypush if you want a bell, a live inbox and browser push in your web app, and would rather not pay for or learn a workflow engine to get them.
+
+## tinypush vs Knock at a glance
+
+| | tinypush | Knock |
+| --- | --- | --- |
+| Channels | In-app, web push | In-app, email, SMS, push, chat |
+| Workflow builder, batching, delays | No | Yes |
+| User preferences | No | Yes |
+| Ready-made inbox | Web component, React | React, React Native, iOS, Android |
+| Build your own UI | Yes | Yes |
+| Web push | Built in | Through Firebase (FCM) |
+| Live updates | Server-Sent Events | WebSocket |
+| Open source | Yes, MIT | No, only the client SDKs |
+| Self-hosting | Yes, free | Not offered on the pricing page |
+| Free plan | 25,000 notifications a month | 10,000 messages a month |
+| First paid plan | $19 a month for 250,000 | $250 a month for 50,000 |
+| Inbox history | 14 to 365 days by plan, unlimited self-hosted | Unlimited |
+| SOC 2 Type 2 | No | Yes |
+
+## When Knock is the better choice
+
+tinypush leaves things out on purpose. Stay with Knock, or choose it, if you need any of these:
+
+- **More channels.** One trigger that reaches email, SMS, Slack or a native mobile app.
+- **Logic between channels.** "Email them only if they haven't read it in an hour" is a workflow. tinypush has none.
+- **Batching.** Turning 12 comments into a single "12 new comments" notification.
+- **Editing without a deploy.** Knock has a template editor. With tinypush, the text lives in your code.
+- **Preferences.** Knock stores what each user opted out of. With tinypush, you check that before you send.
+- **Compliance paperwork.** Knock has SOC 2 Type 2, and offers a HIPAA BAA on Enterprise.
+
+## When tinypush is the better choice
+
+- **You only need in-app and web push.** You make one API call and add one element to your page. There is no workflow to create, publish or keep in sync between environments.
+- **You want to own it.** The whole service is on [GitHub](https://github.com/tinypushapp/tinypush) under the MIT license. It runs on Node.js and Postgres, with no Redis.
+- **You're between free and $250.** This is where most small products sit: too big for a free plan, too small for $3,000 a year.
+- **You want web push without Firebase.** tinypush creates the keys for each project and sends straight to the browser's push service.
+
+## What Knock and tinypush cost
+
+Knock counts a message for each user on each channel, so an in-app message and an email are two. tinypush counts a notification for each user, and adding web push costs nothing extra. For in-app messages only, at monthly list prices:
+
+| In-app notifications a month | tinypush | Knock |
+| --- | --- | --- |
+| 10,000 | $0 | $0 |
+| 25,000 | $0 | $250 |
+| 250,000 | $19 | $1,250 |
+| 1,000,000 | $59 | $5,000 |
+
+Knock's figures are the Starter plan: $250 with 50,000 messages, then $0.005 for each extra one. Enterprise pricing is negotiated and will be lower per message at high volume. You also get far more than an inbox for that money, so the comparison is only fair if an inbox is what you came for.
+
+tinypush plans also limit how many browsers can be connected at once: 250 on Hobby, 2,500 on Pro and 10,000 on Scale. See [pricing](/pricing/) for everything that's included.
+
+## How sending differs
+
+In Knock, you design a workflow in the dashboard or the CLI, give it a key, then trigger that key with data. A template turns the data into a message.
+
+In tinypush, the message is the request. You send the title, body and link, or any JSON up to 16 KB, and that is what your user sees. It is [saved to Postgres first](/docs/concepts/) and then pushed to every open tab. A tab that was offline catches up when it reconnects.
+
+That's less to set up, but it also means a wording change is a code change.
+
+## How to migrate from Knock to tinypush
+
+For an in-app feed this is usually a small change, because both use your own user ids.
+
+| In Knock | In tinypush |
+| --- | --- |
+| Workflow key | `category` |
+| `recipients` | `userIds`, up to 1,000 per call |
+| `data` and a template | `payload` with `title`, `body` and `url` |
+| Identifying users | Not needed. Any id works |
+| Environments | One project for each environment |
+| Tenants | No equivalent. Put the tenant in the id, such as `acme:user_42` |
+| Signed user token | A token endpoint, shown below |
+| `KnockFeedProvider` and feed components | `<tinypush-inbox>` or `<Inbox />` |
+
+### 1. Replace the trigger
+
+Before, with Knock:
+
+```js
+await knock.workflows.trigger("new-comment", {
+  recipients: ["user_42"],
+  data: { author: "Priya", postId: 7 },
+});
+```
+
+After, with tinypush:
+
+```js
+import { createTinyPush } from "@tinypush/node";
+
+const tinypush = createTinyPush(); // reads TINYPUSH_API_KEY
+
+await tinypush.send({
+  userIds: ["user_42"],
+  category: "new-comment",
+  payload: {
+    title: "Priya commented on your post",
+    url: "/posts/7",
+  },
+});
+```
+
+### 2. Add a token endpoint
+
+The browser never gets your API key. It asks your backend for a short-lived token for the signed-in user:
+
+<CodeBlock snippet={TOKEN_NODE} />
+
+### 3. Swap the feed component
+
+<CodeBlock snippet={BROWSER_INBOX} />
+
+In React, use [`<Inbox />` or the hooks](/docs/sdk/react/) instead.
+
+### 4. Run both for a while
+
+There is no importer for old notifications. Most teams don't need one: send to both services for a week or two, then switch the bell over once the tinypush inbox has recent history. If you use Knock for email as well, move only the in-app step and leave the rest where it is.
