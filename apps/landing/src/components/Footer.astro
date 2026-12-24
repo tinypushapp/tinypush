@@ -90,9 +90,14 @@ const isHome = Astro.url.pathname === "/";
 		<div class="tp-footer-bottom">
 			<span>© 2026 tinypush</span>
 			{isHome && (
-				<a href="https://launchaf.com/" target="_blank" rel="noopener" data-launchaf-badge="true">
-					<img src="/launchaf-badge.svg" alt="Featured on LaunchAF" width="142" height="18" />
-				</a>
+				<div class="tp-footer-badges">
+					<a href="https://launchaf.com/" target="_blank" rel="noopener" data-launchaf-badge="true">
+						<img src="/launchaf-badge.svg" alt="Featured on LaunchAF" width="142" height="18" />
+					</a>
+					<a href="https://findly.tools/tinypush?utm_source=tinypush&utm_medium=badge" target="_blank" rel="noopener noreferrer">
+						<img src="https://findly.tools/badges/findly-tools-badge-dark.svg" alt="Featured on Findly.tools" width="115" height="36" loading="lazy" />
+					</a>
+				</div>
 			)}
 			<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
 		</div>
@@ -212,12 +217,20 @@ const isHome = Astro.url.pathname === "/";
 	.tp-footer-bottom {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		justify-content: space-between;
 		gap: 12px;
 		padding-top: 24px;
 		border-top: 1px solid rgb(255 255 255 / 0.08);
 		font-size: 13px;
 		color: rgb(255 255 255 / 0.4);
+	}
+
+	.tp-footer-badges {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 16px;
 	}
 
 	.tp-footer-bottom a:hover {
