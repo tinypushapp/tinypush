@@ -49,6 +49,8 @@ const COLUMNS: { heading: string; links: FooterLink[] }[] = [
 		],
 	},
 ];
+
+const isHome = Astro.url.pathname === "/";
 ---
 
 <footer class="tp-footer">
@@ -87,6 +89,11 @@ const COLUMNS: { heading: string; links: FooterLink[] }[] = [
 
 		<div class="tp-footer-bottom">
 			<span>© 2026 tinypush</span>
+			{isHome && (
+				<a href="https://launchaf.com/" target="_blank" rel="noopener" data-launchaf-badge="true">
+					<img src="/launchaf-badge.svg" alt="Featured on LaunchAF" width="142" height="18" />
+				</a>
+			)}
 			<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
 		</div>
 	</div>
