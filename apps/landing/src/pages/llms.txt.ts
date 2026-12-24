@@ -36,6 +36,9 @@ Key facts:
 - [Alerts from scripts and servers](${url("/docs/alerts/")}): cron, uptime, job and error alerts
 - [API reference](${API_DOCS_URL}): every integration endpoint
 - [Use cases](${url("/use-cases/")}): in-app notification center, order updates, AI agent approvals, Stripe alerts, cron and backup failures
+- [tinypush vs Knock vs Novu](${url("/alternatives/")}): channels, self-hosting and pricing side by side
+- [Knock alternative](${url("/alternatives/knock/")}): when to choose either, costs by volume, and how to migrate
+- [Novu alternative](${url("/alternatives/novu/")}): self-hosting requirements, costs by volume, and how to migrate
 - [Pricing](${url("/pricing/")}): hosted plans from $0/month and free self-hosting
 - [Changelog](${url("/changelog/")}): release notes
 - [About](${url("/about/")}): the team and why tinypush exists

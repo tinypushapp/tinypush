@@ -1,0 +1,118 @@
+---
+import { getCollection, render } from "astro:content";
+import PostClosingCta from "../../components/blog/PostClosingCta.astro";
+import Prose from "../../components/Prose.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
+import { formatDate } from "../../lib/date";
+
+export async function getStaticPaths() {
+	const pages = await getCollection("alternatives");
+	return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { data } = page;
+const { Content } = await render(page);
+const others = (await getCollection("alternatives")).filter(
+	(p) => p.id !== page.id,
+);
+const pageUrl = new URL(`/alternatives/${page.id}/`, Astro.site).href;
+const checkedIso = data.lastChecked.toISOString().slice(0, 10);
+
+const schema = [
+	{
+		"@context": "https://schema.org",
+		"@type": "WebPage",
+		name: data.metaTitle,
+		description: data.metaDescription,
+		url: pageUrl,
+		dateModified: checkedIso,
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		mainEntity: data.faqs.map((f) => ({
+			"@type": "Question",
+			name: f.q,
+			acceptedAnswer: { "@type": "Answer", text: f.a },
+		})),
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		itemListElement: [
+			{
+				"@type": "ListItem",
+				position: 1,
+				name: "Alternatives",
+				item: new URL("/alternatives/", Astro.site).href,
+			},
+			{
+				"@type": "ListItem",
+				position: 2,
+				name: `${data.competitor} alternative`,
+				item: pageUrl,
+			},
+		],
+	},
+];
+---
+
+<PageLayout
+	title={data.metaTitle}
+	description={data.metaDescription}
+	eyebrow={`${data.competitor} alternative`}
+	heading={data.heading}
+	lede={data.summary}
+	schema={schema}
+>
+	<p slot="meta" class="tp-alt-checked">
+		We make tinypush, so check our claims: {data.competitor}'s prices and features are from its own site, last checked <time datetime={checkedIso}>{formatDate(data.lastChecked)}</time>. <a href="#sources">Sources</a>
+	</p>
+
+	<Prose>
+		<Content />
+
+		<h2>Questions</h2>
+		{data.faqs.map((f) => (
+			<>
+				<h3>{f.q}</h3>
+				<p>{f.a}</p>
+			</>
+		))}
+
+		<h2 id="sources">Sources</h2>
+		<ul>
+			{data.sources.map((s) => (
+				<li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>
+			))}
+		</ul>
+		<p>{data.competitor} is a trademark of its owner, and tinypush isn't affiliated with it. Something out of date? <a href="https://github.com/tinypushapp/tinypush/issues">Tell us</a> and we'll fix it.</p>
+
+		<h2>Keep comparing</h2>
+		<ul>
+			{others.map((o) => (
+				<li><a href={`/alternatives/${o.id}/`}>tinypush as a {o.data.competitor} alternative</a></li>
+			))}
+			<li><a href="/alternatives/">Knock vs Novu vs tinypush, side by side</a></li>
+			<li><a href="/use-cases/in-app-notification-center/">Build a notification center with tinypush</a></li>
+		</ul>
+	</Prose>
+
+	<PostClosingCta />
+</PageLayout>
+
+<style>
+	.tp-alt-checked {
+		max-width: 620px;
+		margin: 0;
+		font-size: 13px;
+		line-height: 1.6;
+		color: var(--text-muted);
+	}
+
+	.tp-alt-checked a {
+		color: var(--accent-muted);
+		text-underline-offset: 3px;
+	}
+</style>

@@ -31,8 +31,8 @@ function createEmitter<T>() {
  * An in-memory stand-in for the tinypush API, for the homepage demo. Every
  * client from `createClient()` is one browser tab of the same user.
  */
-export function createDemoInbox(seed: InboxItem[]) {
-	let items = seed;
+export function createDemoInbox() {
+	let items: InboxItem[] = [];
 	let nextId = 1;
 	const notifications = createEmitter<InboxItem>();
 	const countChanges = createEmitter<InboxCounts>();
@@ -104,7 +104,7 @@ export function createDemoInbox(seed: InboxItem[]) {
 	};
 
 	const send = (payload: NotificationPayload) => {
-		const item = createDemoItem(`demo-${nextId++}`, payload, 0);
+		const item = createDemoItem(`demo-${nextId++}`, payload);
 		items = [item, ...items];
 		notifications.emit(item);
 		countChanges.emit(getCounts());
@@ -113,21 +113,15 @@ export function createDemoInbox(seed: InboxItem[]) {
 	return { createClient, send, onNotification: notifications.on };
 }
 
-export function createDemoItem(
-	id: string,
-	payload: NotificationPayload,
-	minutesAgo: number,
-	isRead = false,
-): InboxItem {
-	const createdAt = new Date(Date.now() - minutesAgo * 60_000).toISOString();
+function createDemoItem(id: string, payload: NotificationPayload): InboxItem {
 	return {
 		id,
 		category: null,
 		payload,
 		metadata: {},
-		createdAt,
-		seenAt: isRead ? createdAt : null,
-		readAt: isRead ? createdAt : null,
+		createdAt: new Date().toISOString(),
+		seenAt: null,
+		readAt: null,
 		archivedAt: null,
 	};
 }

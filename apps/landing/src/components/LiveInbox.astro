@@ -69,11 +69,11 @@ const first = PRESETS[0];
 }`}</code></pre>
 
 					<div class="tp-api-status" aria-live="polite">
-						<span class="tp-api-hint" data-sync-hint>Switch tabs to see both stay in sync.</span>
+						<span class="tp-api-hint" data-hint>The inbox is empty. Press Send and watch it arrive.</span>
 						<span class="tp-api-response" data-response role="status"></span>
 					</div>
 
-					<button type="submit" class="tp-api-submit" data-submit>
+					<button type="submit" class="tp-api-submit is-nudging" data-submit>
 						<span>Send notification</span>
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<path d="M5 12h14M13 6l6 6-6 6" />
@@ -95,8 +95,8 @@ const first = PRESETS[0];
 						data-tab-switch="1"
 					>
 						<span class="tp-tab-favicon" aria-hidden="true"></span>
-						<span class="tp-tab-title" data-tab-label="1" data-base-title="Dashboard">(2) Dashboard</span>
-						<span class="tp-tab-count" data-tab-count="1" aria-label="unread">2</span>
+						<span class="tp-tab-title" data-tab-label="1" data-base-title="Dashboard">Dashboard</span>
+						<span class="tp-tab-count" data-tab-count="1" aria-label="unread" hidden>0</span>
 						<span class="tp-tab-close" aria-hidden="true">×</span>
 					</button>
 
@@ -110,8 +110,8 @@ const first = PRESETS[0];
 						data-tab-switch="2"
 					>
 						<span class="tp-tab-favicon" aria-hidden="true"></span>
-						<span class="tp-tab-title" data-tab-label="2" data-base-title="Billing">(2) Billing</span>
-						<span class="tp-tab-count" data-tab-count="2" aria-label="unread">2</span>
+						<span class="tp-tab-title" data-tab-label="2" data-base-title="Billing">Billing</span>
+						<span class="tp-tab-count" data-tab-count="2" aria-label="unread" hidden>0</span>
 						<span class="tp-tab-close" aria-hidden="true">×</span>
 					</button>
 				</div>
@@ -212,7 +212,7 @@ const first = PRESETS[0];
 
 <script>
 	import { defineInbox } from "@tinypush/inbox";
-	import { createDemoInbox, createDemoItem } from "../lib/demoInbox";
+	import { createDemoInbox } from "../lib/demoInbox";
 
 	const TAB_PATHS: Record<string, string> = {
 		"1": "/dashboard",
@@ -232,7 +232,7 @@ const first = PRESETS[0];
 		const codeBody = root.querySelector<HTMLElement>("[data-code-body]");
 		const codeCategory = root.querySelector<HTMLElement>("[data-code-category]");
 		const responseEl = root.querySelector<HTMLElement>("[data-response]");
-		const hint = root.querySelector<HTMLElement>("[data-sync-hint]");
+		const hint = root.querySelector<HTMLElement>("[data-hint]");
 		const urlPath = root.querySelector<HTMLElement>("[data-url-path]");
 		const browserEl = root.querySelector<HTMLElement>(".tp-live-browser");
 		const submitBtn = root.querySelector<HTMLButtonElement>("[data-submit]");
@@ -243,20 +243,11 @@ const first = PRESETS[0];
 		const tabLabels = [...root.querySelectorAll<HTMLElement>("[data-tab-label]")];
 		if (!composer || !input || !codeTitle || !codeBody || !codeCategory || !responseEl) return;
 
-		const demo = createDemoInbox([
-			createDemoItem("seed-1", { title: "Sam approved your expense", body: "Team dinner, $240." }, 4),
-			createDemoItem("seed-2", { title: "Your export is ready", body: "customers.csv has 1,204 rows." }, 38),
-			createDemoItem(
-				"seed-3",
-				{ title: "New sign-in from Firefox on Linux", body: "If this wasn't you, change your password." },
-				190,
-				true,
-			),
-		]);
+		const demo = createDemoInbox();
 
 		for (const inbox of root.querySelectorAll("tinypush-inbox")) inbox.client = demo.createClient();
 
-		let lastUnread = 2;
+		let lastUnread = 0;
 		const renderUnreadCounts = (unread: number) => {
 			const increased = unread > lastUnread;
 			lastUnread = unread;
@@ -336,6 +327,16 @@ const first = PRESETS[0];
 		});
 
 		let sendTimer = 0;
+		let hintTimer = 0;
+		let hasShownSyncHint = false;
+		// After the first send, point at the other half of the demo: the second tab.
+		const showSyncHint = () => {
+			if (!hint || hasShownSyncHint) return;
+			hasShownSyncHint = true;
+			hint.textContent = "Now switch tabs. Both stay in sync.";
+			hint.classList.remove("is-hidden");
+			responseEl.classList.remove("is-shown");
+		};
 		composer.addEventListener("mousedown", (e) => e.stopPropagation());
 		composer.addEventListener("submit", (e) => {
 			e.preventDefault();
@@ -344,6 +345,8 @@ const first = PRESETS[0];
 			const start = performance.now();
 
 			clearTimeout(sendTimer);
+			clearTimeout(hintTimer);
+			submitBtn?.classList.remove("is-nudging");
 			if (hint) hint.classList.add("is-hidden");
 			responseEl.textContent = "POST /v1/notifications · sending…";
 			responseEl.classList.add("is-shown", "is-pending");
@@ -355,6 +358,7 @@ const first = PRESETS[0];
 				responseEl.textContent = `201 Created · ${ms}ms · id: ${randomId()}`;
 				responseEl.classList.remove("is-pending");
 				if (submitBtn) submitBtn.disabled = false;
+				hintTimer = window.setTimeout(showSyncHint, 2500);
 				if (browserEl) {
 					browserEl.classList.remove("is-receiving");
 					void browserEl.offsetWidth;
@@ -573,8 +577,8 @@ const first = PRESETS[0];
 	}
 
 	.tp-api-hint {
-		font-size: 12px;
-		color: #71717a;
+		font-size: 13px;
+		color: #d4d4d8;
 		transition: opacity 150ms ease;
 	}
 
@@ -632,6 +636,36 @@ const first = PRESETS[0];
 
 	.tp-api-submit svg {
 		transition: transform 180ms var(--ease);
+	}
+
+	/* Until the first send, a soft ring draws the eye to the button. */
+	.tp-api-submit.is-nudging {
+		animation: tp-send-nudge 2s ease-out infinite;
+	}
+
+	.tp-api-submit.is-nudging svg {
+		animation: tp-send-nudge-arrow 2s ease-in-out infinite;
+	}
+
+	@keyframes tp-send-nudge {
+		0% {
+			box-shadow: 0 0 0 0 rgb(255 103 0 / 0.65);
+		}
+		70%,
+		100% {
+			box-shadow: 0 0 0 10px rgb(255 103 0 / 0);
+		}
+	}
+
+	@keyframes tp-send-nudge-arrow {
+		0%,
+		60%,
+		100% {
+			transform: none;
+		}
+		30% {
+			transform: translateX(4px);
+		}
 	}
 
 	.tp-api-submit:hover {
@@ -1047,6 +1081,13 @@ const first = PRESETS[0];
 		.tp-live-browser.is-receiving::before,
 		.tp-browser-view.is-active {
 			animation: none;
+		}
+		.tp-api-submit.is-nudging,
+		.tp-api-submit.is-nudging svg {
+			animation: none;
+		}
+		.tp-api-submit.is-nudging {
+			box-shadow: 0 0 0 3px rgb(255 103 0 / 0.55);
 		}
 	}
 

@@ -33,9 +33,26 @@ const docs = defineCollection({
 	}),
 });
 
+const alternatives = defineCollection({
+	loader: glob({ pattern: "**/*.mdx", base: "./src/content/alternatives" }),
+	schema: z.object({
+		competitor: z.string(),
+		metaTitle: z.string(),
+		metaDescription: z.string(),
+		heading: z.string(),
+		summary: z.string(),
+		cardSummary: z.string(),
+		order: z.number(),
+		/** When the competitor's prices and features were last checked. Shown on the page. */
+		lastChecked: z.coerce.date(),
+		sources: z.array(z.object({ label: z.string(), url: z.string().url() })),
+		faqs: z.array(z.object({ q: z.string(), a: z.string() })),
+	}),
+});
+
 // Package READMEs are the single source for the SDK reference pages.
 const sdk = defineCollection({
 	loader: glob({ pattern: "*/README.md", base: "../../packages" }),
 });
 
-export const collections = { changelog, blog, docs, sdk };
+export const collections = { alternatives, changelog, blog, docs, sdk };

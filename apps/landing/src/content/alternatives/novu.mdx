@@ -1,0 +1,161 @@
+---
+competitor: Novu
+metaTitle: "Lightweight Novu Alternative for In-App Notifications"
+metaDescription: "tinypush vs Novu: features, pricing and self-hosting compared. An open-source inbox and web push that runs on Node and Postgres, with no MongoDB or Redis."
+heading: A Novu alternative with fewer moving parts
+summary: Novu and tinypush are both open source. Novu is a platform for workflows across every channel. tinypush is only the in-app inbox and web push, so there is less to run and less to learn.
+cardSummary: Both are open source. tinypush does less, and self-hosts on Postgres alone, with no MongoDB, Redis or S3.
+order: 2
+lastChecked: 2026-12-24
+sources:
+  - label: Novu pricing
+    url: https://novu.co/pricing
+  - label: How Novu bills workflow runs
+    url: https://docs.novu.co/platform/account/billing
+  - label: Novu self-hosting requirements
+    url: https://docs.novu.co/community/self-hosting-novu/overview
+  - label: Novu Community edition and Novu Cloud compared
+    url: https://docs.novu.co/community/self-hosted-and-novu-cloud
+faqs:
+  - q: What is a lightweight alternative to Novu?
+    a: tinypush, if you only need in-app notifications and web push. It is an API, a background worker and a Postgres database. It has no workflows, templates, email or SMS, which is what keeps it small.
+  - q: Can I self-host Novu without MongoDB and Redis?
+    a: No. Novu's documentation lists both as required, plus S3-compatible storage. tinypush needs only Node.js 22 and Postgres 18.
+  - q: Is tinypush open source like Novu?
+    a: Yes. All of tinypush is MIT licensed, including the dashboard and the hosted edition's code. Most of Novu is MIT too, but the code in its enterprise folder has a commercial license.
+  - q: Does tinypush have a Docker image?
+    a: Not yet. Docker images are planned. For now you run it with Node.js and Postgres, or use the deploy scripts in the repository, which set up a single Ubuntu server on AWS. Novu already has a Docker Compose setup.
+  - q: Does tinypush support digests or user preferences?
+    a: No. If you need to group notifications, delay them or let users mute a channel, Novu does that and tinypush doesn't.
+---
+import CodeBlock from "../../components/CodeBlock.astro";
+import { BROWSER_INBOX, TOKEN_NODE } from "../../lib/snippets";
+
+**The short answer:** pick Novu if you want one open-source system for email, SMS, chat, push and in-app, with workflows and digests. Pick tinypush if you want a notification bell in your web app and would like to host it on the Postgres skills you already have.
+
+## tinypush vs Novu at a glance
+
+| | tinypush | Novu |
+| --- | --- | --- |
+| Channels | In-app, web push | In-app, email, SMS, push, chat |
+| Workflows, digests, delays | No | Yes |
+| User preferences | No | Yes |
+| Ready-made inbox | Web component, React | React, Next.js and more |
+| Build your own UI | Yes | Yes |
+| Web push | Built in | Through a provider such as Firebase (FCM) |
+| Live updates | Server-Sent Events | WebSocket |
+| License | MIT | MIT, with a commercial license for enterprise code |
+| Self-hosting needs | Node.js, Postgres | Docker, MongoDB, Redis, S3 storage |
+| Docker Compose setup | Not yet | Yes |
+| Team members when self-hosted | Unlimited | 1 on the Community edition |
+| Free hosted plan | 25,000 notifications a month | 10,000 workflow runs a month |
+| First paid plan | $19 a month for 250,000 | $30 a month for 30,000 |
+| Inbox history when hosted | 14, 90 or 365 days | 30 or 90 days, custom on Enterprise |
+
+## Self-hosting Novu vs tinypush
+
+This is the biggest practical difference, because both projects let you run everything yourself.
+
+**Novu** runs four services: an API, a worker, a WebSocket server and a dashboard. Behind them it requires MongoDB for data and Redis for job queues, plus object storage. For a single server, its docs suggest 4 vCPUs and 8 GB of RAM for the services, with 2 GB more each for MongoDB and Redis. For production they recommend several machines and two Redis clusters.
+
+**tinypush** runs an API and a worker, and the dashboard is static files. Postgres holds the data, the job queue and the live events, so there is one thing to back up. Our deploy scripts put all of it on one server with 1 GB of RAM. That suits a small or medium app, not Novu's largest customers.
+
+Two things in Novu's favor:
+
+- **It's quicker to start.** Novu has a setup script and Docker Compose files. tinypush has no Docker image yet, so you install Node.js 22 and Postgres 18 and [follow the README](https://github.com/tinypushapp/tinypush#setup).
+- **It scales out further today.** Novu documents a setup across many machines. tinypush is built for one server first.
+
+And two limits to know about in Novu's free Community edition: it allows one team member, and it keeps the Novu branding in the inbox. Self-hosted tinypush has neither limit.
+
+## When Novu is the better choice
+
+- **You send email, SMS or chat messages too** and want them in the same workflow as in-app.
+- **You need digests.** Novu can collect events for an hour and send one summary.
+- **Your users choose their channels.** Novu ships a preferences component.
+- **Your team edits notifications in a dashboard** instead of in code.
+- **You want a large community.** Novu has about 40,000 GitHub stars and years of integrations. tinypush is new.
+
+## When tinypush is the better choice
+
+- **The inbox is the whole feature.** There is no workflow to define before your first notification. One request sends it.
+- **You already run Postgres.** You don't have to learn, secure and back up MongoDB and Redis for a bell icon.
+- **You don't use React.** `<tinypush-inbox>` is one HTML element that works in Rails, Django, Laravel, Vue or a plain page.
+- **You want web push without Firebase.** The keys are created for you, and pushes go straight to the browser's push service.
+
+## What Novu Cloud and tinypush cost
+
+Novu bills a workflow run for each subscriber, however many channels it uses. tinypush bills a notification for each user, with web push included. If all you send is in-app notifications, one run equals one notification:
+
+| In-app notifications a month | tinypush | Novu Cloud |
+| --- | --- | --- |
+| 10,000 | $0 | $0 |
+| 25,000 | $0 | $30 |
+| 250,000 | $19 | $250 |
+| 1,000,000 | $59 | $1,150 |
+
+Novu's figures are monthly list prices: Pro at $30 with 30,000 runs, then Team at $250 with 250,000 runs and $1.20 for each extra 1,000. If one run sends an email, a push and an in-app message, Novu's price covers all three, and a digest turns many events into fewer messages. Judge it on what you will really use.
+
+tinypush plans also limit how many browsers can be connected at once: 250 on Hobby, 2,500 on Pro and 10,000 on Scale. See [pricing](/pricing/) for everything that's included.
+
+## How to migrate from Novu to tinypush
+
+The two inboxes work in a similar way: your backend triggers a notification, gives the browser a short-lived token, and a component shows the list.
+
+| In Novu | In tinypush |
+| --- | --- |
+| `workflowId` | `category` |
+| `to` (a subscriber id) | `userIds`, up to 1,000 per call |
+| `payload` and a template | `payload` with `title`, `body` and `url` |
+| Creating subscribers | Not needed. Any id works |
+| Topics | No equivalent. Pass the list of user ids |
+| Environments | One project for each environment |
+| `tokenEndpoint` | `token-url` |
+| `<Inbox />` from `@novu/react` | `<tinypush-inbox>`, or `<Inbox />` from `@tinypush/react` |
+
+### 1. Replace the trigger
+
+Before, with Novu:
+
+```js
+await novu.trigger({
+  workflowId: "order-shipped",
+  to: "user_42",
+  payload: { orderId: 1042 },
+});
+```
+
+After, with tinypush:
+
+```js
+import { createTinyPush } from "@tinypush/node";
+
+const tinypush = createTinyPush(); // reads TINYPUSH_API_KEY
+
+await tinypush.send(
+  {
+    userIds: ["user_42"],
+    category: "order-shipped",
+    webPush: true, // also reach browsers where your site is closed
+    payload: {
+      title: "Order #1042 shipped",
+      body: "It should arrive on Friday.",
+      url: "/orders/1042",
+    },
+  },
+  { idempotencyKey: "order-1042-shipped" }, // a retry won't notify twice
+);
+```
+
+### 2. Point the token endpoint at tinypush
+
+<CodeBlock snippet={TOKEN_NODE} />
+
+### 3. Swap the inbox
+
+<CodeBlock snippet={BROWSER_INBOX} />
+
+It is themed with CSS variables. In React, use [`<Inbox />` or the hooks](/docs/sdk/react/). For browser push, add the [service worker](/docs/web-push/).
+
+### 4. Move over gradually
+
+Old notifications aren't imported. Send to both for a week or two, then switch the bell once the new inbox has recent history. Workflows that use digests, delays or email have no match in tinypush, so list those first. If there are many, Novu is probably still the right tool.

@@ -123,6 +123,11 @@ const CUSTOMERS: Customer[] = [
 		}
 	}
 
+	/* Without this, the inline link leaves a gap below it and sits too high. */
+	.tp-customers-list li {
+		display: flex;
+	}
+
 	.tp-customer {
 		display: inline-flex;
 		align-items: center;
