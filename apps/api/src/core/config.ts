@@ -10,6 +10,17 @@ const blankAsUnset = <T extends z.ZodType>(schema: T) =>
 
 const optionalEnvString = () => blankAsUnset(z.string().min(1));
 
+/**
+ * Turns TRUST_PROXY into an Express "trust proxy" value: a boolean, a hop
+ * count, or a trusted-proxy list string (passed through as-is).
+ */
+const parseTrustProxy = (v: string): boolean | number | string => {
+	const t = v.trim();
+	if (t === "true") return true;
+	if (t === "false") return false;
+	return /^\d+$/.test(t) ? Number(t) : t;
+};
+
 const schema = z.object({
 	PORT: z.coerce.number().default(3000),
 	APP_URL: z.string().url().default("http://localhost:5173"),
@@ -32,6 +43,17 @@ const schema = z.object({
 	// Comma-separated browser origins allowed to call the API, or * for any.
 	// Bearer tokens (no cookies) make * safe; inbox widgets run on customer sites.
 	CORS_ORIGINS: z.string().default("*"),
+	// Express "trust proxy" setting: how far X-Forwarded-For is believed, which
+	// decides req.ip and req.protocol. "true"/"false", a hop count, or a
+	// comma-separated list of trusted proxy IPs/subnets (see Express docs).
+	// Default true keeps existing deploys working; set it to the proxy you run
+	// (e.g. "loopback" or a CIDR) so a direct client can't forge X-Forwarded-For.
+	TRUST_PROXY: z.string().default("true"),
+	// Only believe Cloudflare's CF-Connecting-IP header when this is on. Off by
+	// default: without it, a client that reaches the origin directly could set
+	// the header to any value and evade the per-IP rate limit and forge log IPs.
+	// Turn it on only when Cloudflare is actually in front (it sets the header).
+	TRUST_CF_CONNECTING_IP: z.enum(["true", "false"]).default("false"),
 	// Requests per minute per client IP; 0 disables rate limiting.
 	RATE_LIMIT_PER_MINUTE: z.coerce
 		.number()
@@ -156,6 +178,8 @@ export const config = {
 	corsOrigins: env.CORS_ORIGINS.split(",")
 		.map((o) => o.trim())
 		.filter(Boolean),
+	trustProxy: parseTrustProxy(env.TRUST_PROXY),
+	trustCfConnectingIp: env.TRUST_CF_CONNECTING_IP === "true",
 	rateLimitPerMinute: env.RATE_LIMIT_PER_MINUTE,
 	authRateLimitPerMinute: env.AUTH_RATE_LIMIT_PER_MINUTE,
 	logRetentionDays: env.LOG_RETENTION_DAYS,
