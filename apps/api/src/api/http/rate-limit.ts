@@ -1,8 +1,16 @@
 import type { Request, RequestHandler } from "express";
+import { config } from "../../core/config.js";
 
-/** Real client IP behind Cloudflare, else Express's (trust proxy) view. */
+/**
+ * Real client IP: Cloudflare's CF-Connecting-IP when we trust it, else
+ * Express's (trust proxy) view. CF-Connecting-IP is only consulted when
+ * TRUST_CF_CONNECTING_IP is on, so a client reaching the origin directly can't
+ * forge it to evade the per-IP rate limit or forge the IP in logs.
+ */
 export const clientIp = (req: Request) =>
-	req.get("cf-connecting-ip") ?? req.ip ?? "unknown";
+	(config.trustCfConnectingIp ? req.get("cf-connecting-ip") : undefined) ??
+	req.ip ??
+	"unknown";
 
 /**
  * Fixed-window rate limiter, per client IP and process. Good enough to stop

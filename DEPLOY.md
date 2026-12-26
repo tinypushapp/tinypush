@@ -73,8 +73,10 @@ instance is terminated. It creates:
 - **Security group:**
   - 22: from your IP only (key-only SSH, the EC2 default).
   - 80/443: **only from [Cloudflare's IP ranges](https://www.cloudflare.com/ips/).**
-    The API trusts `CF-Connecting-IP` for rate limiting; direct traffic could
-    spoof it.
+    With `TRUST_CF_CONNECTING_IP=true` (set in production) the API trusts
+    `CF-Connecting-IP` for the rate-limit key; this firewall is what stops
+    direct traffic from spoofing it. If you expose the origin without it, leave
+    `TRUST_CF_CONNECTING_IP=false` and set `TRUST_PROXY` to your own proxy.
   - Nothing else. Postgres listens on localhost only.
 - **IAM instance role** with `s3:PutObject` on the backup bucket.
 

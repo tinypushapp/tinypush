@@ -37,7 +37,8 @@ export const createApp = ({
 	const app = express();
 	app.disable("x-powered-by");
 	// Behind Cloudflare / a load balancer: req.ip comes from X-Forwarded-For.
-	app.set("trust proxy", true);
+	// Configurable so a directly-exposed origin need not trust every hop.
+	app.set("trust proxy", config.trustProxy);
 	app.locals.hub = hub;
 	app.use(securityHeaders, cors, requestLog);
 	app.use((_req, _res, next) => dbContext.run(db, next));
